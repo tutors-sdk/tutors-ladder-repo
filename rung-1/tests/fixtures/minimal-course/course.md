@@ -1,4 +1,7 @@
 # Minimal Course
 
-The fixture the unit tests assert against. Two topics: the first gives its learning objects
-image files, the second gives them Iconify icons. Everything here renders from files alone.
+A small course in the shape a real one takes: two topics, units inside them, a lecture, a lab,
+a note and a couple of links.
+
+The unit tests assert against this course, so it changes rarely. Build it with
+`npx tutors website` and compare `html/` with what you publish.

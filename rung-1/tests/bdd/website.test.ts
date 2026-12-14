@@ -113,26 +113,51 @@ describe("the demo course", () => {
 
     it("draws the icon named in frontmatter", () => {
       const icons = new Set([...everyPage.matchAll(/data-icon="([^"]*)"/g)].map((m) => m[1]));
-      expect(icons).toContain("noto:compass");
-      expect(icons).toContain("mdi:github");
+      expect(icons).toContain("heroicons-outline:book-open");
+      expect(icons).toContain("mdi:web");
     });
 
     it("takes a lab's card picture from its img folder", () => {
-      expect(everyPage).toContain("book-lab-one/img/main.png");
+      expect(everyPage).toContain("book-a/img/main.png");
+    });
+  });
+
+  describe("Rule: composites nest freely, and the built site follows the folders", () => {
+    const page = (...segments: string[]) => fs.existsSync(path.join(site, ...segments, "index.html"));
+
+    it("builds a page for a unit at the course root", () => {
+      expect(page("unit-1")).toBe(true);
+    });
+
+    it("builds a page for a side unit at the course root", () => {
+      expect(page("side-unit")).toBe(true);
+    });
+
+    it("builds a page for a topic inside a side unit", () => {
+      expect(page("side-unit", "topic-02")).toBe(true);
+    });
+
+    it("builds a page for a topic nested three composites deep", () => {
+      // unit-2 → topic-05 → unit-1 → topic-05-1, and nothing in the generator objects.
+      expect(page("unit-2", "topic-05", "unit-1", "topic-05-1")).toBe(true);
+    });
+
+    it("builds a page for a learning object in a topic that has no units", () => {
+      expect(page("side-unit", "topic-03", "talk-1")).toBe(true);
     });
   });
 
   describe("Rule: every asset a course references is copied beside the page that references it", () => {
     it("copies the PDFs, the archive and the images", () => {
       const copied = filesUnder(site, (n) => /\.(pdf|zip|png|svg)$/.test(n));
-      expect(copied).toContain(path.join("topic-01-content", "unit-1-reading", "talk-slides", "slides.pdf"));
-      expect(copied).toContain(path.join("topic-01-content", "unit-2-practice", "tutorial-exercises", "problem-sheet.pdf"));
-      expect(copied).toContain(path.join("topic-01-content", "unit-2-practice", "archive-starter", "archive.zip"));
-      expect(copied).toContain(path.join("topic-01-content", "unit-2-practice", "book-lab-one", "img", "main.png"));
+      expect(copied).toContain(path.join("unit-1", "talk-1", "talk.pdf"));
+      expect(copied).toContain(path.join("side-unit", "topic-02", "unit-2", "tutorial-1", "problem-sheet-1.pdf"));
+      expect(copied).toContain(path.join("side-unit", "topic-02", "unit-2", "archive", "archive.zip"));
+      expect(copied).toContain(path.join("side-unit", "topic-03", "book-a", "img", "main.png"));
     });
 
     it("renders the Marp talk to a page of its own", () => {
-      expect(fs.existsSync(path.join(site, "topic-01-content", "unit-1-reading", "talk-marp", "index.html"))).toBe(true);
+      expect(fs.existsSync(path.join(site, "unit-1", "talk-2", "index.html"))).toBe(true);
     });
   });
 });

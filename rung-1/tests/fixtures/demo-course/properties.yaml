@@ -1,6 +1,6 @@
-credits: A demo course for rung 1 of the Tutors ladder
-labStepsAutoNumber: true
-github: https://github.com/tutors-sdk/tutors-mono-repo
+credits: Differently nested units and topics
+github: https://github.com/tutors-sdk/tutors-mono-repo/blob/main
+labStepsAutoNumber: false
 
 iconset:
   moodle:

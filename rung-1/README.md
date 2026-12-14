@@ -23,12 +23,13 @@ Then compare `html/` against the site you publish. It is the same generator.
 
 ### Or build the demo course
 
-If you would rather look at something first, there are two courses in `tests/fixtures/`:
+If you would rather look at something first, there are two courses in `tests/fixtures/`, each
+shaped like courses you have seen:
 
 | | |
 |---|---|
-| **`demo-course/`** | every learning object this rung can render — image files, Iconify icons, PDFs, an archive, a Marp talk. Build this one. |
-| **`minimal-course/`** | small and stable; the unit tests assert against it, so it is the one to step through in a debugger |
+| **`minimal-course/`** | an ordinary small course, after `tutors-starter`: two topics, units, a lecture, a lab, a note, a link. The unit tests assert against it, so it is the one to step through in a debugger. |
+| **`demo-course/`** | after `layout-reference-course`, and its subject is *layout* — a unit at the course root, a side unit holding topics, a topic nested three composites deep. Build this one to see what the tree is actually allowed to look like. |
 
 ```bash
 cd tests/fixtures/demo-course && node ../../../src/main.ts website && open html/index.html

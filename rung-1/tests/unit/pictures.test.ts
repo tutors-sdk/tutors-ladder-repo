@@ -22,7 +22,7 @@ import { decorateCourseTree, type Composite, type Course, type Lo } from "../../
 const here = path.dirname(fileURLToPath(import.meta.url));
 const minimal = path.join(here, "..", "fixtures", "minimal-course");
 
-const child = (lo: Lo, id: string): Lo => {
+const kid = (lo: Lo, id: string): Lo => {
   const found = (lo as Composite).los.find((k) => k.id === id);
   if (!found) throw new Error(`no child "${id}" of "${lo.id}"`);
   return found;
@@ -35,27 +35,32 @@ describe("1. an image file beside the markdown", () => {
   });
 
   it("gives the course its card picture", () => {
-    expect(course.imgFile).toBe("course.svg");
+    expect(course.imgFile).toBe("course.png");
   });
 
   it("gives a topic its card picture", () => {
-    expect(child(course, "topic-01-images").imgFile).toBe("images.svg");
+    expect(kid(course, "topic-01").imgFile).toBe("topic.png");
   });
 
-  it("gives a note its card picture, found by file type rather than by name", () => {
-    const note = child(child(course, "topic-01-images"), "note-plain");
-    expect(note.imgFile).toBe("note.svg");
+  it("is found by file type, not by file name", () => {
+    // introduction.md, introduction.pdf and introduction.png share a stem here, but nothing
+    // relies on that: getImage takes the first file in the folder with an image extension.
+    const talk = kid(kid(kid(course, "topic-01"), "unit-1"), "talk-1-intro");
+    expect(talk.imgFile).toBe("introduction.png");
+
+    const web = kid(kid(kid(course, "topic-01"), "unit-2"), "web-1");
+    expect(web.imgFile).toBe("tutors-web-site.png");
   });
 
   it("leaves a learning object with no image file without one", () => {
-    expect(child(course, "topic-02-icons").imgFile).toBeFalsy();
+    expect(kid(course, "topic-02").imgFile).toBeFalsy();
   });
 });
 
 describe("2. a lab looks inside img/ for main", () => {
   it("takes the lab's picture from img/main.png, not from the folder itself", () => {
     const [course] = parseCourse(minimal, true);
-    const lab = child(child(course, "topic-01-images"), "book-steps");
+    const lab = kid(kid(kid(course, "topic-01"), "unit-1"), "book-a");
     expect(lab.type).toBe("lab");
     expect(lab.imgFile).toBe("img/main.png");
   });
@@ -64,19 +69,21 @@ describe("2. a lab looks inside img/ for main", () => {
 describe("3. an icon named in frontmatter", () => {
   it("is read from frontmatter while parsing", () => {
     const [course] = parseCourse(minimal, true);
-    const topic = child(course, "topic-02-icons");
-    expect(topic.frontMatter?.icon).toMatchObject({ type: "noto:compass" });
+    expect(kid(course, "topic-02").frontMatter?.icon).toMatchObject({
+      type: "heroicons-outline:book-open"
+    });
   });
 
   it("becomes lo.icon only once the format decorates the tree", () => {
     const [course] = parseCourse(minimal, true);
-    const before = child(course, "topic-02-icons");
-    expect(before.icon).toBeUndefined();
+    expect(kid(course, "topic-02").icon).toBeUndefined();
 
     decorateCourseTree(course);
 
-    const after = child(course, "topic-02-icons");
-    expect(after.icon).toMatchObject({ type: "noto:compass", color: "primary" });
+    expect(kid(course, "topic-02").icon).toMatchObject({
+      type: "heroicons-outline:book-open",
+      color: "00979b"
+    });
   });
 });
 
@@ -85,10 +92,10 @@ describe("an icon beats an image", () => {
     const [course] = parseCourse(minimal, true);
     decorateCourseTree(course);
 
-    // note-icon ships note.svg *and* an icon. Nothing is discarded here — Card.vto checks
+    // note-2 ships my-note.png *and* an icon. Nothing is discarded here — Card.vto checks
     // `lo.icon` first, so the owl is drawn and the image is simply never referenced.
-    const note = child(child(course, "topic-02-icons"), "note-icon");
-    expect(note.imgFile).toBe("note.svg");
+    const note = kid(kid(course, "topic-02"), "note-2");
+    expect(note.imgFile).toBe("my-note.png");
     expect(note.icon).toMatchObject({ type: "emojione:owl" });
   });
 });

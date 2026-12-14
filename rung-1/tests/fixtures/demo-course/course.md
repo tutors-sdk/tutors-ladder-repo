@@ -1,14 +1,16 @@
-# Demo Course
+# Layout Demo Course
 
-Every learning object the static generator can render, in one small course: notes, talks,
-labs, tutorials, archives, links and panels.
+Where things are allowed to sit.
 
-Three kinds are missing — `quiz`, `notebook` and `whiteboard`. Each needs something rung 1
-has not got: a marker, a kernel, somewhere to keep a drawing.
+A Tutors course is a tree of *composites* — `course`, `topic`, `unit` and `side` — and they
+nest more freely than most authors realise. This course is mostly empty of content on purpose;
+its subject is the shape.
 
-| Topic | What it shows |
-| ----- | ------------- |
-| Content | the everyday objects, with image files |
-| References | links out, with icons instead of images |
-| Panels | the panel variants |
-| Extras | a sidebar |
+| At the course root | |
+| --- | --- |
+| `unit-1/` | a unit directly under the course, with no topic above it |
+| `unit-2/` | a unit holding a topic, which holds a unit, which holds another topic |
+| `side-unit/` | a sidebar at the course root, holding topics of its own |
+
+Everything here renders from files alone. `quiz`, `notebook` and `whiteboard` are missing
+because each needs something rung 1 has not got.

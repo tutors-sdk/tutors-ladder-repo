@@ -49,12 +49,31 @@ Feature: Build a course into a website
     Rationale: a card with an empty src renders as a broken image in every browser, and the
     build still exits zero. Nothing else in the pipeline notices.
 
+    Note: a composite with no image file of its own does produce such an element. The published
+    layout-reference-course has three. Both fixture courses therefore give every composite a
+    picture, so this rule stays provable.
+
     Example: images, icons, and a lab's img/main
       Given the demo course, which uses image files, Iconify icons and a lab image
       When the author runs tutors website
       Then every image element in the site names a file
       And the picture named in frontmatter is drawn as an icon
       And the lab's card picture comes from its img folder
+
+  Rule: Composites nest freely, and the built site follows the folders
+
+    EARS: When a course nests units, side units and topics in any arrangement, the tutors
+    program shall build a page for each at the path its folders describe.
+
+    Rationale: most authors use topic/unit/object and assume that is the only shape. A unit can
+    sit at the course root, a side unit can hold topics, and a topic can sit inside a unit
+    inside a topic. Nothing in the generator cares.
+
+    Example: the demo course
+      Given a unit, a side unit and a topic at the course root
+      And a topic nested three composites deep
+      When the author runs tutors website
+      Then each has a page at the path its folders describe
 
   Rule: Every asset a course references is copied beside the page that references it
 

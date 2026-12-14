@@ -52,6 +52,29 @@ format has to change.
 Write a `quiz-…` folder into a course on this rung and the generator will type it correctly and
 then have no template to render it with. That is the honest answer, and it is the point.
 
+## Composites nest more freely than most authors use
+
+The usual shape is `course → topic → unit → object`, and most courses never leave it. The
+generator imposes far less than that. `tests/fixtures/demo-course/` is built to show it:
+
+| Arrangement | Where to look |
+|---|---|
+| a **unit at the course root**, with no topic above it | `unit-1/` |
+| a **side unit at the course root**, holding topics of its own | `side-unit/` |
+| a **topic inside a unit** | `unit-2/topic-05/` |
+| a **topic inside a unit inside a topic** | `unit-2/topic-05/unit-1/topic-05-1/` |
+| a **topic with learning objects and no units at all** | `side-unit/topic-03/` |
+
+A composite's markdown file can be called anything — `topic.md`, `main-lesson.md`,
+`topic-labs.md`, `unit-2.md`. Only the *folder* name decides what a thing is. The markdown file
+inside supplies its title and summary.
+
+> **A rough edge worth knowing.** A composite with no image file of its own renders a page
+> header with an empty image source — `src="./"`, a broken image in every browser, with the
+> build still exiting zero. The published `layout-reference-course` has three of them, on
+> exactly the composites that lack a `.png`. Both fixture courses here give every composite a
+> picture, which is why `pnpm test` can assert that no image element names no file.
+
 ## How a card gets its picture
 
 Three ways, handled in three places. This is the part authors cannot discover from the
@@ -59,7 +82,7 @@ outside, so both fixture courses exercise all of it.
 
 | | Convention | Resolved by |
 |---|---|---|
-| **An image file** | any image in the learning object's own folder — `note.md` beside `note.svg`, `course.md` beside `course.png` | `getImage` / `getImageFile`, `authoring/gen/lr-utils.ts` |
+| **An image file** | any image in the learning object's own folder — `note.md` beside `note.png`, `introduction.md` beside `introduction.png` | `getImage` / `getImageFile`, `authoring/gen/lr-utils.ts` |
 | **A lab image** | a lab looks in a child folder called `img` for a file named `main` | `getLabImage` / `getLabImageFile` — a *separate* function, easy to miss |
 | **An icon** | frontmatter `icon: { type: emojione:owl, color: warning }`, naming an [Iconify](https://iconify.design) icon | `loadIcon`, `format/model/utils/lo-utils.ts` |
 
