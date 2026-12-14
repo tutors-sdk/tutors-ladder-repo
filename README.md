@@ -1,0 +1,53 @@
+# The Tutors ladder
+
+A way into the Tutors SDK for people who already publish Tutors courses.
+
+You know the format from the outside: `course.md`, `topic-01-…/`, a PDF beside a `talk-`
+folder, `properties.yaml`. This repository is the inside, introduced one rung at a time. Each
+rung is a complete, working Tutors monorepo in its own right — you can clone it, install it,
+run it, and read all of it. Each rung adds one idea, and the directory it earns.
+
+The climb ends where the real repository begins: able to open a pull request against
+[tutors-mono-repo](https://github.com/tutors-sdk/tutors-mono-repo).
+
+## The rungs
+
+| | Rung | Theme | Status |
+|---|---|---|---|
+| 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | drafted |
+
+Later rungs are not committed to yet. The shape they are reaching for: the JSON contract and a
+second reader; the SvelteKit reader; layering and *where does my code go*; a server; a
+database; many users at once; four apps; the assurance system; shipping; contributing.
+
+## How a rung is built
+
+Every rung holds itself to the same three gates, from the first one:
+
+```bash
+pnpm check      # types, architecture, tests
+```
+
+Nothing in a rung is a teaching mock. The code is the real Tutors code with the parts a later
+rung introduces removed — so what you read here is what you will meet in the monorepo.
+
+## Structure
+
+Each rung follows the layout proposed for the monorepo itself: level 1 names the concerns of
+the project, level 2 names the architecture within each concern.
+
+```
+rung-N/
+  src/
+    format/      the contract — what a course is
+    authoring/   a folder of markdown → a Course
+    reading/     a Course → a course site
+    …            further concerns as later rungs earn them
+  tests/
+  docs/
+```
+
+A directory appears on the rung that earns it, and the converse is the rule that keeps the tree
+honest: **a directory no rung earns probably should not exist.** By rung 1 there are three
+concerns under `src/` and no `operate/`, no `tools/`, no workspace — because nothing yet needs
+them.
