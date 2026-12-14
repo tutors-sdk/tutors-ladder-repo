@@ -1,3 +1,0 @@
-# Tutors
-
-The Tutors site.

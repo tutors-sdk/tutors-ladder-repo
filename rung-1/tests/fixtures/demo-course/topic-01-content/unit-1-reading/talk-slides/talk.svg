@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Talk">
+  <rect width="320" height="180" rx="14" fill="#7a4ea8"/>
+  <text x="160" y="104" text-anchor="middle" fill="#ffffff"
+        font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="600">Talk</text>
+</svg>

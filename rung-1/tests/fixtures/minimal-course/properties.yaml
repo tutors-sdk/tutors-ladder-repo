@@ -1,0 +1,15 @@
+credits: The Tutors ladder
+labStepsAutoNumber: true
+
+iconset:
+  moodle:
+    type: fa-solid:graduation-cap
+    color: warning
+
+companions:
+  tutors:
+    link: https://tutors.dev
+    title: The Tutors site
+    icon:
+      type: mdi:school
+      color: primary

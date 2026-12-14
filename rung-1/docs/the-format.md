@@ -52,6 +52,33 @@ format has to change.
 Write a `quiz-…` folder into a course on this rung and the generator will type it correctly and
 then have no template to render it with. That is the honest answer, and it is the point.
 
+## How a card gets its picture
+
+Three ways, handled in three places. This is the part authors cannot discover from the
+outside, so both fixture courses exercise all of it.
+
+| | Convention | Resolved by |
+|---|---|---|
+| **An image file** | any image in the learning object's own folder — `note.md` beside `note.svg`, `course.md` beside `course.png` | `getImage` / `getImageFile`, `authoring/gen/lr-utils.ts` |
+| **A lab image** | a lab looks in a child folder called `img` for a file named `main` | `getLabImage` / `getLabImageFile` — a *separate* function, easy to miss |
+| **An icon** | frontmatter `icon: { type: emojione:owl, color: warning }`, naming an [Iconify](https://iconify.design) icon | `loadIcon`, `format/model/utils/lo-utils.ts` |
+
+The image is found by *name and type* rather than by convention: `getFileWithType` takes the
+first file in the folder whose extension is an image. `png`, `jpg`, `jpeg`, `gif` and `svg` all
+count, in either case — and so do `mov` and `mp4`.
+
+**An icon beats an image.** `Card.vto` checks `lo.icon` first and only falls back to the image,
+so a learning object carrying both draws the icon. `minimal-course/topic-02-icons/note-icon/`
+ships both on purpose; delete the frontmatter and the image appears.
+
+**Images and icons are resolved at different moments.** The image is found while the folder is
+read, so `parseCourse` alone has it. The icon is interpreted by the format during
+`decorateCourseTree`, which the reading half triggers — so a learning object straight out of
+`parseCourse` has `frontMatter.icon` but not yet `icon`.
+
+`properties.yaml` carries icons too, for the course's own navigation: `iconset:` replaces the
+default icon for a named link, and each entry under `companions:` carries its own.
+
 ## Where the pipeline splits
 
 ```

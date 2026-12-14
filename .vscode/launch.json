@@ -7,14 +7,27 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "rung-1: tutors website (fixture course)",
+      // The course to look at: every learning object rung 1 can render, with image files,
+      // Iconify icons, PDFs, an archive and a Marp talk.
+      "name": "rung-1: tutors website (demo course)",
       "type": "node",
       "request": "launch",
       "program": "${workspaceFolder}/rung-1/src/main.ts",
       "args": ["website"],
       // The generator builds the course in the *current* folder into ./html, so the course
       // under test is chosen by cwd, not by an argument.
-      "cwd": "${workspaceFolder}/rung-1/tests/fixtures/course",
+      "cwd": "${workspaceFolder}/rung-1/tests/fixtures/demo-course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // The course the unit tests assert against: small, and quick to step through.
+      "name": "rung-1: tutors website (minimal course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "args": ["website"],
+      "cwd": "${workspaceFolder}/rung-1/tests/fixtures/minimal-course",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
     },

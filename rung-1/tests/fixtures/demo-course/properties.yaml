@@ -1,0 +1,16 @@
+credits: A demo course for rung 1 of the Tutors ladder
+labStepsAutoNumber: true
+github: https://github.com/tutors-sdk/tutors-mono-repo
+
+iconset:
+  moodle:
+    type: fa-solid:graduation-cap
+    color: warning
+
+companions:
+  tutors:
+    link: https://tutors.dev
+    title: The Tutors site
+    icon:
+      type: mdi:school
+      color: primary

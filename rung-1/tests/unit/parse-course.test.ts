@@ -10,30 +10,30 @@ import { parseCourse } from "../../src/authoring/index.ts";
 import type { Composite } from "../../src/format/model/index.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const fixture = path.join(here, "..", "fixtures", "course");
+const minimal = path.join(here, "..", "fixtures", "minimal-course");
 
 describe("parseCourse", () => {
   it("takes the course title from the heading in course.md", () => {
-    const [course] = parseCourse(fixture, true);
-    expect(course.title.trim()).toBe("Rung 1 Demo Course");
+    const [course] = parseCourse(minimal, true);
+    expect(course.title.trim()).toBe("Minimal Course");
   });
 
   it("finds both topics, in folder order", () => {
-    const [course] = parseCourse(fixture, true);
+    const [course] = parseCourse(minimal, true);
     const topics = course.los.filter((lo) => lo.type === "topic");
-    expect(topics.map((t) => t.id)).toEqual(["topic-01-getting-started", "topic-02-going-further"]);
+    expect(topics.map((t) => t.id)).toEqual(["topic-01-images", "topic-02-icons"]);
   });
 
   it("types each learning object from its folder name", () => {
-    const [course] = parseCourse(fixture, true);
+    const [course] = parseCourse(minimal, true);
     const first = course.los[0] as Composite;
     const kinds = first.los.map((lo) => lo.type).sort();
-    // book-first-steps becomes a lab: the one case where the folder prefix and the kind differ.
-    expect(kinds).toEqual(["lab", "note", "talk"]);
+    // book-steps becomes a lab: the one case where the folder prefix and the kind differ.
+    expect(kinds).toEqual(["lab", "note"]);
   });
 
   it("reads properties.yaml into the course", () => {
-    const [course] = parseCourse(fixture, true);
+    const [course] = parseCourse(minimal, true);
     expect(course.properties?.credits).toBe("The Tutors ladder");
   });
 });

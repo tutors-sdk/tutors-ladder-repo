@@ -21,6 +21,22 @@ open html/index.html
 
 Then compare `html/` against the site you publish. It is the same generator.
 
+### Or build the demo course
+
+If you would rather look at something first, there are two courses in `tests/fixtures/`:
+
+| | |
+|---|---|
+| **`demo-course/`** | every learning object this rung can render — image files, Iconify icons, PDFs, an archive, a Marp talk. Build this one. |
+| **`minimal-course/`** | small and stable; the unit tests assert against it, so it is the one to step through in a debugger |
+
+```bash
+cd tests/fixtures/demo-course && node ../../../src/main.ts website && open html/index.html
+```
+
+There are VS Code launch configurations for both, in `.vscode/launch.json` at the repository
+root.
+
 ## What this rung is
 
 ```
@@ -123,6 +139,15 @@ a site:
 Because a half-written `html/` folder that looks finished is worse than no folder at all — an
 author would publish it. That rule is six lines of code in `src/tutors.ts`, and it is the kind
 of judgement that separates a script from a program.
+
+A second rule is there because the first version of this rung broke it:
+
+> **When a learning object provides an image file or an icon, the generated site shall
+> reference that picture by name, and shall emit no image element whose source names no file.**
+
+A card with `src="./topic-01-content/"` renders as a broken image in every browser, and the
+build still exits zero. Nothing else in the pipeline notices. Delete any `.svg` from
+`tests/fixtures/demo-course/` and watch that test name the exact path it broke.
 
 ## What is not here, and why
 
