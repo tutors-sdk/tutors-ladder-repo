@@ -48,11 +48,12 @@ in your head, and why a second reader could be added later without touching the 
 
 Run `pnpm check:layers` and dependency-cruiser will tell you if that stops being true.
 
-> **Worth noticing:** there is no workspace here. No `pnpm-workspace.yaml`, no package per
-> folder. The architecture lives in `.dependency-cruiser.cjs` — eleven lines of rules — not in
-> `package.json` files. The real Tutors monorepo works the same way: it has 39 packages and it
-> enforces its layers **by path**, not by package boundary. Packaging and architecture are
-> different decisions, and this rung keeps them apart.
+> **Worth noticing:** there are no workspace packages here — one `package.json`, not one per
+> folder. (`pnpm-workspace.yaml` exists only because pnpm now keeps its settings there.) The
+> architecture lives in `.dependency-cruiser.cjs`, as rules, not in `package.json` files. The
+> real Tutors monorepo works the same way: it has 39 packages and it enforces its layers **by
+> path**, not by package boundary. Packaging and architecture are different decisions, and
+> this rung keeps them apart.
 
 ## A reading order
 
