@@ -15,6 +15,7 @@ The climb ends where the real repository begins: able to open a pull request aga
 | | Rung | Theme | Status |
 |---|---|---|---|
 | 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | drafted |
+| 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | drafted |
 
 Later rungs are not committed to yet. [`docs/the-ladder.md`](./docs/the-ladder.md) proposes all
 ten, with the reasoning for the order and the open questions it has not settled. In outline:

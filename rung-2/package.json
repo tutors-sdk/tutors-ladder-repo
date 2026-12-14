@@ -1,0 +1,54 @@
+{
+  "name": "tutors-rung-2",
+  "version": "2.0.0",
+  "description": "Rung 2 of the Tutors ladder: the course leaves the process as tutors.json, and a validator checks the folder it came from",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "tutors": "./src/main.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "website": "node src/main.ts website",
+    "build": "node src/main.ts build",
+    "validate": "node src/main.ts validate",
+    "generate:schema": "node tools/generate-schema.ts",
+    "generate:golden": "node tools/generate-golden.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:bdd": "vitest run tests/bdd",
+    "test:contract": "vitest run tests/contract",
+    "check:types": "tsc --noEmit",
+    "check:layers": "depcruise src tools --config .dependency-cruiser.cjs",
+    "check": "pnpm check:types && pnpm check:layers && pnpm test"
+  },
+  "dependencies": {
+    "@marp-team/marp-core": "^4.3.1",
+    "@mdit/plugin-katex": "^1.1.0",
+    "front-matter": "^4.0.2",
+    "js-yaml": "^4.3.2",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.0.0",
+    "markdown-it-deflist": "^4.0.0",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
+    "markdown-it-sup": "^2.0.0",
+    "markdown-it-table-of-contents": "^1.2.0",
+    "shiki-transformer-copy-button": "^0.0.6",
+    "ventojs": "1.14.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^24.0.0",
+    "ajv": "^8.17.1",
+    "dependency-cruiser": "^17.0.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

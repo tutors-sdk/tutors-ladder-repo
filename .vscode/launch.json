@@ -62,6 +62,61 @@
       "cwd": "${workspaceFolder}/rung-1",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Rung 2's new command: the course leaves the process as json/tutors.json. Put a
+      // breakpoint on the writeFileSync in src/tutors.ts and look at `course` — that object,
+      // serialised, is the contract.
+      "name": "rung-2: tutors build (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "args": ["build"],
+      "cwd": "${workspaceFolder}/rung-2/tests/fixtures/demo-course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Validate takes the folder as an argument rather than from cwd, because the folder it
+      // is pointed at may be too broken to be a working directory's worth of course.
+      "name": "rung-2: tutors validate (choose a course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "args": ["validate", "${input:courseFolder}"],
+      "cwd": "${workspaceFolder}/rung-2",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-2: tutors website (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "args": ["website"],
+      "cwd": "${workspaceFolder}/rung-2/tests/fixtures/demo-course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-2: vitest (all tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-2/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}/rung-2",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-2: vitest (current file)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-2/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "${file}"],
+      "cwd": "${workspaceFolder}/rung-2",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
     }
   ],
   "inputs": [

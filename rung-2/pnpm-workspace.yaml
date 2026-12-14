@@ -1,0 +1,5 @@
+# Settings only. There are no workspace packages on this rung — the architecture lives in
+# .dependency-cruiser.cjs, not in package boundaries. pnpm keeps its settings here now, which
+# is the only reason this file exists.
+allowBuilds:
+  esbuild: true
