@@ -117,6 +117,61 @@
       "cwd": "${workspaceFolder}/rung-2",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Rung 3 moved the program into six packages. The command is the same; the entry point
+      // is now src/cli/main.ts, and Node resolves @tutors/* through pnpm's workspace links
+      // with no build step. Step into an import to see it land in src/, not node_modules.
+      "name": "rung-3: tutors website (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "args": ["website"],
+      "cwd": "${workspaceFolder}/rung-3/tests/fixtures/demo-course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-3: tutors build (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "args": ["build"],
+      "cwd": "${workspaceFolder}/rung-3/tests/fixtures/demo-course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-3: tutors validate (choose a course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "args": ["validate", "${input:courseFolder}"],
+      "cwd": "${workspaceFolder}/rung-3",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-3: vitest (all tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-3/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}/rung-3",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // vitest-cucumber loads the .feature by literal path relative to the project root, so
+      // the cwd matters more here than it did on earlier rungs.
+      "name": "rung-3: vitest (current file)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-3/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "${file}"],
+      "cwd": "${workspaceFolder}/rung-3",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
     }
   ],
   "inputs": [

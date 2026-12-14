@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+
+  "workspaces": {
+    ".": {
+      "entry": ["tools/*.ts", "tests/**/*.test.ts", "tests/bdd/steps/**/*.steps.ts"],
+      "project": ["tools/**/*.ts", "tests/**/*.ts"]
+    },
+    "src/*/*": { "project": ["**/*.ts"] },
+    "src/cli": { "project": ["**/*.ts"] }
+  },
+
+  "ignoreDependencies": ["@tutors/.*"],
+
+  "rules": {
+    "exports": "off",
+    "types": "off",
+    "enumMembers": "off",
+    "classMembers": "off"
+  }
+}

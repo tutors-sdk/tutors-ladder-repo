@@ -317,13 +317,28 @@ Now it is the repository.
 ## What the trees revealed
 
 Laying all ten rungs out against `REPO-STRUCTURE-PROPOSAL.md` turned up three things the
-proposal does not currently answer. They are worth settling there, not here.
+proposal did not answer. Building rung 3 settled the first — a question stops being a matter
+of taste once something has to live in the structure and a gate goes red. The other two are
+still open, and are worth settling in the proposal rather than here.
 
-**1. There is no home for the composition root.** Rung 1 has `src/tutors.ts` — the sixty lines
-that know about both `authoring/` and `reading/` and nothing else does. It is not one of the
-four concerns; it is the thing that wires them. Rung 3 makes it `src/cli/`, a fifth entry under
-`src/`. The proposal puts the CLI inside `src/authoring/`, but by rung 4 the CLI drives the
-reading half too.
+**1. There was no home for the composition root — now settled.** Rung 1 has `src/tutors.ts`,
+the sixty lines that know about both `authoring/` and `reading/` when nothing else does. It is
+not one of the four concerns; it is the thing that wires them. The proposal put the CLI inside
+`src/authoring/`, which has a measurable price: `src/cli` imports `@tutors/static`, so
+`authoring/` would import `reading/`, and `authoring-knows-no-html` — rung 1's headline gate —
+would need a carve-out.
+
+The four names are **pipeline stages**, and a composition root is not a stage; it is what
+sequences them. So the rule is:
+
+> **A composition root lives in the concern it serves. When it serves all of them, it lives at
+> level 1.**
+
+Rung 3 keeps `src/cli/` at level 1 and needs no exception anywhere: the workspace glob is
+`src/**`, every gate stays absolute, and the rule also predicts the apps — `reader` and
+`catalogue` each serve one stage and go to `src/reading/`, where the proposal already puts
+them. The change this asks of `REPO-STRUCTURE-PROPOSAL.md` is one sentence of principle
+("level 1 names what the project ships") and one line in the tree.
 
 **2. There is no name for cross-cutting code.** i18n, logger, metrics, identity, rbac and
 privacy belong to no single concern — about 4,600 lines upstream. The trees above invent
@@ -338,7 +353,8 @@ the largest concern, so either the rule bends there or `reading/` splits.
 
 None of these is fatal, and finding them is arguably the ladder's first useful output: the
 proposal reads well as a diagram, and these are the three places it stops being obvious once
-something has to live in it.
+something has to live in it. The first is already a proposed edit to
+`REPO-STRUCTURE-PROPOSAL.md`; 2 and 3 have no answer that clean yet.
 
 ## Open questions — where a second opinion would help
 
