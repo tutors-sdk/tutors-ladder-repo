@@ -1,0 +1,62 @@
+{
+  // Debug configurations for the ladder. Open `tutors-ladder-repo` as the workspace folder.
+  //
+  // Node runs the TypeScript directly — no build step, no loader, no ts-node. Type stripping
+  // replaces types with whitespace, so line numbers are unchanged and breakpoints land where
+  // you set them.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "rung-1: tutors website (fixture course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "args": ["website"],
+      // The generator builds the course in the *current* folder into ./html, so the course
+      // under test is chosen by cwd, not by an argument.
+      "cwd": "${workspaceFolder}/rung-1/tests/fixtures/course",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-1: tutors website (choose a course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "args": ["website"],
+      "cwd": "${input:courseFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-1: vitest (all tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-1/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}/rung-1",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-1: vitest (current file)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-1/node_modules/vitest/vitest.mjs",
+      // ${file} is absolute: ${relativeFile} would be relative to the workspace folder, not
+      // to rung-1, and vitest would look for it one level too deep.
+      "args": ["run", "--no-file-parallelism", "${file}"],
+      "cwd": "${workspaceFolder}/rung-1",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "courseFolder",
+      "type": "promptString",
+      "description": "Path to a Tutors course folder (the one holding course.md)",
+      "default": "${env:HOME}"
+    }
+  ]
+}
