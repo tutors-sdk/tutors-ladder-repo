@@ -73,8 +73,8 @@ inside supplies its title and summary.
 > header with an empty image source — `src="./"`, a broken image in every browser, with the
 > build still exiting zero. The published `layout-reference-course` has three of them, on
 > exactly the composites that lack a `.png`. Both fixture courses here give every composite a
-> picture, which is why Rule 0004 in `tests/bdd/website.feature` can assert that every image
-> element names a file.
+> picture, which is why requirement 0004 in `tests/bdd/website.test.ts` can assert that every
+> image element names a file.
 
 ## How a card gets its picture
 

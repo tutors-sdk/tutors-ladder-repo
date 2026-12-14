@@ -128,38 +128,38 @@ pnpm check        # types, architecture, tests
   with no build step at all.
 - **`pnpm check:layers`** — dependency-cruiser. The architecture above, as rules. It refuses
   cycles too, and it found a real one in this code the first time it ran.
-- **`pnpm test`** — Vitest. `tests/unit/` for the parts, `tests/bdd/` for the requirements.
+- **`pnpm test`** — Vitest. `tests/unit/` for the parts, `tests/bdd/` for the requirements the
+  whole program owes its author.
 
 ### Requirements you can read
 
-`tests/bdd/website.feature` is worth reading on its own. It holds six requirements, written
-the way the real Tutors repository writes its 466 of them:
+`tests/bdd/website.test.ts` holds six requirements, written the way the real Tutors repository
+writes its 466 of them. Each is the title of a `describe`:
 
-```gherkin
-@rule-0001 @ears-event-driven
-Rule: When static generation fails, tutors shall write a diagnostic to stderr, exit
-      non-zero and leave the course assets uncopied.
+```ts
+describe("0001: When static generation fails, tutors shall write a diagnostic to stderr,
+          exit non-zero and leave the course assets uncopied.", () => {
 ```
 
-Four things are load-bearing in that, and all four are conventions worth carrying up the
-ladder:
+That is not a test name with an unusual amount of prose in it. Four things are load-bearing,
+and all four are conventions worth carrying up the ladder:
 
 | | |
 |---|---|
-| **The `Rule:` title *is* the requirement** | not a heading above one. It holds exactly one "shall". |
+| **The title *is* the requirement** | not a label for one. It holds exactly one "shall". |
 | **The word before "shall" is a system** | `tutors` here. The real repo has a closed list of six and rejects anything else. |
-| **The tag declares the EARS pattern** | `When …` is event-driven. There are five patterns; these six Rules happen to all be one of them. |
-| **The id is permanent** | a Rule keeps `@rule-0001` when its wording changes, and a deleted id is never reused. |
+| **The condition comes first** | `When …` — this is EARS, which has five such patterns. All six here happen to be event-driven. |
+| **The number is a permanent id** | a requirement keeps `0001` when its wording changes, and a deleted id is never reused. |
 
-The scenarios under each Rule are the proof, and `tests/bdd/website.test.ts` carries them, one
-`describe` per Rule titled with that exact sentence. Read the two files side by side.
+The `it`s inside are the proof. Run `pnpm test:bdd` and the output reads as the requirements
+with their evidence indented underneath.
 
-Rule 0001 is the most interesting one on this rung, and it is not about building a site. A
-half-written `html/` folder that looks finished is worse than no folder at all — an author
-would publish it. The rule is six lines in `src/tutors.ts`, and it is the kind of judgement
+Requirement 0001 is the most interesting one on this rung, and it is not about building a
+site. A half-written `html/` folder that looks finished is worse than no folder at all — an
+author would publish it. It is six lines in `src/tutors.ts`, and it is the kind of judgement
 that separates a script from a program.
 
-**Rule 0004 is here because the first version of this rung broke it:**
+**0004 is here because the first version of this rung broke it:**
 
 > *When a learning object provides an image file or an icon, tutors shall name that picture in
 > every image element it writes for the learning object.*
@@ -168,11 +168,16 @@ A card with `src="./topic-01-content/"` renders as a broken image in every brows
 build still exits zero. Nothing else in the pipeline notices. Delete any `.png` from
 `tests/fixtures/demo-course/` and watch that test name the exact path it broke.
 
-> **What rung 1 cannot do yet.** Nothing binds the feature file to the tests. The real
-> repository loads `.feature` files with `vitest-cucumber`, so a Rule no test proves — or a
-> test that proves no Rule — fails the build, and a linter (`pnpm test:ears:audit`) checks
-> every Rule's shape against the conventions above. Here the correspondence is kept by eye.
-> It is the one part of the assurance system this rung states without enforcing.
+> **Why there is no `.feature` file here.** The real repository keeps these sentences in
+> Gherkin, in `tests/bdd/*.feature`, and binds them to their tests with `vitest-cucumber`: a
+> requirement nothing proves, or a test proving no requirement, fails the build. On top of
+> that `pnpm test:ears:audit` lints every sentence — one "shall", a known system name, a
+> recognised pattern, an id that has never been reused — across all 466 of them.
+>
+> Neither is on this rung. A separate document that nothing checks against the tests would
+> drift the week it was written, so the requirement lives in the one place that has to stay
+> true. The `.feature` file is worth having, and it arrives on the rung that earns the runner
+> to enforce it.
 
 ## What is not here, and why
 

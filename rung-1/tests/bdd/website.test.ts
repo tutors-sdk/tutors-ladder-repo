@@ -1,15 +1,19 @@
 /**
- * The Rules in website.feature, proved.
+ * What `tutors website` is required to do, and the proof.
  *
- * Each describe() carries the id and the exact title of the Rule it proves, so the feature
- * file and this file can be read against each other line for line. Rule ids are permanent: a
- * Rule keeps its id when its wording changes, and a deleted Rule's id is never reused.
+ * Six requirements, each the title of a describe(). A title is one sentence holding exactly
+ * one "shall", naming the system doing the shall-ing, and beginning with the condition under
+ * which the obligation applies — the house style of the real Tutors repository, which has 466
+ * of them. The leading number is the requirement's permanent id: it survives a rewording, and
+ * a deleted id is never reused.
  *
- * Rung 1 keeps the two files side by side rather than wiring a step-definition runner. The
- * real repository loads the .feature files directly with vitest-cucumber, so a Rule that no
- * test binds — or a test that binds no Rule — fails the build. Here that correspondence is
- * kept by eye. It is the one piece of the assurance system this rung states but cannot
- * enforce, and a later rung earns it.
+ * In the real repository these sentences live in `.feature` files and are bound to their
+ * tests by vitest-cucumber, so a requirement nothing proves — or a test proving nothing —
+ * fails the build, and `pnpm test:ears:audit` lints every sentence's shape. Neither is here.
+ * A second document that nothing checks against this one would drift the week it was written,
+ * and a rung should not ship a convention it cannot keep. So the requirement lives in the one
+ * place that must stay true: the test that proves it. The .feature file arrives on the rung
+ * that earns the runner.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import * as fs from "node:fs";
@@ -41,6 +45,8 @@ function filesUnder(dir: string, match: (name: string) => boolean): string[] {
   return found;
 }
 
+/** Why: a half-written html/ folder that looks complete is worse than no folder at all — an
+ *  author would publish it. */
 describe("0001: When static generation fails, tutors shall write a diagnostic to stderr, exit non-zero and leave the course assets uncopied.", () => {
   it("exits 1 and copies no assets when static generation fails", async () => {
     const dir = tempCopyOf("minimal-course");
@@ -61,6 +67,7 @@ describe("0001: When static generation fails, tutors shall write a diagnostic to
   });
 });
 
+/** Why: a folder that is not a course is refused, not guessed at. */
 describe("0002: When course.md is absent from the target folder, tutors shall write a diagnostic to stderr and exit non-zero without writing any output.", () => {
   it("exits 1 without parsing when course.md is absent", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rung-1-empty-"));
@@ -107,6 +114,12 @@ describe("the demo course", () => {
       .join("\n");
   }, 60_000);
 
+  /** Why: a card with an empty src renders as a broken image in every browser, and the build
+   *  still exits zero. Nothing else in the pipeline notices.
+   *
+   *  Note: a composite with no image file of its own does produce such an element — the
+   *  published layout-reference-course has three. Both fixture courses therefore give every
+   *  composite a picture, so this requirement stays provable. */
   describe("0004: When a learning object provides an image file or an icon, tutors shall name that picture in every image element it writes for the learning object.", () => {
     it("emits no image element whose source names no file", () => {
       // The defect this guards against: `src="./topic-01-content/"` — a directory, no file
@@ -127,6 +140,9 @@ describe("the demo course", () => {
     });
   });
 
+  /** Why: most authors use topic/unit/object and assume that is the only shape. A unit can sit
+   *  at the course root, a side unit can hold topics, and a topic can sit inside a unit inside
+   *  a topic. Nothing in the generator cares. */
   describe("0005: When a course nests units, side units and topics in any arrangement, tutors shall build a page for each at the path its folders describe.", () => {
     const page = (...segments: string[]) => fs.existsSync(path.join(site, ...segments, "index.html"));
 
