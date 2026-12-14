@@ -16,9 +16,10 @@ The climb ends where the real repository begins: able to open a pull request aga
 |---|---|---|---|
 | 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | drafted |
 
-Later rungs are not committed to yet. The shape they are reaching for: the JSON contract and a
-second reader; the SvelteKit reader; layering and *where does my code go*; a server; a
-database; many users at once; four apps; the assurance system; shipping; contributing.
+Later rungs are not committed to yet. [`docs/the-ladder.md`](./docs/the-ladder.md) proposes all
+ten, with the reasoning for the order and the open questions it has not settled. In outline:
+the JSON contract and a second consumer; a workspace; the browser; a component system; state;
+a server and a database; live; the assurance system; shipping.
 
 ## How a rung is built
 
