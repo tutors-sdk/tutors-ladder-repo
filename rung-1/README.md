@@ -130,25 +130,49 @@ pnpm check        # types, architecture, tests
   cycles too, and it found a real one in this code the first time it ran.
 - **`pnpm test`** — Vitest. `tests/unit/` for the parts, `tests/bdd/` for the requirements.
 
-`tests/bdd/website.feature` is worth reading on its own. It is written in Gherkin, each rule
-carrying the EARS requirement it comes from, and the most interesting one is not about building
-a site:
+### Requirements you can read
 
-> **When static generation fails, the tutors program shall write a diagnostic to stderr, exit
-> non-zero, and not copy the course assets.**
+`tests/bdd/website.feature` is worth reading on its own. It holds six requirements, written
+the way the real Tutors repository writes its 466 of them:
 
-Because a half-written `html/` folder that looks finished is worse than no folder at all — an
-author would publish it. That rule is six lines of code in `src/tutors.ts`, and it is the kind
-of judgement that separates a script from a program.
+```gherkin
+@rule-0001 @ears-event-driven
+Rule: When static generation fails, tutors shall write a diagnostic to stderr, exit
+      non-zero and leave the course assets uncopied.
+```
 
-A second rule is there because the first version of this rung broke it:
+Four things are load-bearing in that, and all four are conventions worth carrying up the
+ladder:
 
-> **When a learning object provides an image file or an icon, the generated site shall
-> reference that picture by name, and shall emit no image element whose source names no file.**
+| | |
+|---|---|
+| **The `Rule:` title *is* the requirement** | not a heading above one. It holds exactly one "shall". |
+| **The word before "shall" is a system** | `tutors` here. The real repo has a closed list of six and rejects anything else. |
+| **The tag declares the EARS pattern** | `When …` is event-driven. There are five patterns; these six Rules happen to all be one of them. |
+| **The id is permanent** | a Rule keeps `@rule-0001` when its wording changes, and a deleted id is never reused. |
+
+The scenarios under each Rule are the proof, and `tests/bdd/website.test.ts` carries them, one
+`describe` per Rule titled with that exact sentence. Read the two files side by side.
+
+Rule 0001 is the most interesting one on this rung, and it is not about building a site. A
+half-written `html/` folder that looks finished is worse than no folder at all — an author
+would publish it. The rule is six lines in `src/tutors.ts`, and it is the kind of judgement
+that separates a script from a program.
+
+**Rule 0004 is here because the first version of this rung broke it:**
+
+> *When a learning object provides an image file or an icon, tutors shall name that picture in
+> every image element it writes for the learning object.*
 
 A card with `src="./topic-01-content/"` renders as a broken image in every browser, and the
-build still exits zero. Nothing else in the pipeline notices. Delete any `.svg` from
+build still exits zero. Nothing else in the pipeline notices. Delete any `.png` from
 `tests/fixtures/demo-course/` and watch that test name the exact path it broke.
+
+> **What rung 1 cannot do yet.** Nothing binds the feature file to the tests. The real
+> repository loads `.feature` files with `vitest-cucumber`, so a Rule no test proves — or a
+> test that proves no Rule — fails the build, and a linter (`pnpm test:ears:audit`) checks
+> every Rule's shape against the conventions above. Here the correspondence is kept by eye.
+> It is the one part of the assurance system this rung states without enforcing.
 
 ## What is not here, and why
 

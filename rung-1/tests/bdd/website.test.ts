@@ -1,10 +1,15 @@
 /**
- * The requirements in website.feature, as tests.
+ * The Rules in website.feature, proved.
  *
- * Rung 1 keeps the Gherkin and the test side by side rather than wiring a step-definition
- * runner. The rule each test proves is named in its title, so the feature file and this file
- * can be read against each other. The real repository runs the .feature files directly; that
- * machinery arrives with the rung that earns it.
+ * Each describe() carries the id and the exact title of the Rule it proves, so the feature
+ * file and this file can be read against each other line for line. Rule ids are permanent: a
+ * Rule keeps its id when its wording changes, and a deleted Rule's id is never reused.
+ *
+ * Rung 1 keeps the two files side by side rather than wiring a step-definition runner. The
+ * real repository loads the .feature files directly with vitest-cucumber, so a Rule that no
+ * test binds — or a test that binds no Rule — fails the build. Here that correspondence is
+ * kept by eye. It is the one piece of the assurance system this rung states but cannot
+ * enforce, and a later rung earns it.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import * as fs from "node:fs";
@@ -36,7 +41,7 @@ function filesUnder(dir: string, match: (name: string) => boolean): string[] {
   return found;
 }
 
-describe("Rule: a failed build never leaves a site behind", () => {
+describe("0001: When static generation fails, tutors shall write a diagnostic to stderr, exit non-zero and leave the course assets uncopied.", () => {
   it("exits 1 and copies no assets when static generation fails", async () => {
     const dir = tempCopyOf("minimal-course");
     let assetsCopied = false;
@@ -56,7 +61,7 @@ describe("Rule: a failed build never leaves a site behind", () => {
   });
 });
 
-describe("Rule: a folder that is not a course is refused", () => {
+describe("0002: When course.md is absent from the target folder, tutors shall write a diagnostic to stderr and exit non-zero without writing any output.", () => {
   it("exits 1 without parsing when course.md is absent", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rung-1-empty-"));
     let parsed = false;
@@ -77,7 +82,7 @@ describe("Rule: a folder that is not a course is refused", () => {
   });
 });
 
-describe("Rule: a course of files alone builds into a site", () => {
+describe("0003: When the target folder holds a valid course, tutors shall write a site to html/ and exit zero.", () => {
   it("writes html/index.html and exits 0", async () => {
     const dir = tempCopyOf("minimal-course");
 
@@ -102,7 +107,7 @@ describe("the demo course", () => {
       .join("\n");
   }, 60_000);
 
-  describe("Rule: every card shows the picture its learning object provides", () => {
+  describe("0004: When a learning object provides an image file or an icon, tutors shall name that picture in every image element it writes for the learning object.", () => {
     it("emits no image element whose source names no file", () => {
       // The defect this guards against: `src="./topic-01-content/"` — a directory, no file
       // name. It renders as a broken image and the build still exits zero.
@@ -122,7 +127,7 @@ describe("the demo course", () => {
     });
   });
 
-  describe("Rule: composites nest freely, and the built site follows the folders", () => {
+  describe("0005: When a course nests units, side units and topics in any arrangement, tutors shall build a page for each at the path its folders describe.", () => {
     const page = (...segments: string[]) => fs.existsSync(path.join(site, ...segments, "index.html"));
 
     it("builds a page for a unit at the course root", () => {
@@ -147,7 +152,7 @@ describe("the demo course", () => {
     });
   });
 
-  describe("Rule: every asset a course references is copied beside the page that references it", () => {
+  describe("0006: When a course references a PDF, an archive or an image, tutors shall copy that file into the built site at the path the page refers to.", () => {
     it("copies the PDFs, the archive and the images", () => {
       const copied = filesUnder(site, (n) => /\.(pdf|zip|png|svg)$/.test(n));
       expect(copied).toContain(path.join("unit-1", "talk-1", "talk.pdf"));
