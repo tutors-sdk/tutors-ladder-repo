@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+
+  "workspaces": {
+    ".": {
+      "entry": ["tools/*.ts", "tests/**/*.test.ts", "tests/bdd/steps/**/*.steps.ts"],
+      "project": ["tools/**/*.ts", "tests/**/*.ts"]
+    },
+    "src/*/*": { "project": ["**/*.ts"] },
+    "src/cli": { "project": ["**/*.ts"] },
+
+    "src/reading/reader": {
+      "entry": ["src/routes/**/+*.{ts,svelte}"],
+      "ignoreDependencies": ["tailwindcss", "@tailwindcss/forms", "@tailwindcss/typography", "@skeletonlabs/skeleton", "@skeletonlabs/skeleton-svelte"],
+      "project": ["src/**/*.{ts,svelte}"]
+    }
+  },
+
+  "ignoreDependencies": ["@tutors/.*"],
+
+  "rules": {
+    "exports": "off",
+    "types": "off",
+    "enumMembers": "off",
+    "classMembers": "off"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@tutors/course",
+  "version": "4.0.0",
+  "description": "Loads and decorates Tutors courses for browser readers.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/course.ts",
+    "./course/services/course.svelte": "./src/course/services/course.svelte.ts",
+    "./course/types": "./src/course/types.ts"
+  },
+  "dependencies": { "@tutors/model": "workspace:*", "@tutors/types": "workspace:*" }
+}

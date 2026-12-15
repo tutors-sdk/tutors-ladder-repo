@@ -1,0 +1,18 @@
+node_modules/
+.pnpm-store/
+html/
+*.log
+.DS_Store
+json/
+
+# A build step arrives on this rung, and with it the first output under src/ that is not
+# source. Saying so here is the same decision .dependency-cruiser.cjs and knip.json make.
+.svelte-kit/
+src/reading/reader/build/
+# The course `pnpm generate:reader-course` builds for the reader to serve: derived from
+# tests/fixtures/, so committing it would be committing the same course twice.
+src/reading/reader/static/
+
+# Playwright's own output.
+test-results/
+playwright-report/

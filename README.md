@@ -17,11 +17,14 @@ The climb ends where the real repository begins: able to open a pull request aga
 | 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | drafted |
 | 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | drafted |
 | 3 | [`rung-3/`](./rung-3) | **A workspace, and the boundaries that earn it.** Six packages, one door each, and the gates that keep the graph honest | drafted |
+| 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | drafted |
 
 Later rungs are not committed to yet. [`docs/the-ladder.md`](./docs/the-ladder.md) proposes all
 ten, with the reasoning for the order and the open questions it has not settled. In outline:
-the JSON contract and a second consumer; a workspace; the browser; a component system; state;
-a server and a database; live; the assurance system; shipping.
+the JSON contract; a workspace; then the browser in three steps — Skeleton and the home page,
+typed routes and the component framework, theming/settings/tree/calendar until a course renders
+completely (rung 6); platform, a server and a database; live, with the dynamic learning objects;
+the assurance system; shipping.
 
 ## How a rung is built
 

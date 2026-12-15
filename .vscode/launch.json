@@ -172,6 +172,103 @@
       "cwd": "${workspaceFolder}/rung-3",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-4: tutors website (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/src/cli/main.ts",
+      "args": ["website", "${workspaceFolder}/rung-4/tests/fixtures/demo-course"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-4: tutors build (demo course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/src/cli/main.ts",
+      "args": ["build", "${workspaceFolder}/rung-4/tests/fixtures/demo-course"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-4: tutors validate (choose a course)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/src/cli/main.ts",
+      "args": ["validate", "${input:courseFolder}"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "rung-4: build a course for the reader",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/tools/build-reader-course.ts",
+      "args": ["minimal-course"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Starts Vite on the reader. Run "rung-4: build a course for the reader" first, or
+      // `pnpm generate:reader-course`, or there is no tutors.json to fetch. Open the URL it
+      // prints; breakpoints in .svelte files belong to the browser debugger below.
+      "name": "rung-4: reader dev server",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/src/reading/reader/node_modules/vite/bin/vite.js",
+      "args": ["dev"],
+      "cwd": "${workspaceFolder}/rung-4/src/reading/reader",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Attach a browser to the dev server above. Breakpoints in Svelte components land
+      // here, not in the node configurations — a build step means the code running is not
+      // the code on disk, and the source map is what reconnects them.
+      "name": "rung-4: reader in Chrome (needs the dev server)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/rung-4/src/reading/reader"
+    },
+    {
+      "name": "rung-4: vitest (all tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // vitest-cucumber loads the .feature by literal path relative to the project root, so
+      // the cwd matters more here than it did on earlier rungs.
+      "name": "rung-4: vitest (current file)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "${file}"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Playwright builds and serves the site itself (see playwright.config.ts), so this
+      // needs nothing running first. --headed to watch it.
+      "name": "rung-4: playwright (e2e)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/rung-4/node_modules/.bin/playwright",
+      "args": ["test"],
+      "cwd": "${workspaceFolder}/rung-4",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
     }
   ],
   "inputs": [
