@@ -58,16 +58,18 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
       Given('a published "<course>" course', () => givenPublished(variables.course));
       When("a reader opens the reader", () => open());
       Then("the reader shall have fetched the course document exactly once", () => expect(fetches).toBe(1));
-      And('the page shall be titled "<title>"', () => { expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(variables.title); });
+      // Unit panels carry second-level headings too (demo-course has a unit at its root), so
+      // the title is the first of them: the course introduction comes before the deck.
+      And('the page shall be titled "<title>"', () => { expect(screen.getAllByRole("heading", { level: 2 })[0]).toHaveTextContent(variables.title); });
       And('the home page shall offer "<top>" among its cards and panels', () => { expect(screen.getByTestId("deck")).toHaveTextContent(variables.top); });
     });
   });
 
-  Rule("If the course document cannot be fetched, then the route shall reject the load without rendering course content.", ({ RuleScenario }) => {
+  Rule("If the course document cannot be fetched, then the course route shall reject the load and render no course content.", ({ RuleScenario }) => {
     RuleScenario("the document is not there", ({ Given, When, Then, And }) => {
       Given("a server with no course document", givenMissing);
       When("a reader opens the reader", () => open());
-      Then('the route shall report "404 Not Found"', () => expect(String(loadError)).toContain("404 Not Found"));
+      Then('the course route shall reject with "404 Not Found"', () => expect(String(loadError)).toContain("404 Not Found"));
       And("no course content shall be rendered", () => expect(screen.queryByTestId("deck")).toBeNull());
     });
   });
