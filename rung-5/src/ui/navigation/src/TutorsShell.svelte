@@ -1,39 +1,66 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { Course } from "@tutors/model";
+  import { page } from "$app/state";
+  import { afterNavigate } from "$app/navigation";
+  import Footer from "./footers/Footer.svelte";
   import MainNavigator from "./MainNavigator.svelte";
 
   /**
-   * The frame every page sits in: header, scrolling main, footer.
+   * The frame every course page sits in: header, a scrolling main, footer.
    *
-   * A lite version of the mono-repo's `TutorsShell.svelte`, and knowingly throwaway in
-   * two respects. Upstream the shell is a CSS grid with a 248px navigation aside — the
-   * course tree lives there — and it is styled with `--ui-*` tokens from `@tutors/themes`.
-   * Here the aside does not exist yet (the tree is rung 6) and the styling is Tailwind
-   * and Skeleton variables only, so nothing in this file survives rung 5's lift of the
-   * real shell unchanged. What does survive is the shape: a shell that owns the header
-   * and the landmarks, and pages that only fill the main element.
+   * Lifted from the mono-repo's `TutorsShell.svelte`. Upstream the grid has a second column, a
+   * 248px aside holding the course navigation (the open resource's card, a lab's steps, the course
+   * tree): that is the whole-course view, and it arrives with rung 6. So does the guided tour, and
+   * the toast host waits for something to announce. Labels are plain English until `@tutors/i18n`.
    */
-  let { course, children }: { course: Course | null; children: Snippet } = $props();
+  let { children }: { children: Snippet } = $props();
+
+  // Phones tuck the header away while the reader scrolls down and bring it back on any scroll up, so the
+  // page gets the whole screen (CSS below; only phones move it). Near the top, or when focus moves into
+  // the header, it stays in view.
+  let headerHeight = $state(0);
+  let tucked = $state(false);
+  let lastTop = 0;
+  function onScroll(event: Event) {
+    const top = (event.currentTarget as HTMLElement).scrollTop;
+    const delta = top - lastTop;
+    lastTop = top;
+    if (top <= headerHeight) tucked = false;
+    else if (delta > 4) tucked = true;
+    else if (delta < -4) tucked = false;
+  }
+
+  afterNavigate(({ to }) => {
+    if (to?.url.hash) return;
+    document.querySelector<HTMLElement>(".shell-main")?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  });
 </script>
 
-<div class="reader-shell">
+<div class="tutors-shell" style:--header-height={`${headerHeight}px`}>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <header class="shell-header">
-    <MainNavigator {course} />
-  </header>
-  <main id="main-content" tabindex="-1" class="shell-main">
-    {@render children()}
-  </main>
-  <footer class="shell-footer">Tutors reader</footer>
+  <header class="shell-header" class:tucked bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator /></header>
+  <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. Rule 0171. -->
+  <div class="shell-main" onscroll={onScroll}>
+    <main id="main-content" tabindex="-1" data-route={page.url.pathname}>{@render children()}</main>
+    <footer aria-label="Site footer"><Footer /></footer>
+  </div>
 </div>
+
 <style>
-  .reader-shell { display: grid; min-height: 100dvh; grid-template-rows: auto 1fr auto; background: var(--ui-canvas); color: var(--ui-ink); }
-  .shell-header { z-index: 1; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); }
-  .shell-main { width: 100%; max-width: 1600px; margin-inline: auto; padding: var(--space-8) var(--space-10); outline: none; }
-  .shell-footer { border-top: 1px solid var(--ui-border); padding: var(--space-4); color: var(--ui-muted); text-align: center; font-size: var(--font-caption); }
-  .skip-link { position: fixed; top: -100px; left: var(--space-4); z-index: 10; padding: var(--space-3); background: var(--ui-brand); color: var(--ui-on-brand); }
+  .tutors-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; background: var(--ui-canvas); }
+  .shell-header { grid-column: 1 / -1; z-index: 30; background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); }
+  .shell-main { display: grid; grid-template-rows: 1fr auto; min-width: 0; overflow-y: auto; scroll-padding-block: var(--space-6); }
+  main { min-width: 0; outline: none; }
+  footer { margin-top: var(--space-12); border-top: 1px solid var(--ui-border); }
+  .skip-link { position: fixed; left: var(--space-4); top: -100px; z-index: 10000; padding: var(--space-3); background: var(--ui-brand); color: var(--ui-on-brand); }
   .skip-link:focus { top: var(--space-4); }
-  @media (max-width: 1023px) { .shell-main { padding-inline: var(--space-6); } }
-  @media (max-width: 767px) { .shell-main { padding: var(--space-5) var(--space-4); } }
+  /* Phones: the header floats over the top of the page (which starts below it) so it can slide away without
+     the page jumping. Rule 0062. */
+  @media (max-width: 767px) {
+    .tutors-shell { position: relative; grid-template-rows: minmax(0, 1fr); }
+    .shell-header { position: absolute; inset: 0 0 auto; transition: transform 200ms ease-out; }
+    .shell-header.tucked { transform: translateY(-100%); }
+    .shell-main { padding-top: var(--header-height); scroll-padding-top: calc(var(--header-height) + var(--space-6)); }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) { .shell-header { transition: none; } }
 </style>

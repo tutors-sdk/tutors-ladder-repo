@@ -1,12 +1,13 @@
 <script lang="ts">
+  import Iconify from "@iconify/svelte";
   import Icon from "./Icon.svelte";
   import type { Lo } from "@tutors/model";
-  let { lo, miniImage = false, class: klass = "" }: { lo: Pick<Lo, "img" | "icon" | "title" | "type">; miniImage?: boolean; class?: string } = $props();
+  let { lo, miniImage = false }: { lo: Pick<Lo, "img" | "icon" | "title" | "type">; miniImage?: boolean } = $props();
   let failedSource = $state("");
 </script>
-<span class="lo-artwork {klass}" class:mini={miniImage}>
+<span class="lo-artwork" class:mini={miniImage}>
   {#if lo?.icon}
-    <Icon icon={lo.icon.type} color={lo.icon.color} width="100%" height="100%" ariaLabel={lo.title} />
+    <Iconify icon={lo.icon.type} color={lo.icon.color} width="100%" height="100%" aria-label={lo.title} />
   {:else if lo?.img && failedSource !== lo.img}
     <img src={lo.img} alt={lo.title} onerror={() => failedSource = lo.img ?? ""} />
   {:else}
