@@ -15,7 +15,7 @@ One command. No server, no account, no database, no build step.
 ```bash
 pnpm install
 cd ~/my-course           # a course you have actually taught
-node /path/to/rung-1/src/main.ts website
+node /path/to/rung-1/src/apps/cli/main.ts website
 open html/index.html
 ```
 
@@ -32,7 +32,7 @@ shaped like courses you have seen:
 | **`demo-course/`** | after `layout-reference-course`, and its subject is *layout* — a unit at the course root, a side unit holding topics, a topic nested three composites deep. Build this one to see what the tree is actually allowed to look like. |
 
 ```bash
-cd tests/fixtures/demo-course && node ../../../src/main.ts website && open html/index.html
+cd tests/fixtures/demo-course && node ../../../src/apps/cli/main.ts website && open html/index.html
 ```
 
 There are VS Code launch configurations for both, in `.vscode/launch.json` at the repository
@@ -42,26 +42,23 @@ root.
 
 ```
 src/
-  format/      what a course IS            1,528 lines   imports nothing
-  authoring/   a folder of markdown → a Course    843 lines
-  reading/     a Course → a website               529 lines
-  tutors.ts    the composition root                 ~60 lines
-  main.ts      the command                          ~35 lines
+  apps/cli/       command entry point and composition root
+  course/model/   the in-memory Course model         1,528 lines   imports nothing
+  course/generator/
+    authoring/    a folder of markdown → a Course     843 lines
+    site/         a Course → a website                529 lines
 ```
 
 Three folders and two files. The arrows point one way and are checked, not just drawn:
 
 ```
-authoring ──┐
-            ├──→ format
-reading   ──┘
-
-tutors.ts ──→ authoring, reading
+course/generator/authoring ──→ course/model
+course/generator/site      ──→ course/model
+apps/cli                   ──→ course/generator, course/model
 ```
 
-`authoring/` has never heard of HTML. `reading/` cannot read a `.md` file. They meet in
-`tutors.ts` and nowhere else — which is why you can read either half without holding the other
-in your head, and why a second reader could be added later without touching the authoring side.
+The generator keeps parsing and site rendering as separate internal modules. The CLI composes
+them; the course model stays independent of both.
 
 Run `pnpm check:layers` and dependency-cruiser will tell you if that stops being true.
 
@@ -78,7 +75,7 @@ Run `pnpm check:layers` and dependency-cruiser will tell you if that stops being
 shape of it. About 700 lines.
 
 **1. How does Tutors know `topic-01-getting-started` is a topic?**
-`src/authoring/gen/resource-builder.ts` and `file-utils.ts` (~380 lines)
+`src/course/generator/authoring/resource-builder.ts` and `file-utils.ts` (~380 lines)
 
 There is no registry and no config. A folder's kind is the first part of its own name, and a
 folder with no kind inherits the kind of its nearest typed ancestor — which is why `img/`
@@ -86,33 +83,33 @@ inside a `talk-` folder belongs to that talk. See `findLastMatchingString`, and 
 `tests/unit/folder-typing.test.ts`.
 
 **2. How does my frontmatter become properties?**
-`src/authoring/gen/course-builder.ts` (~250 lines)
+`src/course/generator/authoring/course-builder.ts` (~250 lines)
 
 One small `build…` function per learning-object kind. `buildTalk` looks for a PDF, `buildLab`
 walks the numbered steps, `buildWeb` reads the `weburl` file. This is the file you would touch
 to add a new kind.
 
 **3. How does my lab become that page?**
-`src/reading/static/templates/*.vto` and `course-emitter.ts`
+`src/course/generator/site/templates/*.vto` and `course-emitter.ts`
 
 Vento templates, one per kind. `Lab.vto` is the page you have been reading in your browser for
 years.
 
-**4. The format itself** — `src/format/` — is reference, not reading. Open it when one of the
+**4. The format itself** — `src/course/` — is reference, not reading. Open it when one of the
 first three raises a question.
 
 ## Exercises
 
 In rough order of what they teach.
 
-1. **Change an icon or a colour.** `src/reading/static/styles.ts`. Rebuild. Thirty seconds, and
+1. **Change an icon or a colour.** `src/course/generator/site/styles.ts`. Rebuild. Thirty seconds, and
    it proves the loop works.
 2. **Surface a new frontmatter field.** Add one in `course-builder.ts`, show it in a `.vto`.
    You have now touched both halves.
-3. **Add a learning-object type.** The big one. You will edit `format/` (the vocabulary),
-   `authoring/` (a `build…` function) and `reading/` (a template) — the whole pipeline in one
+3. **Add a learning-object type.** The big one. You will edit `course/model/` (the vocabulary),
+   `course/generator/authoring/` (a `build…` function) and `course/generator/site/` (a template) — the whole pipeline in one
    small diff. This is what a contributor's first real pull request to Tutors looks like.
-4. **Break the architecture on purpose.** Import something from `reading/` into `authoring/`.
+4. **Break the architecture on purpose.** Import something from `course/generator/site/` into `course/generator/authoring/`.
    Run `pnpm check:layers`. Read what it says.
 
 ## Quality, from the first rung
@@ -156,7 +153,7 @@ with their evidence indented underneath.
 
 Requirement 0001 is the most interesting one on this rung, and it is not about building a
 site. A half-written `html/` folder that looks finished is worse than no folder at all — an
-author would publish it. It is six lines in `src/tutors.ts`, and it is the kind of judgement
+author would publish it. It is six lines in `src/apps/cli/tutors.ts`, and it is the kind of judgement
 that separates a script from a program.
 
 **0004 is here because the first version of this rung broke it:**
@@ -192,6 +189,6 @@ build still exits zero. Nothing else in the pipeline notices. Delete any `.png` 
 The three missing learning-object types are the most useful absence. You use them. Finding they
 are not here tells you exactly what they cost.
 
-> The vocabulary in `src/format/` still *lists* all nineteen kinds, including the three that
+> The vocabulary in `src/course/` still *lists* all nineteen kinds, including the three that
 > cannot render. That is deliberate: this rung is a true subset of the real model, not a fork
 > of it.

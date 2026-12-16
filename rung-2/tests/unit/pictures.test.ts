@@ -4,9 +4,9 @@
  * There are three ways, and they are handled in three different places — which is exactly the
  * kind of thing an author cannot discover from the outside:
  *
- *   1. an image file beside the markdown      authoring/gen/lr-utils.ts  getImage
- *   2. a lab's img/main.*                     authoring/gen/lr-utils.ts  getLabImage
- *   3. an icon named in frontmatter           format/model/utils/lo-utils.ts  loadIcon
+ *   1. an image file beside the markdown      course/generator/authoring/lr-utils.ts  getImage
+ *   2. a lab's img/main.*                     course/generator/authoring/lr-utils.ts  getLabImage
+ *   3. an icon named in frontmatter           course/model/utils/lo-utils.ts  loadIcon
  *
  * The split between 1/2 and 3 is worth noticing. The *image* is found while reading the
  * folder, so `parseCourse` alone resolves it. The *icon* is interpreted by the format during
@@ -16,8 +16,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseCourse } from "../../src/authoring/index.ts";
-import { decorateCourseTree, type Composite, type Course, type Lo } from "../../src/format/model/index.ts";
+import { parseCourse } from "../../src/course/generator/authoring.ts";
+import { decorateCourseTree, type Composite, type Course, type Lo } from "../../src/course/model/index.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const minimal = path.join(here, "..", "fixtures", "minimal-course");

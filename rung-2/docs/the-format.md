@@ -34,7 +34,7 @@ A kind is in this rung if rendering it needs nothing but files.
 | `panelvideo` | `panelvideo-…` | a `videoid` file |
 
 `book-` is the one case where the prefix and the kind differ: a `book-` folder becomes a `lab`.
-See `getLoType` in `src/authoring/gen/resource-builder.ts`.
+See `getLoType` in `src/course/generator/authoring/resource-builder.ts`.
 
 ## The three kinds this rung does not render
 
@@ -44,7 +44,7 @@ See `getLoType` in `src/authoring/gen/resource-builder.ts`.
 | `notebook` | a kernel, and a browser that can run one |
 | `whiteboard` | somewhere to keep the drawing between visits |
 
-They are still in the vocabulary. `src/format/model/types/type-utils.ts` lists all nineteen
+They are still in the vocabulary. `src/course/model/types/type-utils.ts` lists all nineteen
 kinds, and `styles.ts` still carries an icon and a colour for each. This rung is a true subset
 of the real model, not a fork of it — so when a later rung adds the machinery, nothing in the
 format has to change.
@@ -83,9 +83,9 @@ outside, so both fixture courses exercise all of it.
 
 | | Convention | Resolved by |
 |---|---|---|
-| **An image file** | any image in the learning object's own folder — `note.md` beside `note.png`, `introduction.md` beside `introduction.png` | `getImage` / `getImageFile`, `authoring/gen/lr-utils.ts` |
+| **An image file** | any image in the learning object's own folder — `note.md` beside `note.png`, `introduction.md` beside `introduction.png` | `getImage` / `getImageFile`, `course/generator/authoring/lr-utils.ts` |
 | **A lab image** | a lab looks in a child folder called `img` for a file named `main` | `getLabImage` / `getLabImageFile` — a *separate* function, easy to miss |
-| **An icon** | frontmatter `icon: { type: emojione:owl, color: warning }`, naming an [Iconify](https://iconify.design) icon | `loadIcon`, `format/model/utils/lo-utils.ts` |
+| **An icon** | frontmatter `icon: { type: emojione:owl, color: warning }`, naming an [Iconify](https://iconify.design) icon | `loadIcon`, `course/model/utils/lo-utils.ts` |
 
 The image is found by *name and type* rather than by convention: `getFileWithType` takes the
 first file in the folder whose extension is an image. `png`, `jpg`, `jpeg`, `gif` and `svg` all
@@ -105,25 +105,23 @@ default icon for a named link, and each entry under `companions:` carries its ow
 
 ## Where the pipeline splits
 
-```
-your folder          a Course                 a website
-     │                   │                        │
-     └── authoring/ ─────┤                        │
-                         ├── format/              │
-                    reading/ ────────────────────-┘
+```text
+author folder → course/generator/authoring → Course model → course/generator/site → website
+                                      └──── course/types and course/rules (introduced on rung 2)
 ```
 
-`format/` is the only thing both halves import, and it imports nothing. That shape is checked
-on every run of `pnpm check:layers`.
+The generator keeps folder parsing and site rendering as internal modules. The course model is
+the shared representation between them; the CLI composes the steps. Rung 2 adds the serialized
+contract and validation rules under `course/` without changing that generator flow.
 
 ## What the format says, in three places
 
-Rung 2 splits `format/` into three. The split is by *kind of statement*, not by subject:
+Rung 2 adds `course/types/` and `course/rules/` alongside `course/model/`. The split is by *kind of statement*, not by subject:
 
 | | |
 |---|---|
 | `model/` | what a course **is** — the vocabulary this program thinks in |
-| `schema/` | what `tutors.json` **looks like** — the vocabulary other programs read |
+| `types/` | what `tutors.json` **looks like** — the vocabulary other programs read |
 | `rules/` | what we will **tell an author** about theirs — V001 to V012 |
 
 All three are claims about courses rather than about rendering, which is why they are one

@@ -1,6 +1,6 @@
 # Rung 3 — A workspace, and the boundaries that earn it
 
-Almost no code was written for this rung. Six `package.json` files were, and between them they
+Almost no code was written for this rung. Five `package.json` files were, and between them they
 found three things about the architecture that were wrong.
 
 That is the argument, and it is not tidiness:
@@ -9,13 +9,13 @@ That is the argument, and it is not tidiness:
 > dependency list can be wrong out loud.**
 
 ```
-@tutors/types     src/format/types      the vocabulary + tutors.json's shape — imports nothing
+@tutors/types     src/course/types      the vocabulary + tutors.json's shape — imports nothing
   ↑        ↑
-model    rules    src/format/…          rules does not depend on the model at all
+model    rules    src/course/…          rules does not depend on the model at all
   ↑    ↑
-gen   static      src/authoring, src/reading
-  ↑    ↑
- cli              src/cli               the one place that knows about both halves
+@tutors/gen       src/course/generator  parses courses and emits JSON or a static site
+  ↑
+@tutors/cli       src/apps/cli         the composition root
 ```
 
 ## Start here
@@ -23,7 +23,7 @@ gen   static      src/authoring, src/reading
 ```bash
 pnpm install
 pnpm check                 # types · layers · dead code · 137 tests
-cat reports/api-surface.md # everything the six packages offer each other
+cat reports/api-surface.md # everything the five packages offer each other
 ```
 
 Then try to break a boundary, which is faster than reading about one:
@@ -33,17 +33,16 @@ Then try to break a boundary, which is faster than reading about one:
 node -e 'import("@tutors/rules/tree.ts")'
 #   ERR_PACKAGE_PATH_NOT_EXPORTED
 
-# import a package you did not declare — add this to src/format/rules/report.ts
-echo 'import { generateStaticSite } from "@tutors/static";' >> src/format/rules/report.ts
+# import a package you did not declare — add this to src/course/rules/report.ts
+echo 'import { generateStaticSite } from "@tutors/gen";' >> src/course/rules/report.ts
 pnpm check:layers
-#   error rules-knows-no-generator: src/format/rules/report.ts → src/reading/static/index.ts
-#   error format-imports-only-format: src/format/rules/report.ts → src/reading/static/index.ts
+#   error rules-knows-no-generator: src/course/rules/report.ts → src/course/generator/index.ts
 ```
 
 ## What the split found
 
-**1. The contract was dragging a markdown renderer behind it.** On rung 2, `format/schema/`
-read the kind list out of `format/model/` — one harmless-looking import. As packages it means
+**1. The contract was dragging a markdown renderer behind it.** On rung 2, `course/types/`
+read the kind list out of `course/model/` — one harmless-looking import. As packages it means
 anything wanting to know *the shape of tutors.json* installs markdown-it, KaTeX and Shiki to
 find out. The vocabulary moved to the bottom of the graph as `@tutors/types`, which depends on
 nothing.
@@ -65,15 +64,12 @@ workspace links with no build step.
 
 ```
 src/
-  format/
-    types/     ← @tutors/types   the vocabulary + the contract      imports nothing
-    model/       @tutors/model   the Course in memory
-    rules/       @tutors/rules   V001 to V012                       no longer needs the model
-  authoring/
-    gen/         @tutors/gen
-  reading/
-    static/      @tutors/static  one exported function
-  cli/         ← @tutors/cli     tutors.ts + main.ts became a package
+  course/
+    types/        ← @tutors/types   vocabulary + contract             imports nothing
+    model/          @tutors/model   the Course in memory
+    rules/          @tutors/rules   V001 to V012                       depends on types
+    generator/      @tutors/gen     parser + tutors.json + static site
+  apps/cli/       ← @tutors/cli     tutors.ts + main.ts became a package
 tools/
   api-surface.ts ←  what each package offers, as a committed file
 reports/
@@ -170,7 +166,7 @@ Reasonable question, since pnpm refuses undeclared imports and Node refuses deep
 two reasons:
 
 - **A manifest says what may be imported, not what should be.** `@tutors/gen` is entitled to
-  depend on `@tutors/static` the moment somebody adds a line — easy to add, easy to wave
+  depend on `@tutors/model` the moment somebody adds a line — easy to add, easy to wave
   through. `.dependency-cruiser.cjs` says the direction is wrong whatever the manifest says.
 - **Paths outlive packages.** The real monorepo has thirty-nine packages and seven layers, and
   enforces the layers by path glob. Layers are not one-to-one with packages and never will be.
@@ -178,7 +174,7 @@ two reasons:
   you have packages.
 
 The rules still match on paths and still resolve across package boundaries:
-`@tutors/static` cruises as `src/reading/static/index.ts`.
+`@tutors/gen` cruises as `src/course/generator/index.ts`.
 
 ## Exercises
 
@@ -202,4 +198,3 @@ The rules still match on paths and still resolve across package boundaries:
 | versions, publishing, a changelog | every package is `private` and `workspace:*`. Releasing is rung 10 |
 | anything that reads tutors.json | rung 4 |
 | the EARS audit | it lints Rule wording, ids and the id registry. Rung 9, with the rest of the gates about gates |
-| a home for `src/cli` | the structure proposal names four concerns and the composition root is in none of them. Recorded, not solved |

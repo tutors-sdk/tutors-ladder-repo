@@ -30,7 +30,7 @@ describe("the published schema", () => {
 
   it("declares no kind this rung's generator cannot write", () => {
     // Listing quiz, notebook or whiteboard would be promising a document we have no way to
-    // produce. The vocabulary in format/model/ keeps all nineteen; the contract claims twelve.
+    // produce. The vocabulary in course/model/ keeps all nineteen; the contract claims twelve.
     const published = JSON.stringify(JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8")));
 
     for (const absent of ["quiz", "notebook", "whiteboard"]) {

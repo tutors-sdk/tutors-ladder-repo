@@ -1,5 +1,4 @@
-# Every package is a folder under src/ holding a package.json: the concerns' level-2 folders,
-# and src/cli at level 1 — the composition root, which belongs to no single concern.
+# Every level-two package is discovered beneath the final source-area names.
 packages:
   - "src/**"
 

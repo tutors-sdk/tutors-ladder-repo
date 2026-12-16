@@ -14,7 +14,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as os from "node:os";
-import { buildJson } from "../src/tutors.ts";
+import { buildJson } from "../src/apps/cli/tutors.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 

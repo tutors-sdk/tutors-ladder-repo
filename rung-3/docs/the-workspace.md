@@ -1,6 +1,6 @@
 # The workspace at rung 3
 
-Rung 2 had three folders under `src/format/` and the arrows between them drawn in a comment.
+Rung 2 had three folders under `src/course/` and the arrows between them drawn in a comment.
 Rung 3 gives each one a `package.json`.
 
 Almost nothing moved. Almost no code changed. And yet three things about the architecture
@@ -11,7 +11,7 @@ has a dependency list, and a dependency list can be wrong out loud.**
 
 ### 1. The contract was dragging a markdown renderer behind it
 
-On rung 2, `format/schema/` read the list of learning-object kinds out of `format/model/`.
+On rung 2, `course/types/` read the list of learning-object kinds out of `course/model/`.
 One import, apparently harmless.
 
 As packages it is not harmless at all. `@tutors/model` depends on markdown-it, KaTeX, Shiki
@@ -52,18 +52,18 @@ This is the part that surprises people, so it is worth stating plainly: **the pa
 TypeScript, and nothing compiles them.**
 
 ```jsonc
-// src/format/types/package.json
+// src/course/types/package.json
 { "name": "@tutors/types", "exports": { ".": "./index.ts" } }
 ```
 
 ```bash
-node src/cli/main.ts website     # works
+node src/apps/cli/main.ts website     # works
 ```
 
 Node refuses to strip types from files inside `node_modules` — packages are supposed to ship
 JavaScript. But pnpm links a workspace package as a *symlink*, and Node resolves a module to
 its real path before deciding anything. The real path of `@tutors/types` is
-`src/format/types/index.ts`, which is not inside `node_modules`, so type stripping applies and
+`src/course/types/index.ts`, which is not inside `node_modules`, so type stripping applies and
 the import just works.
 
 `tsc --noEmit` follows the same links and type-checks across the boundary, so a change to
@@ -101,7 +101,7 @@ anyone runs anything — and because the test is in the repository, the reason i
 | `knip` | a file nothing imports · a dependency nothing uses |
 
 The overlap is deliberate, and the fourth row is the one worth defending. A manifest says what
-*may* be imported. `@tutors/gen` is entitled to depend on `@tutors/static` the moment somebody
+*may* be imported. `@tutors/gen` is entitled to depend on `@tutors/gen` the moment somebody
 adds a line — and that is a line that is easy to add and easy to wave through. The
 dependency-cruiser rule says the direction is wrong whatever the manifest says.
 
@@ -112,43 +112,18 @@ vocabulary is `package.json`, you can have exactly as many rules as you have pac
 
 ## Where the composition root lives
 
-`src/cli` is the sixth package, and it is the only one at level 1. That is deliberate, and it
-took the package split to see why.
-
-`docs/REPO-STRUCTURE-PROPOSAL.md` originally named four concerns — format, authoring, reading,
-community — and put the CLI inside `authoring`. That reads fine until you try it. The four
-names are **pipeline stages**: the diagram is a pipeline, the runtime table is per stage, and
-level 2 is the architecture within a stage. A composition root is not a stage. It is the thing
-that sequences the stages, and it is defined by seeing all of them.
-
-Putting it in `authoring/` has a price you can measure. `src/cli/tutors.ts` imports
-`@tutors/static`, so `authoring/` would import `reading/`, and this would need a carve-out:
-
-```js
-// what filing the CLI under authoring would cost
-from: { path: "^src/authoring/", pathNot: "^src/authoring/cli/" }
-```
-
-That is `authoring-knows-no-html` — rung 1's headline claim, and the first gate a reader of
-this ladder meets. Trading it for one fewer entry at level 1 is a bad trade. So the rule is:
-
-> **A composition root lives in the concern it serves. When it serves all of them, it lives at
-> level 1.**
-
-Which is why the workspace glob needs no exception at all:
+`src/apps/cli` is the fifth package, at the same depth as the four course packages. The
+workspace proposal places executable applications under `apps/`; the CLI composes the course
+packages and belongs there naturally. No workspace glob exception is needed:
 
 ```yaml
 packages:
   - "src/**"
 ```
 
-A package is a folder under `src/` with a `package.json`. The glob now says what was always
-true, and `src/cli` is covered by the same line as the other five.
-
-The rule also settles the apps that arrive later. `reader` and `catalogue` each serve one
-stage and go to `src/reading/`, exactly where the structure proposal already puts them. The
-CLI is the only thing in the repository that spans every stage, so it is the only thing at
-level 1 that is not a concern.
+A package is a folder under `src/` with a `package.json`. The CLI is the only application in
+this rung, and the course packages do not depend on it. Its role as composition root is enforced
+by `.dependency-cruiser.cjs`, while the package manifests declare its direct dependencies.
 
 **The real repository has no answer to copy here.** `packages/jsr/tutors-cli` depends on
 `tutors-lite`, the static generator — and `.dependency-cruiser.cjs` puts *every*

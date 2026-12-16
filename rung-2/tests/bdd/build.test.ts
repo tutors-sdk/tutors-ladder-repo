@@ -9,8 +9,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { buildJson, type Generator } from "../../src/tutors.ts";
-import { TUTORS_JSON_SCHEMA } from "../../src/format/schema/index.ts";
+import { buildJson, type Generator } from "../../src/apps/cli/tutors.ts";
+import { TUTORS_JSON_SCHEMA } from "../../src/course/types/index.ts";
 import { courseOf, filesUnder, tempCopyOf } from "../support/courses.ts";
 
 const validator = new Ajv2020({ allErrors: true, strict: false }).compile(TUTORS_JSON_SCHEMA);
@@ -45,7 +45,7 @@ describe("0007: When the target folder holds a valid course, tutors shall write 
   });
 });
 
-/** Why: a contract nothing checks is a comment. This is the test that makes format/schema/ real. */
+/** Why: a contract nothing checks is a comment. This is the test that makes course/types/ real. */
 describe("0008: When the target folder holds a valid course, tutors shall write a tutors.json that conforms to the published schema.", () => {
   for (const course of ["minimal-course", "demo-course"]) {
     it(`writes a conforming document for ${course}`, async () => {

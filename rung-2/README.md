@@ -22,15 +22,15 @@ published contract with no checker is a promise with no way to tell it has been 
 pnpm install
 
 cd tests/fixtures/demo-course
-node ../../../src/main.ts build        # writes json/tutors.json
-node ../../../src/main.ts validate .   # "Everything checks out."
+node ../../../src/apps/cli/main.ts build        # writes json/tutors.json
+node ../../../src/apps/cli/main.ts validate .   # "Everything checks out."
 ```
 
 Then break it on purpose, which is the faster way to understand a linter:
 
 ```bash
 mv unit-1/talk-1/talk.pdf unit-1/talk-1/talk.pdf.bak
-node ../../../src/main.ts validate .
+node ../../../src/apps/cli/main.ts validate .
 #   error V004 unit-1/talk-1: This talk has no slides. Add the PDF, or a Marp deck beside the .md.
 #   1 error, 0 warnings. Fix the errors before publishing.
 ```
@@ -45,14 +45,14 @@ repository root.
 
 ```
 src/
-  format/
-    model/      what a course IS              1,528 lines   (rung 1)
-    schema/   ← what tutors.json IS             ~190 lines
-    rules/    ← what a good course IS           ~430 lines
-  authoring/gen/    markdown folder → Course      843 lines   (rung 1)
-  reading/static/   Course → website              529 lines   (rung 1)
-  tutors.ts         three functions now           ~130 lines
-  main.ts           three commands                 ~85 lines
+  apps/cli/           three commands + composition root
+  course/
+    model/            what a course IS              1,528 lines   (rung 1)
+    types/          ← what tutors.json IS             ~190 lines
+    rules/          ← what a good course IS           ~430 lines
+    generator/
+      authoring/      markdown folder → Course          843 lines   (rung 1)
+      site/           Course → website                  529 lines   (rung 1)
 tools/        ← generate-schema.ts, generate-golden.ts
 tests/
   unit/ bdd/ fixtures/
@@ -63,17 +63,15 @@ docs/
   the-contract.md ← tutors.json, the schema, the golden file
 ```
 
-`format/` went from one folder to three, and that is the structural claim of this rung:
-**`model/`, `schema/` and `rules/` are all the format.** One says what a course is, one says
-what the file we publish looks like, one says what we will tell an author about theirs. All
-three are opinions about courses rather than about rendering, so they live together — and
-neither `authoring/` nor `reading/` may import any of them in reverse.
+`course/` gains `types/` and `rules/` alongside the existing `model/` and `generator/` areas.
+The types define the published JSON contract; the rules judge a course folder; the generator
+parses folders and renders sites. These concerns share the `course/` namespace while keeping
+their dependency direction explicit.
 
 ### A gate changed its name, deliberately
 
-Rung 1's architecture rule was called `format-imports-nothing`, and it was literally true.
-Rung 2's is `format-imports-only-format`, because `schema/` and `rules/` both need the list of
-learning-object kinds out of `model/`.
+Rung 1's architecture rule was `course-model-imports-nothing`. Rung 2 adds the types and rules
+areas, with explicit rules for their dependencies on the model and each other.
 
 That is a weakening. It is in a commit, with the reason written above the rule in
 `.dependency-cruiser.cjs`. Weakening a gate deliberately and in the open is ordinary
@@ -84,33 +82,33 @@ Two rules were added in the same commit:
 
 | | |
 |---|---|
-| **`rules-knows-no-generator`** | the validator may not import `authoring/`. See below — this is the interesting one. |
-| **`schema-is-plain-data`** | `tutors-json.ts` may read the kind list and nothing else, so the file can be copied out and still be a schema. |
+| **`course-rules-knows-no-generator`** | the validator may not import the course generator. See below — this is the interesting one. |
+| **`course-types-import-nothing`** | the contract package remains plain data and does not inherit runtime dependencies. |
 
 ## Why the validator does not call the generator
 
 This is the question everybody asks, and the answer is the best thing on this rung.
 
 ```
-tutors build      authoring → format/schema    the folder, serialised
-tutors validate   format/rules                 the folder, judged
+tutors build      course/generator → course/types  the folder, serialised
+tutors validate   course/rules                    the folder, judged
 ```
 
 The most useful thing a checker can tell an author is **"this folder is not in your course"**.
 A folder whose name begins with no learning-object kind gets dropped, along with everything
 inside it, and nothing in the built site will ever tell them why their week's work vanished.
 
-By the time `parseCourse` has returned, the evidence is gone. So `format/rules/tree.ts` builds
-its own tree — every folder, typed as the generator types it, nothing pruned — and
+By the time `parseCourse` has returned, the evidence is gone. So `course/rules/tree.ts` builds
+its own tree — every folder, typed using the shared course model vocabulary, nothing pruned — and
 dependency-cruiser stops the two quietly growing into each other.
 
-They share exactly one thing on purpose: the kind list comes from `format/model`, so the
+They share exactly one thing on purpose: the kind list comes from `course/model`, so the
 validator types a folder *exactly* as the generator does. That is the part that must never
 drift, and sharing it is how.
 
 ## Eight rules, with their real ids
 
-`src/format/rules/finding.ts` carries eight of the twenty-two in
+`src/course/rules/finding.ts` carries eight of the twenty-two in
 `packages/jsr/course-rules`: the ones a course folder alone can break, with no quiz, Marp deck
 or Mermaid diagram involved. The ids and severities are the real ones, so what you learn here
 transfers.
@@ -203,7 +201,7 @@ earns the runner.
 ## Exercises
 
 1. **Break the contract.** Add a field to a learning object in
-   `src/authoring/gen/course-builder.ts`. Run `pnpm test:contract`. Two gates fail, and they
+   `src/course/generator/authoring/course-builder.ts`. Run `pnpm test:contract`. Two gates fail, and they
    tell you two different things. Then fix it the right way: declare the field in
    `tutors-json.ts`, regenerate both artefacts, read the diffs.
 2. **Write a rule.** `V010` in the real catalogue warns when topics side by side are not
@@ -211,7 +209,7 @@ earns the runner.
    pair of tests. The pair is the point — a rule tested only against good courses would pass
    if it returned nothing at all.
 3. **Make the validator lie.** Delete the kind-list import from `rules/tree.ts` and hard-code
-   the kinds. Everything still passes. Now add a learning-object type to `format/model` and
+   the kinds. Everything still passes. Now add a learning-object type to `course/model` and
    watch which half notices. This is what "share the thing that must not drift" defends
    against.
 4. **Add a report format.** SARIF, so GitHub code scanning puts each finding on a pull

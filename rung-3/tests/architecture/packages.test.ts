@@ -30,7 +30,7 @@ interface Package {
 
 /** Every workspace package, found the way pnpm finds them. */
 function packages(): Package[] {
-  const dirs = [...globDirs(path.join(root, "src"), 2), path.join(root, "src", "cli")];
+  const dirs = globDirs(path.join(root, "src"), 2);
   return dirs
     .filter((dir) => fs.existsSync(path.join(dir, "package.json")))
     .map((dir) => ({
@@ -65,8 +65,8 @@ function tutorsImports(file: string): string[] {
 const all = packages();
 
 describe("every level-2 folder under src/ is a package", () => {
-  it("found the six", () => {
-    expect(all.map((pkg) => pkg.name).sort()).toEqual(["@tutors/cli", "@tutors/gen", "@tutors/model", "@tutors/rules", "@tutors/static", "@tutors/types"]);
+  it("found the five", () => {
+    expect(all.map((pkg) => pkg.name).sort()).toEqual(["@tutors/cli", "@tutors/gen", "@tutors/model", "@tutors/rules", "@tutors/types"]);
   });
 
   it("gives each one exactly one entry point", () => {

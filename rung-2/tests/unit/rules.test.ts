@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { buildCourseTree, v001, v002, v003, v004, v005, v007, v008, v012 } from "../../src/format/rules/index.ts";
+import { buildCourseTree, v001, v002, v003, v004, v005, v007, v008, v012 } from "../../src/course/rules/index.ts";
 import { courseOf } from "../support/courses.ts";
 
 const GOOD = "# A title\n\nOne line of summary.\n";

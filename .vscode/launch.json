@@ -12,7 +12,7 @@
       "name": "rung-1: tutors website (demo course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "program": "${workspaceFolder}/rung-1/src/apps/cli/main.ts",
       "args": ["website"],
       // The generator builds the course in the *current* folder into ./html, so the course
       // under test is chosen by cwd, not by an argument.
@@ -25,7 +25,7 @@
       "name": "rung-1: tutors website (minimal course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "program": "${workspaceFolder}/rung-1/src/apps/cli/main.ts",
       "args": ["website"],
       "cwd": "${workspaceFolder}/rung-1/tests/fixtures/minimal-course",
       "console": "integratedTerminal",
@@ -35,7 +35,7 @@
       "name": "rung-1: tutors website (choose a course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-1/src/main.ts",
+      "program": "${workspaceFolder}/rung-1/src/apps/cli/main.ts",
       "args": ["website"],
       "cwd": "${input:courseFolder}",
       "console": "integratedTerminal",
@@ -65,12 +65,12 @@
     },
     {
       // Rung 2's new command: the course leaves the process as json/tutors.json. Put a
-      // breakpoint on the writeFileSync in src/tutors.ts and look at `course` — that object,
+      // breakpoint on the writeFileSync in src/apps/cli/tutors.ts and look at `course` — that object,
       // serialised, is the contract.
       "name": "rung-2: tutors build (demo course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "program": "${workspaceFolder}/rung-2/src/apps/cli/main.ts",
       "args": ["build"],
       "cwd": "${workspaceFolder}/rung-2/tests/fixtures/demo-course",
       "console": "integratedTerminal",
@@ -82,7 +82,7 @@
       "name": "rung-2: tutors validate (choose a course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "program": "${workspaceFolder}/rung-2/src/apps/cli/main.ts",
       "args": ["validate", "${input:courseFolder}"],
       "cwd": "${workspaceFolder}/rung-2",
       "console": "integratedTerminal",
@@ -92,7 +92,7 @@
       "name": "rung-2: tutors website (demo course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-2/src/main.ts",
+      "program": "${workspaceFolder}/rung-2/src/apps/cli/main.ts",
       "args": ["website"],
       "cwd": "${workspaceFolder}/rung-2/tests/fixtures/demo-course",
       "console": "integratedTerminal",
@@ -119,13 +119,13 @@
       "skipFiles": ["<node_internals>/**"]
     },
     {
-      // Rung 3 moved the program into six packages. The command is the same; the entry point
-      // is now src/cli/main.ts, and Node resolves @tutors/* through pnpm's workspace links
+      // Rung 3 moved the program into five packages. The command is the same; the entry point
+      // is now src/apps/cli/main.ts, and Node resolves @tutors/* through pnpm's workspace links
       // with no build step. Step into an import to see it land in src/, not node_modules.
       "name": "rung-3: tutors website (demo course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "program": "${workspaceFolder}/rung-3/src/apps/cli/main.ts",
       "args": ["website"],
       "cwd": "${workspaceFolder}/rung-3/tests/fixtures/demo-course",
       "console": "integratedTerminal",
@@ -135,7 +135,7 @@
       "name": "rung-3: tutors build (demo course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "program": "${workspaceFolder}/rung-3/src/apps/cli/main.ts",
       "args": ["build"],
       "cwd": "${workspaceFolder}/rung-3/tests/fixtures/demo-course",
       "console": "integratedTerminal",
@@ -145,7 +145,7 @@
       "name": "rung-3: tutors validate (choose a course)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/rung-3/src/cli/main.ts",
+      "program": "${workspaceFolder}/rung-3/src/apps/cli/main.ts",
       "args": ["validate", "${input:courseFolder}"],
       "cwd": "${workspaceFolder}/rung-3",
       "console": "integratedTerminal",

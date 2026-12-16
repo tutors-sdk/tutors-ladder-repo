@@ -1,5 +1,5 @@
 /**
- * Writes src/format/schema/tutors-json.schema.json from the TypeScript in tutors-json.ts.
+ * Writes src/course/types/tutors-json.schema.json from the TypeScript in tutors-json.ts.
  *
  *     pnpm generate:schema
  *
@@ -19,11 +19,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { schemaText } from "../src/format/schema/index.ts";
+import { schemaText } from "../src/course/types/index.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const SCHEMA_FILE = path.join(here, "..", "src", "format", "schema", "tutors-json.schema.json");
+export const SCHEMA_FILE = path.join(here, "..", "src", "course", "types", "tutors-json.schema.json");
 
 if (process.argv[1]?.endsWith("generate-schema.ts")) {
   fs.writeFileSync(SCHEMA_FILE, schemaText());

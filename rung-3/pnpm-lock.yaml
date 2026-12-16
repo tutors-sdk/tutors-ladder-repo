@@ -13,22 +13,19 @@ importers:
         version: 7.0.0(vitest@3.2.7(@types/node@24.19.5)(jiti@2.7.0)(supports-color@7.2.0)(yaml@2.9.1))
       '@tutors/cli':
         specifier: workspace:*
-        version: link:src/cli
+        version: link:src/apps/cli
       '@tutors/gen':
         specifier: workspace:*
-        version: link:src/authoring/gen
+        version: link:src/course/generator
       '@tutors/model':
         specifier: workspace:*
-        version: link:src/format/model
+        version: link:src/course/model
       '@tutors/rules':
         specifier: workspace:*
-        version: link:src/format/rules
-      '@tutors/static':
-        specifier: workspace:*
-        version: link:src/reading/static
+        version: link:src/course/rules
       '@tutors/types':
         specifier: workspace:*
-        version: link:src/format/types
+        version: link:src/course/types
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -54,37 +51,40 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)(jiti@2.7.0)(supports-color@7.2.0)(yaml@2.9.1)
 
-  src/authoring/gen:
+  src/apps/cli:
     dependencies:
+      '@tutors/gen':
+        specifier: workspace:*
+        version: link:../../course/generator
       '@tutors/model':
         specifier: workspace:*
-        version: link:../../format/model
+        version: link:../../course/model
+      '@tutors/rules':
+        specifier: workspace:*
+        version: link:../../course/rules
+
+  src/course/generator:
+    dependencies:
+      '@marp-team/marp-core':
+        specifier: ^4.3.1
+        version: 4.4.0
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../model
       '@tutors/types':
         specifier: workspace:*
-        version: link:../../format/types
+        version: link:../types
       front-matter:
         specifier: ^4.0.2
         version: 4.0.2
       js-yaml:
         specifier: ^4.3.2
         version: 4.3.3
+      ventojs:
+        specifier: 1.14.0
+        version: 1.14.0
 
-  src/cli:
-    dependencies:
-      '@tutors/gen':
-        specifier: workspace:*
-        version: link:../authoring/gen
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../format/model
-      '@tutors/rules':
-        specifier: workspace:*
-        version: link:../format/rules
-      '@tutors/static':
-        specifier: workspace:*
-        version: link:../reading/static
-
-  src/format/model:
+  src/course/model:
     dependencies:
       '@mdit/plugin-katex':
         specifier: ^1.1.0
@@ -123,25 +123,13 @@ importers:
         specifier: ^0.0.6
         version: 0.0.6
 
-  src/format/rules:
+  src/course/rules:
     dependencies:
       '@tutors/types':
         specifier: workspace:*
         version: link:../types
 
-  src/format/types: {}
-
-  src/reading/static:
-    dependencies:
-      '@marp-team/marp-core':
-        specifier: ^4.3.1
-        version: 4.4.0
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../format/model
-      ventojs:
-        specifier: 1.14.0
-        version: 1.14.0
+  src/course/types: {}
 
 packages:
 

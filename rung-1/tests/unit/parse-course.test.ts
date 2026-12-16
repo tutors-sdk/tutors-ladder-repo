@@ -10,8 +10,8 @@
 import { describe, expect, it } from "vitest";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseCourse } from "../../src/authoring/index.ts";
-import type { Composite, Lo } from "../../src/format/model/index.ts";
+import { parseCourse } from "../../src/course/generator/authoring.ts";
+import type { Composite, Lo } from "../../src/course/model/index.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const minimal = path.join(here, "..", "fixtures", "minimal-course");

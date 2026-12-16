@@ -1,0 +1,19 @@
+{
+  "name": "@tutors/cli",
+  "version": "3.0.0",
+  "description": "The tutors command: website, build, validate.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "tutors": "./main.ts"
+  },
+  "exports": {
+    ".": "./tutors.ts"
+  },
+  "dependencies": {
+    "@tutors/gen": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/rules": "workspace:*"
+  }
+}

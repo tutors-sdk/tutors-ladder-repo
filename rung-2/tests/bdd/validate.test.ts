@@ -6,8 +6,8 @@
  * works on a folder too broken to build.
  */
 import { describe, expect, it } from "vitest";
-import { validateCourse } from "../../src/tutors.ts";
-import { ruleCatalogue, type Finding } from "../../src/format/rules/index.ts";
+import { validateCourse } from "../../src/apps/cli/tutors.ts";
+import { ruleCatalogue, type Finding } from "../../src/course/rules/index.ts";
 import { courseOf, tempCopyOf } from "../support/courses.ts";
 
 /** Runs validate, capturing stdout rather than writing it. */

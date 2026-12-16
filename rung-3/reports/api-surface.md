@@ -8,7 +8,7 @@ belongs in a diff where somebody can ask about it.
 
 ## @tutors/types
 
-`src/format/types` — 20 exports
+`src/course/types` — 20 exports
 
 ```ts
 export class Properties
@@ -35,7 +35,7 @@ export type VideoIdentifiers = { videoid: string; videoIds: VideoIdentifier[]; }
 
 ## @tutors/model
 
-`src/format/model` — 65 exports
+`src/course/model` — 65 exports
 
 ```ts
 export const markdownIt: MarkdownIt
@@ -107,7 +107,7 @@ export type Whiteboard = Lo & { type: "whiteboard"; excalidraw: string; excalidr
 
 ## @tutors/rules
 
-`src/format/rules` — 32 exports
+`src/course/rules` — 32 exports
 
 ```ts
 export const ruleCatalogue: readonly RuleInfo[]
@@ -146,26 +146,19 @@ export type Severity = "error" | "warn" | "info"
 
 ## @tutors/gen
 
-`src/authoring/gen` — 4 exports
+`src/course/generator` — 5 exports
 
 ```ts
 export function copyAssets: (lr: LearningResource, destFolder: string) => void
 export function findLastMatchingString: (loTypes: string[], path: string, courseRoot: string) => string
+export function generateStaticSite: (course: Course, destFolder: string) => Promise<boolean>
 export function parseCourse: (folder: string, silent?: boolean) => [Course, LearningResource]
 export type LearningResource = { courseRoot: string; route: string; id: string; lrs: LearningResource[]; files: Array<string>; type: string;…
 ```
 
-## @tutors/static
-
-`src/reading/static` — 1 exports
-
-```ts
-export function generateStaticSite: (course: Course, destFolder: string) => Promise<boolean>
-```
-
 ## @tutors/cli
 
-`src/cli` — 5 exports
+`src/apps/cli` — 5 exports
 
 ```ts
 export function buildJson: (srcFolder: string, generator?: Generator) => Promise<number>

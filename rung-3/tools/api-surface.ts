@@ -29,12 +29,11 @@ export const REPORT_FILE = path.join(root, "reports", "api-surface.md");
 
 /** The packages, in dependency order — bottom of the graph first, which is how to read them. */
 const PACKAGES = [
-  { name: "@tutors/types", dir: "src/format/types" },
-  { name: "@tutors/model", dir: "src/format/model" },
-  { name: "@tutors/rules", dir: "src/format/rules" },
-  { name: "@tutors/gen", dir: "src/authoring/gen" },
-  { name: "@tutors/static", dir: "src/reading/static" },
-  { name: "@tutors/cli", dir: "src/cli", entry: "tutors.ts" }
+  { name: "@tutors/types", dir: "src/course/types" },
+  { name: "@tutors/model", dir: "src/course/model" },
+  { name: "@tutors/rules", dir: "src/course/rules" },
+  { name: "@tutors/gen", dir: "src/course/generator", entry: "index.ts" },
+  { name: "@tutors/cli", dir: "src/apps/cli", entry: "tutors.ts" }
 ];
 
 interface Exported {

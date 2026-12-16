@@ -7,8 +7,8 @@
  * inherits the kind of the nearest ancestor that has one.
  */
 import { describe, expect, it } from "vitest";
-import { findLastMatchingString } from "../../src/authoring/gen/file-utils.ts";
-import { loTypes } from "../../src/format/model/index.ts";
+import { findLastMatchingString } from "../../src/course/generator/authoring/file-utils.ts";
+import { loTypes } from "../../src/course/model/index.ts";
 
 const signatures = loTypes.map((t) => `/${t}`);
 const kindOf = (route: string) => findLastMatchingString(signatures, route, "/courses/demo");

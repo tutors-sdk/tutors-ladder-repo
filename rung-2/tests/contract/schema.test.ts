@@ -15,12 +15,12 @@ import { describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildJson } from "../../src/tutors.ts";
-import { schemaText } from "../../src/format/schema/index.ts";
+import { buildJson } from "../../src/apps/cli/tutors.ts";
+import { schemaText } from "../../src/course/types/index.ts";
 import { tempCopyOf } from "../support/courses.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SCHEMA_FILE = path.join(here, "..", "..", "src", "format", "schema", "tutors-json.schema.json");
+const SCHEMA_FILE = path.join(here, "..", "..", "src", "course", "types", "tutors-json.schema.json");
 const GOLDEN = path.join(here, "golden", "minimal-course.json");
 
 describe("the published schema", () => {
@@ -30,7 +30,7 @@ describe("the published schema", () => {
 
   it("declares no kind this rung's generator cannot write", () => {
     // Listing quiz, notebook or whiteboard would be promising a document we have no way to
-    // produce. The vocabulary in format/model/ keeps all nineteen; the contract claims twelve.
+    // produce. The vocabulary in course/model/ keeps all nineteen; the contract claims twelve.
     const published = JSON.stringify(JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8")));
 
     for (const absent of ["quiz", "notebook", "whiteboard"]) {
