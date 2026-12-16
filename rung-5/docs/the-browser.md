@@ -4,11 +4,11 @@
 > — a complete catch-all reader in one rung. The browser is now three rungs: **4** Skeleton,
 > shell and course home page; **5** typed routes and the mono component framework; **6**
 > theming, settings, course tree and calendar (a course fully rendered, dynamic kinds
-> excluded). What follows survives as design input, chiefly for rung 5: the three reader
+> excluded). What follows was design input for rung 5, which is now built: the three reader
 > disagreements (§1–3), the build-step cost, and the browser gate are unchanged by the split.
-> Rung 4 now follows the mono-style `(course-reader)/course/[courseid]` route flow, with a
-> small `CourseService` and a focused `Composite.svelte` for the course home page. See
-> `docs/the-ladder.md` for the current plan.
+> Rung 4 follows the mono-style `(course-reader)/course/[courseid]` route flow, with a small
+> `CourseService` and a focused `Composite.svelte` for the course home page. Rung 5's own
+> account, including where it departs from what follows, is `docs/the-routes.md`.
 
 Rungs 2 and 3 made a claim and could not cash it: *the format is the product, and the static
 site is merely its first consumer.* With one consumer that is an assertion about a program
@@ -36,6 +36,8 @@ It does not work.
 | `minimal-course` | 12 | **10** |
 | `demo-course` | 25 | **19** |
 
+(28 and 22 since rung 5 added a panel talk, a panel note and a podcast to the demo course.)
+
 `route` is built as `/<type>/<course url>/<path>`, and a `unit` contributes no segment of its
 own — so a unit is given its parent topic's route. In the demo course three units at the root
 are all given `/course/course`, which is the course's own route. `loIndex` is a `Map`, and a
@@ -53,9 +55,11 @@ It is not a route at all.
 object and a folder chain is unique by construction; it never asks the inverse question. A
 browser has to, on every navigation, and the field it would naturally use loses pages.
 
-So this reader navigates by the **id chain** — the folder names, which is what `id` holds —
-and `tests/component/routes.test.ts` records the defect as a measurement rather than a
-comment:
+The previous version of this rung navigated by the **id chain** instead — the folder names,
+which is what `id` holds. Rung 5 does not: it looks the whole URL up as the real reader does,
+and keeps units from hiding their topics by finding topics in an index of their own (see
+`docs/the-routes.md`). `tests/unit/route-measurement.test.ts` records the defect as a
+measurement rather than a comment:
 
 ```ts
 test.each([
@@ -71,15 +75,16 @@ commit. What a rung can do is leave the thing measured instead of unmeasured.
 
 ## 2. The two readers reach different sets of pages
 
-`tests/bdd/features/reader.feature` requires one direction, and only one:
+The previous version of this rung required one direction, and only one: the reader shall reach
+every page the static generator writes. Its reader gave a page to units, which the generator
+renders inline on the parent topic, and to `web`, `archive`, `github` and `panelvideo`
+learning objects, whose cards in a static site link straight out to the site, the zip, the
+repository or the video.
 
-> **Rule:** The reader shall reach every page the static generator writes for the same course.
-
-The scenario builds the website *and* loads `tutors.json`, and compares. It passes for both
-fixtures. The converse is false: the reader gives a page to units, which the generator renders
-inline on the parent topic, and to `web`, `archive`, `github` and `panelvideo` learning
-objects, whose cards in a static site link straight out to the site, the zip, the repository
-or the video.
+Rung 5's reader, lifted from the mono-repo, takes the other side of most of those decisions, and
+`tests/bdd/features/navigation.feature` (Rule 0019) compares the two in both directions: every
+page its cards open is a static page, and the static pages it has no page for are the units at
+the course root and the panel notes, which it draws in place.
 
 Neither behaviour is wrong. What would be wrong is for them to differ without anybody having
 decided, so the gap is enumerated in a test too.
@@ -209,18 +214,19 @@ reader's requirements in the same language as the generator's.
 kind, where the generator has a Vento template per kind. Neither is wrong; they are the same
 decision taken at different sizes. Watch what happens to that file as kinds are added, and
 rung 5 — typed routes over the mono component framework (`ui-primitives` → `ui-navigators` →
-`ui-components`, lifted and trimmed) — explains itself. *(Previous version's code; the new
-rungs 4–5 do not keep this shape.)*
+`ui-components`, lifted and trimmed) — explains itself. *(Previous version's code; rung 5 now
+has the typed routes, described in `docs/the-routes.md`.)*
 
 **State is a module-level variable.** `course` is one `$state` object, fetched on demand, no
 cache, no invalidation; a second page asks and it is fetched again. Wasteful and obvious. The
 tell is in the tests: every scenario has to reset it by hand, because a module-level variable
-outlives the test that used it. In the restructured ladder the loader lifts (trimmed) with the
-component framework on rung 5, and the first state that genuinely outlives a page — theme and
-settings preferences — arrives on rung 6.
+outlives the test that used it. Rung 5 lifted the mono-repo's course service, which caches
+courses, labs and notes, and the shared page state in `platform/runes`; the first state that
+genuinely outlives a page — theme and settings preferences — arrives on rung 6.
 
 **`{@html}` with no sanitiser.** `contentMd` in `tutors.json` is already HTML — markdown-it
 ran at build time — so neither renderer parses markdown at display time, and `Markdown.svelte`
 is four lines. Four lines containing exactly the shape of an XSS hole. It is safe here only
-because the course is one we built. The real reader runs it through DOMPurify, and rung 7 —
-the rung that lets other people supply content — is where that has to arrive.
+because the course is one we built. The real reader runs it through DOMPurify. The plan had
+that arriving at rung 7, which lets other people supply content; it arrived at rung 5 instead,
+because the mono-repo's `Note` and `Lab` are lifted there and do not come without it.

@@ -1,6 +1,6 @@
-# Rung 4 — Skeleton, a shell, and the course home page
+# Rung 5 — Every card navigates
 
-Rung 4 is the first browser rung. A SvelteKit reader fetches `tutors.json` over HTTP and renders a course home page using Skeleton, Tailwind and the small set of Tutors UI components that page needs. It can load different courses. Cards do not navigate until rung 5.
+Rung 5 makes every card a link. The reader gains a typed route for each kind of page a card can lead to (topic, lab, note, tutorial, talk, panel talk, video and wall), finds each page by looking its whole URL up in the course, as the real reader does, and draws it with the mono-repo's three layers of components. The course a reader chooses travels in the URL, so following a link cannot lose it. See [docs/the-routes.md](docs/the-routes.md).
 
 ## Ladder status
 
@@ -10,7 +10,7 @@ Rung 4 is the first browser rung. A SvelteKit reader fetches `tutors.json` over 
 | 2 | `tutors.json` contract and course validation | Completed |
 | 3 | Workspace packages and dependency boundaries | Completed |
 | 4 | Skeleton reader and course home page | Completed |
-| 5 | Typed routes for learning-object cards | Not completed |
+| 5 | Typed routes for learning-object cards | Completed |
 | 6 | Themes, settings, course tree and calendar | Not completed |
 | 7 | Account, server and database | Not completed |
 | 8 | Live and dynamic learning objects | Not completed |
@@ -25,34 +25,46 @@ pnpm dev                   # build the fixture course, then serve on :5173
 pnpm check                 # type, architecture, dead-code and test checks
 ```
 
-The fixture course is the default. To point the reader at another published course, pass the URL of its `tutors.json` document:
+The minimal fixture course is the default; `/` opens it at `/course/localhost:5173`. To open another published course, pass the URL of its `tutors.json` document:
 
 ```text
 http://localhost:5173/?course=https%3A%2F%2Fexample.org%2Fcourse%2Ftutors.json
+http://localhost:5173/?course=/demo-course/tutors.json     the demo fixture, served beside the reader
 ```
 
-The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve from the fetched document, so images and other resources stay on the course host. For a fixed deployment, set `PUBLIC_COURSE_URL` at build time.
+The reader loads the course and moves to the course's own URL, `/course/example.org%2Fcourse`. From there the course id is part of every link, so a reader can follow cards, reload any page or share its URL and stay in that course. An id alone means https, except for `localhost` or an IP address.
 
-## Rung 4 source layout
+The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve against the course's own address, so images and other resources stay on the course host.
+
+```bash
+pnpm test:e2e              # build, serve and drive the reader in Chromium
+```
+
+## Rung 5 source layout
 
 ```text
 src/
 ├─ apps/
 │  ├─ cli/                         CLI composition root
-│  └─ reader/                      SvelteKit course home page
+│  └─ reader/                      SvelteKit reader: a typed route per kind of page
 ├─ course/
 │  ├─ model/ · types/ · rules/     shared course model and contract
 │  └─ generator/
 │     ├─ authoring/                course folders → Course and tutors.json
 │     └─ site/                     Course → static HTML
+├─ platform/
+│  └─ runes/                       the current course, page and lab step, shared across the UI
 ├─ services/
-│  └─ course/                      fetch and prepare tutors.json for the reader
+│  └─ course/                      load, look up and convert course pages; markdown, Marp, Mermaid
 └─ ui/
-   ├─ components/ · navigation/ · primitives/
+   ├─ components/src/
+   │  └─ content/ · layout/ · structure/
+   ├─ navigation/                  shell, top bar, breadcrumbs, footer
+   ├─ primitives/                  icons, images, error page, sanitize
    └─ themes/                      Skeleton and Tutors theme styles
 ```
 
-The reader consumes the course service and UI packages. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
+The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
 
 ## Rung 10 is the target
 
@@ -100,6 +112,7 @@ The repository-level structure grows with the product and its quality gates:
 - **Rung 2:** add `course/types` and `course/rules`; publish and validate `tutors.json`.
 - **Rung 3:** make those course areas and the CLI workspace packages with explicit dependency boundaries.
 - **Rung 4:** add the reader, course service and the UI pieces needed for its home page.
-- **Rungs 5–10:** add typed learning-object routes, broader UI and services, platform capabilities, quality tooling, and the remaining applications and operations.
+- **Rung 5:** add typed learning-object routes, the three UI layers and `platform/runes`.
+- **Rungs 6–10:** add themes, settings and the course tree, accounts and data, live learning objects, quality tooling, and the remaining applications and operations.
 
 For the detailed staged plan and each rung's boundaries, see [docs/the-ladder.md](../docs/the-ladder.md).
