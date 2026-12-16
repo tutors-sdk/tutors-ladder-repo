@@ -44,7 +44,7 @@ Feature: Find your way around a course
       And the course navigation shall link the companion "The Tutors site"
 
   @rule-0028 @ears-event-driven
-  Rule: When a reader searches for words, the reader shall list each visible learning object that contains them, and each result shall open that object in the same course with the words to highlight.
+  Rule: When a reader searches for words, the reader shall list each learning object that contains them, and each result shall open that object in the same course with the words to highlight.
 
     Rationale: the search page is where `?course=` meets a URL the reader builds itself rather
     than one the course carries, so the result links are followed back through the route loads.
