@@ -1,0 +1,19 @@
+title: Layout Demo Calendar
+year: 2026
+weeks:
+  - date: 2026-09-07
+    week: 1
+    topic: Topics with units, and units with topics
+  - date: 2026-09-14
+    week: 2
+    topic: Topic with no Units
+    assessment:
+      name: First assignment
+      due: 2026-09-25T17:00:00Z
+      percentage: 20
+      submission: Upload a zip of your project
+  - date: 2026-09-21
+    topic: Reading week
+  - date: 2026-09-28
+    week: 3
+    topic: Topic inside a Unit

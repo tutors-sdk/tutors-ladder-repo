@@ -1,0 +1,24 @@
+{
+  "name": "@tutors/ui-navigators",
+  "version": "7.0.0",
+  "description": "The reader's shell, its top bar and course navigation, Preferences, the profile menu, Educator Control, the course tree, the calendar, search, the breadcrumbs and the footer.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./search/*": "./src/search/*.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@skeletonlabs/skeleton-svelte": "^5.0.1",
+    "@tutors/a11y": "workspace:*",
+    "@tutors/connect": "workspace:*",
+    "@tutors/course": "workspace:*",
+    "@tutors/i18n": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/rbac": "workspace:*",
+    "@tutors/runes": "workspace:*",
+    "@tutors/themes": "workspace:*",
+    "@tutors/ui-primitives": "workspace:*",
+    "svelte": "5.57.2"
+  }
+}
