@@ -14,7 +14,7 @@
     },
     "src/*/*": {
       "project": [
-        "**/*.ts"
+        "**/*.{ts,svelte}"
       ]
     },
     "src/apps/reader": {

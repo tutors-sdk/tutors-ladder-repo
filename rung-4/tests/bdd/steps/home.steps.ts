@@ -45,6 +45,8 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
         fetch: fetcher,
         url: new URL("https://reader.example/course/scenario-course")
       } as never);
+      // PageLoad allows a load to return nothing; this one never does, and says so if it starts.
+      if (!data) throw new Error("the course route's load returned no data");
       render(Composite, { composite: data.course });
     } catch (error) {
       loadError = error;
