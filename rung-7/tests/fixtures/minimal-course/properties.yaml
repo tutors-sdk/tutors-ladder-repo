@@ -1,0 +1,16 @@
+credits: The Tutors ladder
+github: https://github.com/tutors-sdk/tutors-mono-repo/blob/main
+labStepsAutoNumber: true
+
+iconset:
+  moodle:
+    type: fa-solid:graduation-cap
+    color: warning
+
+companions:
+  tutors:
+    link: https://tutors.dev
+    title: The Tutors site
+    icon:
+      type: mdi:school
+      color: primary

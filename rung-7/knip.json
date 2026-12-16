@@ -1,0 +1,58 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/*.ts",
+        "tests/**/*.test.ts",
+        "tests/bdd/steps/**/*.steps.ts",
+        "tests/e2e-stack/fixtures/**/*.mjs",
+        "tests/e2e/**/*.spec.ts"
+      ],
+      "project": [
+        "tools/**/*.ts",
+        "tests/**/*.{ts,mjs}"
+      ]
+    },
+    "src/*/*": {
+      "project": [
+        "**/*.{ts,svelte,js}"
+      ]
+    },
+    "src/apps/reader": {
+      "entry": [
+        "src/routes/**/+*.{ts,svelte}",
+        "src/hooks.client.ts",
+        "src/hooks.server.ts",
+        "src/env.js",
+        "tests/e2e/oauth-preload.mjs"
+      ],
+      "ignoreDependencies": [
+        "tailwindcss",
+        "@tailwindcss/forms",
+        "@tailwindcss/typography",
+        "@skeletonlabs/skeleton"
+      ],
+      "project": [
+        "src/**/*.{ts,svelte}"
+      ],
+      "ignoreUnresolved": [
+        "^\\$app/"
+      ]
+    },
+    "src/*/*/*": {
+      "project": [
+        "**/*.{ts,svelte,js}"
+      ]
+    }
+  },
+  "ignoreDependencies": [
+    "@tutors/.*"
+  ],
+  "rules": {
+    "exports": "off",
+    "types": "off",
+    "enumMembers": "off",
+    "classMembers": "off"
+  }
+}

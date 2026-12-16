@@ -1,0 +1,309 @@
+{
+  "route": "/",
+  "type": "course",
+  "title": "Minimal Course",
+  "summary": "A small course in the shape a real one takes: two topics, units inside them, a lecture, a lab,",
+  "contentMd": "# Minimal Course\n\nA small course in the shape a real one takes: two topics, units inside them, a lecture, a lab,\na note and a couple of links.\n\nThe unit tests assert against this course, so it changes rarely. Build it with\n`npx tutors website` and compare `html/` with what you publish.\n",
+  "frontMatter": {},
+  "id": "minimal-course",
+  "img": "https://{{COURSEURL}}/course.png",
+  "imgFile": "course.png",
+  "video": "",
+  "videoids": {
+    "videoid": "",
+    "videoIds": []
+  },
+  "hide": false,
+  "authLevel": 0,
+  "los": [
+    {
+      "route": "/topic/{{COURSEURL}}/topic-01",
+      "type": "topic",
+      "title": "Simple Units",
+      "summary": "Two units: one for the lecture and its lab, one for supporting material.",
+      "contentMd": "# Simple Units\n\nTwo units: one for the lecture and its lab, one for supporting material.\n",
+      "frontMatter": {},
+      "id": "topic-01",
+      "img": "https://{{COURSEURL}}/topic-01/topic.png",
+      "imgFile": "topic.png",
+      "video": "",
+      "videoids": {
+        "videoid": "",
+        "videoIds": []
+      },
+      "hide": false,
+      "authLevel": 0,
+      "los": [
+        {
+          "route": "/topic/{{COURSEURL}}/topic-01/",
+          "type": "unit",
+          "title": "Main Lesson",
+          "summary": "The lecture and the lab that goes with it.",
+          "contentMd": "Main Lesson\n\nThe lecture and the lab that goes with it.\n",
+          "frontMatter": {},
+          "id": "unit-1",
+          "img": "",
+          "imgFile": "",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0,
+          "los": [
+            {
+              "route": "/talk/{{COURSEURL}}/topic-01/unit-1/talk-1-intro",
+              "type": "talk",
+              "title": "Lecture 1",
+              "summary": "A short summary of the talk, no more than two sentences.",
+              "contentMd": "Lecture 1\n\nA short summary of the talk, no more than two sentences.\n",
+              "frontMatter": {},
+              "id": "talk-1-intro",
+              "img": "https://{{COURSEURL}}/topic-01/unit-1/talk-1-intro/introduction.png",
+              "imgFile": "introduction.png",
+              "video": "",
+              "videoids": {
+                "videoid": "",
+                "videoIds": []
+              },
+              "hide": false,
+              "authLevel": 0,
+              "pdf": "https://{{COURSEURL}}/topic-01/unit-1/talk-1-intro/introduction.pdf",
+              "pdfFile": "introduction.pdf"
+            },
+            {
+              "route": "/lab/{{COURSEURL}}/topic-01/unit-1/book-a",
+              "type": "lab",
+              "title": "Lab-01",
+              "summary": "A set of practical instructions, written as a numbered sequence of markdown files.",
+              "contentMd": "# Objectives\n\nA set of practical instructions, written as a numbered sequence of markdown files.\n\nThe lab's card picture comes from `img/main.png` — not from an image beside this file, which\nis how every other learning object finds its picture.\n",
+              "frontMatter": {},
+              "id": "book-a",
+              "img": "https://{{COURSEURL}}/topic-01/unit-1/book-a/img/main.png",
+              "imgFile": "img/main.png",
+              "video": "",
+              "videoids": {
+                "videoid": "",
+                "videoIds": []
+              },
+              "hide": false,
+              "authLevel": 0,
+              "los": [
+                {
+                  "title": "Objectives",
+                  "shortTitle": "Lab-01",
+                  "contentMd": "# Objectives\n\nA set of practical instructions, written as a numbered sequence of markdown files.\n\nThe lab's card picture comes from `img/main.png` — not from an image beside this file, which\nis how every other learning object finds its picture.\n",
+                  "route": "/lab/{{COURSEURL}}/topic-01/unit-1/book-a/Lab-01",
+                  "id": "Lab-01",
+                  "type": "step"
+                },
+                {
+                  "title": "Text",
+                  "shortTitle": "01",
+                  "contentMd": "# Text\n\nIt's easy to make words **bold** and others *italic*, and to\n[link somewhere](https://tutors.dev).\n\nSometimes you want numbered lists:\n\n1. One\n2. Two\n3. Three\n\nAnd sometimes bullets:\n\n- a point\n- another point\n",
+                  "route": "/lab/{{COURSEURL}}/topic-01/unit-1/book-a/01",
+                  "id": "01",
+                  "type": "step"
+                },
+                {
+                  "title": "Images and code",
+                  "shortTitle": "02",
+                  "contentMd": "# Images and code\n\nAn image in a lab step is referenced the ordinary markdown way:\n\n![](img/01.png)\n\nA code block, with syntax highlighting and a copy button:\n\n~~~typescript\nexport function parseCourse(folder: string): [Course, LearningResource] {\n  const lr = buildTree(folder);\n  return [buildCourse(lr), lr];\n}\n~~~\n",
+                  "route": "/lab/{{COURSEURL}}/topic-01/unit-1/book-a/02",
+                  "id": "02",
+                  "type": "step"
+                },
+                {
+                  "title": "Exercises",
+                  "shortTitle": "Exercises",
+                  "contentMd": "# Exercises\n\n1. Add a new step to this lab and rebuild the site.\n2. Change `img/main.png` and watch the card picture change.\n3. Delete `img/main.png`. What does the card show now?\n",
+                  "route": "/lab/{{COURSEURL}}/topic-01/unit-1/book-a/Exercises",
+                  "id": "Exercises",
+                  "type": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "route": "/topic/{{COURSEURL}}/topic-01/",
+          "type": "unit",
+          "title": "Supporting Resources",
+          "summary": "Material that backs up the lecture.",
+          "contentMd": "Supporting Resources\n\nMaterial that backs up the lecture.\n",
+          "frontMatter": {},
+          "id": "unit-2",
+          "img": "",
+          "imgFile": "",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0,
+          "los": [
+            {
+              "route": "/note/{{COURSEURL}}/topic-01/unit-2/note-1",
+              "type": "note",
+              "title": "Note 1",
+              "summary": "A note holds prose, and can hold images and code too.",
+              "contentMd": "# Note 1\n\nA note holds prose, and can hold images and code too.\n\n![](img/01.png)\n\nMaths works, by way of KaTeX:\n\n$$ e^{i\\pi} + 1 = 0 $$\n\nAnd footnotes[^1].\n\n[^1]: Which come from `markdown-it-footnote`.\n",
+              "frontMatter": {},
+              "id": "note-1",
+              "img": "https://{{COURSEURL}}/topic-01/unit-2/note-1/note.png",
+              "imgFile": "note.png",
+              "video": "",
+              "videoids": {
+                "videoid": "",
+                "videoIds": []
+              },
+              "hide": false,
+              "authLevel": 0
+            },
+            {
+              "route": "https://tutors.dev/",
+              "type": "web",
+              "title": "Web Site 1",
+              "summary": "A web site of interest.",
+              "contentMd": "Web Site 1\n\nA web site of interest.\n",
+              "frontMatter": {},
+              "id": "web-1",
+              "img": "https://{{COURSEURL}}/topic-01/unit-2/web-1/tutors-web-site.png",
+              "imgFile": "tutors-web-site.png",
+              "video": "",
+              "videoids": {
+                "videoid": "",
+                "videoIds": []
+              },
+              "hide": false,
+              "authLevel": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/topic/{{COURSEURL}}/topic-02",
+      "type": "topic",
+      "title": "Icons instead of images",
+      "summary": "This topic has no image files. Every card here draws an Iconify icon named in frontmatter.",
+      "contentMd": "# Icons instead of images\n\nThis topic has no image files. Every card here draws an Iconify icon named in frontmatter.\nCompare these folders with the ones in topic-01.\n",
+      "frontMatter": {
+        "icon": {
+          "type": "heroicons-outline:book-open",
+          "color": "00979b"
+        }
+      },
+      "id": "topic-02",
+      "img": "",
+      "imgFile": "",
+      "video": "",
+      "videoids": {
+        "videoid": "",
+        "videoIds": []
+      },
+      "hide": false,
+      "authLevel": 0,
+      "los": [
+        {
+          "route": "/note/{{COURSEURL}}/topic-02/note-2",
+          "type": "note",
+          "title": "An icon beats an image",
+          "summary": "This folder holds both `my-note.png` and an `icon` in frontmatter. `Card.vto` checks the icon",
+          "contentMd": "# An icon beats an image\n\nThis folder holds both `my-note.png` and an `icon` in frontmatter. `Card.vto` checks the icon\nfirst, so the owl is drawn and the image is never referenced. Remove the frontmatter and the\nimage appears.\n",
+          "frontMatter": {
+            "icon": {
+              "type": "emojione:owl",
+              "color": "warning"
+            }
+          },
+          "id": "note-2",
+          "img": "https://{{COURSEURL}}/topic-02/note-2/my-note.png",
+          "imgFile": "my-note.png",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0
+        },
+        {
+          "route": "tutors-sdk/tutors-mono-repo",
+          "type": "github",
+          "title": "Source",
+          "summary": "A `github-` folder names a repository in a file called `githubid`.",
+          "contentMd": "# Source\n\nA `github-` folder names a repository in a file called `githubid`.\n",
+          "frontMatter": {
+            "icon": {
+              "type": "mdi:github",
+              "color": "surface"
+            }
+          },
+          "id": "github-1",
+          "img": "",
+          "imgFile": "",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0
+        },
+        {
+          "route": "/archive/{{COURSEURL}}/topic-02/archive",
+          "type": "archive",
+          "title": "Starter project",
+          "summary": "An archive is a `.zip` students download. The generator copies it across; it never looks",
+          "contentMd": "# Starter project\n\nAn archive is a `.zip` students download. The generator copies it across; it never looks\ninside.\n",
+          "frontMatter": {
+            "icon": {
+              "type": "fa-solid:file-zipper",
+              "color": "warning"
+            }
+          },
+          "id": "archive",
+          "img": "",
+          "imgFile": "",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0,
+          "archiveFile": "archive.zip"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "credits": "The Tutors ladder",
+    "github": "https://github.com/tutors-sdk/tutors-mono-repo/blob/main",
+    "labStepsAutoNumber": true,
+    "iconset": {
+      "moodle": {
+        "type": "fa-solid:graduation-cap",
+        "color": "warning"
+      }
+    },
+    "companions": {
+      "tutors": {
+        "link": "https://tutors.dev",
+        "title": "The Tutors site",
+        "icon": {
+          "type": "mdi:school",
+          "color": "primary"
+        }
+      }
+    }
+  },
+  "enrollment": {
+    "educators": [
+      "lecturer"
+    ]
+  }
+}

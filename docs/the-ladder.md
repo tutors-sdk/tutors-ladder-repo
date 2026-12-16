@@ -42,8 +42,8 @@ need, so learners keep the same map as they climb.
 | **4** | Skeleton and the course home page | `apps/reader` · `services/course` · minimal `ui/` | SvelteKit · client rendering · Skeleton/Tailwind · shared course loading |
 | **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` · `platform/runes` | route lookup · component layers · shared page state · route coverage |
 | **6** | Theming, settings, tree and calendar | `ui/{themes,accessibility}` · expanded navigation · `platform/i18n` | design tokens · persisted preferences · message catalogues · accessible navigation |
-| **7** | An account, server and database | `platform/` · `services/{identity,data}` · Supabase | authentication · authorization · RLS · server/client boundary |
-| **8** | Live and dynamic learning objects | `services/community` · `apps/live` · quiz/notebook/whiteboard | realtime · optimistic updates · dynamic learning objects |
+| **7** | An account, server and database | `platform/{app-config,identity,logger,privacy,rbac,runtime}` · `services/{identity,data,community}` · Supabase | authentication · authorization · RLS · server/client boundary |
+| **8** | Live and dynamic learning objects | `services/community/realtime` · `apps/live` · quiz/notebook/whiteboard | realtime · presence · optimistic updates · dynamic learning objects |
 | **9** | Assurance about the assurance | deeper `tests/` tiers and `tools/scripts/checks` | mutation/fuzz testing · ratchets · test-suite health |
 | **10** | The implemented target | remaining apps, packages, operations and release infrastructure | production delivery · observability · release engineering |
 
@@ -244,26 +244,45 @@ and reduced motion.
 
 ## Rung 7 — An account, a server and a database
 
+**Built.** A lecturer locks a topic and students stop seeing it. Every new piece serves that one
+feature: someone to be somebody (GitHub sign-in through Better Auth), a role (the course's own
+`educators` list), a write only the server may make, a table and a policy. See
+`rung-7/docs/the-server.md`, which follows one lock from the click to the policy.
+
 ```text
 rung-7/src/
+├─ apps/reader/src/
+│  ├─ hooks.server.ts · lib/server/api/  the identity handle, authorization, validation, the store
+│  └─ routes/                            (auth)/ · actor · api/me · api/profile ·
+│                                        api/courses/visit · api/courses/[courseid]/locks
 ├─ platform/
-│  ├─ logger/ · metrics/              shared observability contracts
-│  ├─ identity/ · rbac/ · privacy/     sessions, access rules and privacy
-│  └─ runtime/                         server/client runtime boundary
+│  ├─ app-config/ · runtime/            the environment contract, configuration and the server's clock
+│  ├─ identity/ · rbac/ · privacy/      who is asking, roles and locks, what is kept about a person
+│  └─ logger/                           structured logs
 └─ services/
-   ├─ identity/                        authentication and SvelteKit integration
-   └─ data/                            data contracts and database access
+   ├─ identity/                        connect/ (in the browser) · sveltekit/ (Better Auth)
+   ├─ data/                            the browser's only way to the server's data routes
+   └─ community/                       the anonymous database client, and nothing else
 
-rung-7/operate/supabase/                migrations and local database setup
-rung-7/tests/security/                 auth, access-control and data boundaries
+rung-7/operate/supabase/                migrations and the optional local stack (`pnpm db:up`)
+rung-7/tests/security/                 the route matrix, a PostgREST-shaped server and the stand-ins
 ```
 
-The app gains authentication, server-side data access and row-level security. `platform/i18n`
-is already here from rung 6; structured logging and metrics make server behaviour
-visible. Identity and database implementations live under `services/`, while reusable contracts
-and cross-cutting concerns live under `platform/`.
+The reader gains a server (SvelteKit's Node adapter); course pages are still drawn in the browser.
+Server routes decide from the verified session and the course's published `tutors.json`, never
+from what a request says; the service key stays on the server; the browser's public key may read
+locks and the catalogue and write nothing. `pnpm check` proves the migrations and policies on
+PGlite, with no Docker and no network, and the browser tests follow the lock through two signed-in
+browsers. `pnpm dev` is still anonymous and needs nothing; `pnpm dev:signed-in` uses the
+mono-repo's stand-in GitHub.
 
-**Leaves open:** concurrent learners cannot yet see or change shared activity together.
+`platform/i18n` came at rung 6. `platform/metrics` moved to rung 10 with the rest of
+observability: this rung logs, and nothing more, so it stays one idea. The lock is a teaching aid,
+not access control: `tutors.json` is public, and upstream, like the ladder, hides locked content
+in the browser only.
+
+**Leaves open:** two people on the same page cannot see each other, and a new lock reaches a
+student only when their reader next reads the course.
 
 
 ## Rung 8 — Live and dynamic learning objects
@@ -344,7 +363,8 @@ holds cross-cutting runtime capabilities; `apps/` contains the CLI and user-faci
 The proposal above stages these same areas from rung 1 onward. Rung 10 adds the remaining
 applications and operations required to ship the complete system, among them `services/time`,
 which the plan once placed at rung 6: it serves Tutors Time, and the reader's calendar needs only
-the course's own `calendar.yaml`.
+the course's own `calendar.yaml`. Rung 10 also brings `platform/metrics`, which the plan once placed at
+rung 7: metrics, error reporting and their transport arrive with the deployment that reads them.
 
 
 ## What the trees revealed
@@ -372,9 +392,11 @@ have explicit homes. Nested packages are used only where they clarify a real sub
 
 ## Open questions — where a second opinion would help
 
-1. **Rung 7 may still be overloaded.** It introduces localization, logging, metrics,
-   authentication, authorization, server boundaries, database access and migrations. Split it
-   into identity and persistence steps, even if that makes an eleven-rung ladder?
+1. **Rung 7 may still be overloaded.** As planned it introduced localization, logging, metrics,
+   authentication, authorization, server boundaries, database access and migrations. As built,
+   localization came at rung 6 and metrics moved to rung 10, and one feature (a content lock)
+   decides what the rest includes. Is that enough, or should identity and persistence still be
+   two rungs?
 
 2. **Is rung 9 in the right place?** A contributor who has climbed to rung 8 can already change
    the reader; they may not need mutation testing before shipping. Should assurance remain rung 9,

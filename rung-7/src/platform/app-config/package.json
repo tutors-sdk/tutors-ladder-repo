@@ -1,0 +1,22 @@
+{
+  "name": "@tutors/app-config",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The reader's build configuration, and the one table of environment variables it may read",
+  "type": "module",
+  "exports": {
+    "./vite": "./src/vite.js",
+    "./svelte": "./src/svelte.js",
+    "./env": "./src/env.js",
+    "./env-contract": "./src/env-contract.js"
+  },
+  "dependencies": {
+    "@sveltejs/adapter-node": "6.0.1",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "svelte": "5.57.2",
+    "vite": "8.3.5"
+  }
+}
