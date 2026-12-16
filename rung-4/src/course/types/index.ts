@@ -4,7 +4,7 @@
  * This package exists because of a question the rung-3 split asked and rung 2 could not:
  * **what does the contract depend on?**
  *
- * On rung 2, `format/schema/` read the list of learning-object kinds out of `format/model/`.
+ * On rung 2, `course/types/` read the list of learning-object kinds out of `course/model/`.
  * As folders that looked harmless. As packages it is a disaster: `@tutors/model` pulls
  * markdown-it, KaTeX and Shiki behind it, so anything that merely wanted to know the shape of
  * `tutors.json` — a validator in CI, a tool in another language, a build script — would be

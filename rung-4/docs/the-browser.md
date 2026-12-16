@@ -120,7 +120,7 @@ The cost is not the one people expect. It is not compile time; it is that **`src
 contains output**:
 
 ```
-src/reading/reader/
+src/apps/reader/
   src/            source
   .svelte-kit/    Vite's output          git-ignored
   build/          the site that ships    git-ignored
@@ -143,20 +143,19 @@ else.
 ```js
 {
   name: "the-browser-touches-no-file-system",
-  from: { path: "^src/reading/reader/" },
-  to: { path: "^src/(authoring|format/rules|reading/static)/" }
+  from: { path: "^src/apps/reader/" },
+  to: { path: "^src/course/(generator|rules)/" }
 }
 ```
 
-`node:fs` does not exist in a browser. `@tutors/gen` reads folders, `@tutors/static` writes
-them and `@tutors/rules` walks them, so none of the three may be reached from the reader — and
+`node:fs` does not exist in a browser. `@tutors/gen` reads folders and writes static sites, while `@tutors/rules` walks them, so neither package may be reached from the reader — and
 nor may `node:` itself, which is the second rule.
 
-**This gate is only enforceable because `format/` was kept clean from rung 1.** The reader
+**This gate is only enforceable because `course/` was kept clean from rung 1.** The reader
 depends on `@tutors/model` and `@tutors/types`, and between them those two have no `node:`
-import at all. That is not luck; it is `format-imports-only-format` finally being spent.
+import at all. That is not luck; it is `course-types-import-nothing` finally being spent.
 `tests/architecture/packages.test.ts` asserts it from the other side, and also asserts that
-`gen`, `static` and `rules` *do* use the file system — a claim about a boundary has to state
+`gen` and `rules` *do* use the file system — a claim about a boundary has to state
 both sides or it is a claim about one package.
 
 Without the rule the failure arrives late and badly: a bundler error about `fs`, at the end of

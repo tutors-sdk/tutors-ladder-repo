@@ -13,15 +13,14 @@
  *
  *   website    authoring → reading        a folder becomes a site
  *   build      authoring → a file         a folder becomes tutors.json
- *   validate   format/rules alone         a folder is read, and nothing is produced
+ *   validate   course/rules alone         a folder is read, and nothing is produced
  *
  * `validate` touching neither `authoring/` nor `reading/` is the interesting one. The rules
  * read the folder themselves, because they have to describe folders the generator discards.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { copyAssets, parseCourse } from "@tutors/gen";
-import { generateStaticSite } from "@tutors/static";
+import { copyAssets, generateStaticSite, parseCourse } from "@tutors/gen";
 import { loadMath } from "@tutors/model";
 import { buildCourseTree, checkCourse, exitCodeFor, jsonReport, textReport } from "@tutors/rules";
 import type { Finding, ReportFormat } from "@tutors/rules";
@@ -78,7 +77,7 @@ export async function buildWebsite(srcFolder: string, generator: Generator = def
  * courseUrl, the indexes and the walls — everything a reader needs, and nothing two readers
  * would agree on. Writing those into the file would be writing one reader's opinions into the
  * contract, so `buildWebsite` decorates (inside `generateStaticSite`) and `buildJson` does
- * not. One line of difference, and the reason the schema in `format/schema/` can exist at all.
+ * not. One line of difference, and the reason the schema in `course/types/` can exist at all.
  */
 export async function buildJson(srcFolder: string, generator: Generator = defaultGenerator): Promise<number> {
   if (!isCourseFolder(srcFolder)) {
@@ -106,7 +105,7 @@ export interface ValidateOptions {
 }
 
 /**
- * Checks the course folder against the rules in `format/rules/` and returns the process exit
+ * Checks the course folder against the rules in `course/rules/` and returns the process exit
  * code: 1 if anything is an error, 0 otherwise.
  *
  * Note what is *not* here: no parse, no render, no output folder. Validation is the one

@@ -1,5 +1,5 @@
-# Every package is a folder under src/ holding a package.json: the concerns' level-2 folders,
-# and src/cli at level 1 — the composition root, which belongs to no single concern.
+# App, course, service and UI packages live beneath the agreed source areas.
+# The glob includes their level-two packages, such as src/apps/cli and src/course/model.
 packages:
   - "src/**"
 

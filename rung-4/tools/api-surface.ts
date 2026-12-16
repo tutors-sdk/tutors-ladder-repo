@@ -29,19 +29,18 @@ export const REPORT_FILE = path.join(root, "reports", "api-surface.md");
 
 /** The packages, in dependency order — bottom of the graph first, which is how to read them. */
 const PACKAGES = [
-  { name: "@tutors/types", dir: "src/format/types" },
-  { name: "@tutors/model", dir: "src/format/model" },
-  { name: "@tutors/rules", dir: "src/format/rules" },
-  { name: "@tutors/gen", dir: "src/authoring/gen" },
-  { name: "@tutors/static", dir: "src/reading/static" },
-  { name: "@tutors/course", dir: "src/packages/svelte/course", entry: "src/course.ts" },
+  { name: "@tutors/types", dir: "src/course/types" },
+  { name: "@tutors/model", dir: "src/course/model" },
+  { name: "@tutors/rules", dir: "src/course/rules" },
+  { name: "@tutors/gen", dir: "src/course/generator" },
+  { name: "@tutors/course", dir: "src/services/course", entry: "src/course.ts" },
   // The reader is an application, so its surface should stay close to empty — and because
   // the report says how many exports each package has, "close to empty" is a number that
   // somebody has to change on purpose. The components are not in it: a `.svelte` file is
   // not TypeScript, and `ts.createProgram` cannot read one. Rung 5, where components become
   // something you publish, is where that stops being acceptable.
-  { name: "@tutors/reader", dir: "src/reading/reader", entry: "src/lib/index.ts" },
-  { name: "@tutors/cli", dir: "src/cli", entry: "tutors.ts" }
+  { name: "@tutors/reader", dir: "src/apps/reader", entry: "src/lib/index.ts" },
+  { name: "@tutors/cli", dir: "src/apps/cli", entry: "tutors.ts" }
 ];
 
 interface Exported {

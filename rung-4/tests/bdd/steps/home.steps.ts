@@ -1,8 +1,8 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/svelte";
-import Composite from "../../../src/packages/svelte/ui-components/src/learning-objects/structure/Composite.svelte";
-import { load as loadCoursePage } from "../../../src/reading/reader/src/routes/(course-reader)/course/[courseid]/+page.ts";
+import Composite from "../../../src/ui/components/src/learning-objects/structure/Composite.svelte";
+import { load as loadCoursePage } from "../../../src/apps/reader/src/routes/(course-reader)/course/[courseid]/+page.ts";
 import { courseService } from "@tutors/course/course/services/course.svelte";
 import { tutorsJsonOf } from "../../support/built.ts";
 
@@ -56,8 +56,8 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
       Given('a published "<course>" course', () => givenPublished(variables.course));
       When("a reader opens the reader", () => open());
       Then("the reader shall have fetched the course document exactly once", () => expect(fetches).toBe(1));
-      And('the page shall be titled "<title>"', () => expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(variables.title));
-      And('the home page shall offer "<top>" among its cards and panels', () => expect(screen.getByTestId("deck")).toHaveTextContent(variables.top));
+      And('the page shall be titled "<title>"', () => { expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(variables.title); });
+      And('the home page shall offer "<top>" among its cards and panels', () => { expect(screen.getByTestId("deck")).toHaveTextContent(variables.top); });
     });
   });
 

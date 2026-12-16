@@ -22,14 +22,14 @@
 @import "@skeletonlabs/skeleton/themes/cerberus";
 @import "@skeletonlabs/skeleton/themes/terminus";
 @import "@skeletonlabs/skeleton/themes/rose";
-@import "./styles/mono/paper-tokens.css";
-@import "./styles/mono/paper-ui.css";
-@import "./styles/mono/ui-components.css";
+@import "../../../ui/themes/mono/paper-tokens.css";
+@import "../../../ui/themes/mono/paper-ui.css";
+@import "../../../ui/themes/mono/ui-components.css";
 
 @source "./**/*.{html,svelte,ts}";
-@source "./styles/mono/**/*.css";
-@source "../../../packages/svelte/ui-navigators/src/**/*.svelte";
-@source "../../../packages/svelte/ui-primitives/src/**/*.svelte";
-@source "../../../packages/svelte/ui-components/src/**/*.svelte";
+@source "../../../ui/themes/mono/**/*.css";
+@source "../../../ui/navigation/src/**/*.svelte";
+@source "../../../ui/primitives/src/**/*.svelte";
+@source "../../../ui/components/src/**/*.svelte";
 
 @custom-variant dark (&:where(.dark, .dark *));

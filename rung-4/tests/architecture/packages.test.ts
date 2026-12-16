@@ -84,7 +84,6 @@ describe("every level-2 folder under src/ is a package", () => {
       "@tutors/model",
       "@tutors/reader",
       "@tutors/rules",
-      "@tutors/static",
       "@tutors/types",
       "@tutors/ui-components",
       "@tutors/ui-navigators",
@@ -195,7 +194,7 @@ describe("the reader can run in a browser", () => {
   });
 
   it("and the packages it is kept away from are the ones that read folders", () => {
-    for (const name of ["@tutors/gen", "@tutors/static", "@tutors/rules"]) {
+    for (const name of ["@tutors/gen", "@tutors/rules"]) {
       const pkg = all.find((candidate) => candidate.name === name)!;
       expect(nodeImports(pkg).length, `${name} was expected to touch the file system`).toBeGreaterThan(0);
     }

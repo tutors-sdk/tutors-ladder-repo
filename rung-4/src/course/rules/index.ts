@@ -3,7 +3,7 @@
  *
  * `model/` says what a course is. `schema/` says what the file we publish looks like. This
  * says what we will tell an author about theirs. All three are the format — they are opinions
- * about courses, not about rendering — which is why they live together under `format/` and
+ * about courses, not about rendering — which is why they live together under `course/` and
  * why neither `authoring/` nor `reading/` is allowed to import any of them in reverse.
  *
  * Notably, `rules/` does not import `authoring/` either, and `.dependency-cruiser.cjs`

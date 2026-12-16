@@ -4,7 +4,7 @@
  *     pnpm generate:reader-course [minimal-course|demo-course]
  *
  * The reader needs a course to read, and on this rung there is no server to fetch one from.
- * So `tutors build` writes tutors.json and its assets into `src/reading/reader/static/`, and
+ * So `tutors build` writes tutors.json and its assets into `src/apps/reader/static/`, and
  * Vite serves them as if they were published.
  *
  * This file is the seam between the two halves at their most literal: the authoring side

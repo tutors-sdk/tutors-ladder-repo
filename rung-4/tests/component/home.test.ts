@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/svelte";
 import type { Course, Lo } from "@tutors/model";
 import { decorateCourseTree } from "@tutors/model";
 import { setCourseAssetBase } from "@tutors/course";
-import Composite from "../../src/packages/svelte/ui-components/src/learning-objects/structure/Composite.svelte";
+import Composite from "../../src/ui/components/src/learning-objects/structure/Composite.svelte";
 
 afterEach(cleanup);
 

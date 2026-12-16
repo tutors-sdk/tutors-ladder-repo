@@ -2,7 +2,7 @@
  * Reading: a `Course` → a website.
  *
  * This is the half of the program that knows about HTML — Vento templates, Marp slides, icons
- * and colours. It depends on `format/` and on nothing else. It has never heard of your folder
+ * and colours. It depends on the course model and never on the folder parser. It has never heard of your folder
  * layout, and it cannot read a `.md` file.
  *
  * Rung 1 has one reader. The format still earns its own folder, because two things already

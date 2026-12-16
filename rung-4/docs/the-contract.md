@@ -9,7 +9,7 @@ not write, and its shape becomes a promise.
 ## Three artefacts, one truth
 
 ```
-src/format/types/
+src/course/types/
   tutors-json.ts            the TypeScript types AND the JSON Schema, written together
   tutors-json.schema.json   generated from it, committed
 tests/contract/
@@ -102,11 +102,11 @@ Two details that make it work at all:
 `tutors validate` does not read `tutors.json`. It reads the folder.
 
 ```
-tutors build      authoring → format/schema    the folder, serialised
-tutors validate   format/rules                 the folder, judged
+tutors build      authoring → course/schema    the folder, serialised
+tutors validate   course/rules                 the folder, judged
 ```
 
-The reason is in `src/format/rules/tree.ts`, and it is the most useful thing the validator
+The reason is in `src/course/rules/tree.ts`, and it is the most useful thing the validator
 does: **it can talk about folders the generator throws away.** A folder whose name starts with
 no learning-object kind is dropped, along with everything inside it, and no amount of staring
 at the built site will tell an author why their week's work is missing. By the time
@@ -116,6 +116,6 @@ So the rules build their own tree — every folder, typed as the generator types
 pruned — and `.dependency-cruiser.cjs` has a rule called `rules-knows-no-generator` that
 stops the two quietly merging.
 
-They do share one thing, deliberately: the kind list comes from `format/model`, so the
+They do share one thing, deliberately: the kind list comes from `course/model`, so the
 validator types a folder *exactly* as the generator does. That is the part that must never
 drift, and sharing the list is how.

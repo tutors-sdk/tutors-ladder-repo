@@ -25,31 +25,28 @@ importers:
         version: 5.4.2(svelte@5.57.2)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))(vitest@3.2.7(@types/node@24.19.5)(happy-dom@20.14.6)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1))
       '@tutors/cli':
         specifier: workspace:*
-        version: link:src/cli
+        version: link:src/apps/cli
       '@tutors/course':
         specifier: workspace:*
-        version: link:src/packages/svelte/course
+        version: link:src/services/course
       '@tutors/gen':
         specifier: workspace:*
-        version: link:src/authoring/gen
+        version: link:src/course/generator
       '@tutors/model':
         specifier: workspace:*
-        version: link:src/format/model
+        version: link:src/course/model
       '@tutors/reader':
         specifier: workspace:*
-        version: link:src/reading/reader
+        version: link:src/apps/reader
       '@tutors/rules':
         specifier: workspace:*
-        version: link:src/format/rules
-      '@tutors/static':
-        specifier: workspace:*
-        version: link:src/reading/static
+        version: link:src/course/rules
       '@tutors/types':
         specifier: workspace:*
-        version: link:src/format/types
+        version: link:src/course/types
       '@tutors/ui-components':
         specifier: workspace:*
-        version: link:src/packages/svelte/ui-components
+        version: link:src/ui/components
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -81,148 +78,32 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)(happy-dom@20.14.6)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1)
 
-  src/authoring/gen:
-    dependencies:
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../format/model
-      '@tutors/types':
-        specifier: workspace:*
-        version: link:../../format/types
-      front-matter:
-        specifier: ^4.0.2
-        version: 4.0.2
-      js-yaml:
-        specifier: ^4.3.2
-        version: 4.3.3
-
-  src/cli:
+  src/apps/cli:
     dependencies:
       '@tutors/gen':
         specifier: workspace:*
-        version: link:../authoring/gen
+        version: link:../../course/generator
       '@tutors/model':
         specifier: workspace:*
-        version: link:../format/model
+        version: link:../../course/model
       '@tutors/rules':
         specifier: workspace:*
-        version: link:../format/rules
-      '@tutors/static':
-        specifier: workspace:*
-        version: link:../reading/static
+        version: link:../../course/rules
 
-  src/format/model:
-    dependencies:
-      '@mdit/plugin-katex':
-        specifier: ^1.1.0
-        version: 1.2.1(markdown-it@15.0.3)
-      '@tutors/types':
-        specifier: workspace:*
-        version: link:../types
-      markdown-it:
-        specifier: ^15.0.3
-        version: 15.0.3
-      markdown-it-anchor:
-        specifier: ^10.0.0
-        version: 10.1.0(@types/markdown-it@14.2.0)(markdown-it@15.0.3)
-      markdown-it-deflist:
-        specifier: ^4.0.0
-        version: 4.0.0
-      markdown-it-emoji:
-        specifier: ^3.1.0
-        version: 3.1.0
-      markdown-it-footnote:
-        specifier: ^4.0.0
-        version: 4.0.0
-      markdown-it-mark:
-        specifier: ^4.0.0
-        version: 4.0.0
-      markdown-it-sub:
-        specifier: ^2.0.0
-        version: 2.0.0
-      markdown-it-sup:
-        specifier: ^2.0.0
-        version: 2.0.0
-      markdown-it-table-of-contents:
-        specifier: ^1.2.0
-        version: 1.3.0
-      shiki-transformer-copy-button:
-        specifier: ^0.0.6
-        version: 0.0.6
-
-  src/format/rules:
-    dependencies:
-      '@tutors/types':
-        specifier: workspace:*
-        version: link:../types
-
-  src/format/types: {}
-
-  src/packages/svelte/course:
-    dependencies:
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../../format/model
-      '@tutors/types':
-        specifier: workspace:*
-        version: link:../../../format/types
-
-  src/packages/svelte/ui-components:
+  src/apps/reader:
     dependencies:
       '@tutors/course':
         specifier: workspace:*
-        version: link:../course
+        version: link:../../services/course
       '@tutors/model':
         specifier: workspace:*
-        version: link:../../../format/model
-      '@tutors/ui-navigators':
-        specifier: workspace:*
-        version: link:../ui-navigators
-      '@tutors/ui-primitives':
-        specifier: workspace:*
-        version: link:../ui-primitives
-      svelte:
-        specifier: 5.57.2
-        version: 5.57.2
-
-  src/packages/svelte/ui-navigators:
-    dependencies:
-      '@tutors/course':
-        specifier: workspace:*
-        version: link:../course
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../../format/model
-      svelte:
-        specifier: 5.57.2
-        version: 5.57.2
-
-  src/packages/svelte/ui-primitives:
-    dependencies:
-      '@iconify/svelte':
-        specifier: ^5.2.1
-        version: 5.2.5(svelte@5.57.2)
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../../format/model
-      svelte:
-        specifier: 5.57.2
-        version: 5.57.2
-
-  src/reading/reader:
-    dependencies:
-      '@tutors/course':
-        specifier: workspace:*
-        version: link:../../packages/svelte/course
-      '@tutors/model':
-        specifier: workspace:*
-        version: link:../../format/model
+        version: link:../../course/model
       '@tutors/ui-components':
         specifier: workspace:*
-        version: link:../../packages/svelte/ui-components
+        version: link:../../ui/components
       '@tutors/ui-navigators':
         specifier: workspace:*
-        version: link:../../packages/svelte/ui-navigators
+        version: link:../../ui/navigation
     devDependencies:
       '@skeletonlabs/skeleton':
         specifier: ^5.0.1
@@ -261,17 +142,124 @@ importers:
         specifier: 8.3.5
         version: 8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  src/reading/static:
+  src/course/generator:
     dependencies:
       '@marp-team/marp-core':
         specifier: ^4.3.1
         version: 4.4.0
       '@tutors/model':
         specifier: workspace:*
-        version: link:../../format/model
+        version: link:../model
+      '@tutors/types':
+        specifier: workspace:*
+        version: link:../types
+      front-matter:
+        specifier: ^4.0.2
+        version: 4.0.2
+      js-yaml:
+        specifier: ^4.3.2
+        version: 4.3.3
       ventojs:
         specifier: 1.14.0
         version: 1.14.0
+
+  src/course/model:
+    dependencies:
+      '@mdit/plugin-katex':
+        specifier: ^1.1.0
+        version: 1.2.1(markdown-it@15.0.3)
+      '@tutors/types':
+        specifier: workspace:*
+        version: link:../types
+      markdown-it:
+        specifier: ^15.0.3
+        version: 15.0.3
+      markdown-it-anchor:
+        specifier: ^10.0.0
+        version: 10.1.0(@types/markdown-it@14.2.0)(markdown-it@15.0.3)
+      markdown-it-deflist:
+        specifier: ^4.0.0
+        version: 4.0.0
+      markdown-it-emoji:
+        specifier: ^3.1.0
+        version: 3.1.0
+      markdown-it-footnote:
+        specifier: ^4.0.0
+        version: 4.0.0
+      markdown-it-mark:
+        specifier: ^4.0.0
+        version: 4.0.0
+      markdown-it-sub:
+        specifier: ^2.0.0
+        version: 2.0.0
+      markdown-it-sup:
+        specifier: ^2.0.0
+        version: 2.0.0
+      markdown-it-table-of-contents:
+        specifier: ^1.2.0
+        version: 1.3.0
+      shiki-transformer-copy-button:
+        specifier: ^0.0.6
+        version: 0.0.6
+
+  src/course/rules:
+    dependencies:
+      '@tutors/types':
+        specifier: workspace:*
+        version: link:../types
+
+  src/course/types: {}
+
+  src/services/course:
+    dependencies:
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      '@tutors/types':
+        specifier: workspace:*
+        version: link:../../course/types
+
+  src/ui/components:
+    dependencies:
+      '@tutors/course':
+        specifier: workspace:*
+        version: link:../../services/course
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      '@tutors/ui-navigators':
+        specifier: workspace:*
+        version: link:../navigation
+      '@tutors/ui-primitives':
+        specifier: workspace:*
+        version: link:../primitives
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
+  src/ui/navigation:
+    dependencies:
+      '@tutors/course':
+        specifier: workspace:*
+        version: link:../../services/course
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
+  src/ui/primitives:
+    dependencies:
+      '@iconify/svelte':
+        specifier: ^5.2.1
+        version: 5.2.5(svelte@5.57.2)
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
 
 packages:
 

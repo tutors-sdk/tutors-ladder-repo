@@ -1,7 +1,7 @@
 {
   "name": "@tutors/gen",
-  "version": "3.0.0",
-  "description": "A folder of markdown becomes a Course.",
+  "version": "4.0.0",
+  "description": "Reads course folders and emits tutors.json or a static website.",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -12,6 +12,8 @@
     "@tutors/model": "workspace:*",
     "@tutors/types": "workspace:*",
     "front-matter": "^4.0.2",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "@marp-team/marp-core": "^4.3.1",
+    "ventojs": "1.14.0"
   }
 }

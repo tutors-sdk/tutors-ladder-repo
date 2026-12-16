@@ -2,7 +2,7 @@
  * The tutors.json file: what `tutors build` writes, and what anything downstream reads.
  *
  * This is **the file on disk**, which is not the same thing as the `Course` object in
- * `format/model/`. `decorateCourseTree` adds courseId, courseUrl, the indexes and the walls
+ * `course/model/`. `decorateCourseTree` adds courseId, courseUrl, the indexes and the walls
  * *after* the file is read, so those fields are not in here. Confusing the two is the first
  * mistake everybody makes: the model is what a course is in memory, this is what a course is
  * on disk, and the second is the one other programs depend on.

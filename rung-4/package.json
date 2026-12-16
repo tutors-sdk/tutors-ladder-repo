@@ -9,9 +9,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "website": "node src/cli/main.ts website",
-    "build": "node src/cli/main.ts build",
-    "validate": "node src/cli/main.ts validate",
+    "website": "node src/apps/cli/main.ts website",
+    "build": "node src/apps/cli/main.ts build",
+    "validate": "node src/apps/cli/main.ts validate",
     "dev": "pnpm generate:reader-course && pnpm --filter @tutors/reader dev",
     "build:reader": "pnpm generate:reader-course && pnpm --filter @tutors/reader build",
     "preview": "pnpm --filter @tutors/reader preview",
@@ -43,7 +43,6 @@
     "@tutors/model": "workspace:*",
     "@tutors/reader": "workspace:*",
     "@tutors/rules": "workspace:*",
-    "@tutors/static": "workspace:*",
     "@tutors/types": "workspace:*",
     "@tutors/ui-components": "workspace:*",
     "@types/js-yaml": "^4.0.9",

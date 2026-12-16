@@ -8,10 +8,10 @@
  * your course"**. By the time `parseCourse` has finished, that folder is gone. The generator's
  * job is to produce a course; the validator's job is to explain the difference between the
  * folder on disk and the course that came out of it. They need different trees, so they build
- * different trees — and `.dependency-cruiser.cjs` forbids `format/rules` from importing
+ * different trees — and `.dependency-cruiser.cjs` forbids `course/rules` from importing
  * `authoring/` at all, so the two cannot quietly merge.
  *
- * The kind rules are read straight from `format/model`, so the validator types a folder
+ * The kind rules are read straight from `course/model`, so the validator types a folder
  * exactly as the generator does. That part must not drift, and sharing the list is how.
  */
 import * as fs from "node:fs";

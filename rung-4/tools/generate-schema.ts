@@ -1,5 +1,5 @@
 /**
- * Writes src/format/types/tutors-json.schema.json from the TypeScript in tutors-json.ts.
+ * Writes src/course/types/tutors-json.schema.json from the TypeScript in tutors-json.ts.
  *
  *     pnpm generate:schema
  *
