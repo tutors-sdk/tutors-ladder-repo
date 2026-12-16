@@ -87,7 +87,7 @@ If a component seems to get data from nowhere, it is reading one of these.
 
 ## 5. Rendering the page
 
-`Composite.svelte` lives in `packages/svelte/ui-components/src/learning-objects/structure/`. A course is a composite, and so is a topic, which is why the same component renders both. It lays out four things:
+`Composite.svelte` lives in `packages/svelte/ui-components/src/structure/`. A course is a composite, and so is a topic, which is why the same component renders both. It lays out four things:
 
 ```
 SecondaryNavigator            ← @tutors/ui-navigators, the breadcrumb strip
@@ -98,7 +98,7 @@ Cards   los={composite.units.standardLos}  ← the loose cards at this level
 
 If the course has side units, the page becomes two columns, with the sides in a sticky right column whose width depends on the current card style from `themeService`.
 
-The three layout components sit in `packages/svelte/ui-components/src/learning-objects/layout/`:
+The three layout components sit in `packages/svelte/ui-components/src/layout/`:
 
 - **`Units.svelte`** renders each unit as a box with a heading, an `Image` primitive for the unit's icon, its panels and then its cards. It skips units where every learning object is hidden or locked for this user.
 - **`Cards.svelte`** filters out hidden and locked learning objects (`rbacService.isLoLocked` from `@tutors/rbac`), handles the course's ignore-pin shortcut, and then renders one `Card` per learning object, passing a flattened `cardDetails` object: route, title, type, summary, image, icon, video.
@@ -146,13 +146,13 @@ Labs and notes carry Markdown that is converted to HTML on first visit by `markd
 
 A theme is just a `data-theme` attribute on `<html>`, set by `themeService.setTheme`, and a CSS file scoped to `[data-theme="name"]` that overrides Skeleton's design tokens. See `packages/svelte/themes/src/styles/dyslexia.css` for a complete example.
 
-This is also why `pnpm dev` builds the UI packages before starting the reader. The root entry of `@tutors/ui-components` and of `@tutors/ui-primitives` resolves to the package's built `dist/`, so anything imported from a package root needs that build. Component subpaths resolve to `src/` instead: for example `@tutors/ui-components/learning-objects/structure/Composite.svelte`, `@tutors/ui-primitives/components/*`, every `@tutors/ui-navigators/*` path and `@tutors/ui-components/styles.css`. Vite picks up edits to those at once. If you edit a primitive and the page does not change, check how it is imported: through a package root, it needs the UI packages rebuilt (or `pnpm dev` restarted).
+This is also why `pnpm dev` builds the UI packages before starting the reader. The root entry of `@tutors/ui-components` and of `@tutors/ui-primitives` resolves to the package's built `dist/`, so anything imported from a package root needs that build. Component subpaths resolve to `src/` instead: for example `@tutors/ui-components/structure/Composite.svelte`, `@tutors/ui-primitives/components/*`, every `@tutors/ui-navigators/*` path and `@tutors/ui-components/styles.css`. Vite picks up edits to those at once. If you edit a primitive and the page does not change, check how it is imported: through a package root, it needs the UI packages rebuilt (or `pnpm dev` restarted).
 
 ## 8. If you want to change...
 
 | ...this | look in |
 |---|---|
-| How a card looks | `ui-components/src/learning-objects/layout/Card.svelte` and `themes/src/styles/card-styles.ts` |
+| How a card looks | `ui-components/src/layout/Card.svelte` and `themes/src/styles/card-styles.ts` |
 | Which cards appear, or their order | `layout/Cards.svelte`, `layout/Units.svelte`, and the `units`/`sides` split in `packages/jsr/model/src/utils/lo-utils.ts` |
 | The icon or colour for a learning-object type | `themes/src/icons/fluent-icons.ts`, `themeService.getTypeColour` in `themes/src/services/themes.svelte.ts` |
 | How `tutors.json` becomes a tree | `course/src/course/services/lo-tree.ts` and the helpers in `packages/jsr/model/src/utils/` |

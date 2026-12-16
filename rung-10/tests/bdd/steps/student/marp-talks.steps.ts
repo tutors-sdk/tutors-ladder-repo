@@ -5,7 +5,7 @@ import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 import type { Lo } from "../../../../src/course/model/src/tutors.ts";
 import { buildMarpMarkdown, renderMarpSlides } from "../../../../src/services/course/src/markdown/services/marp-renderer.ts";
-import { marpSlideElements } from "../../../../src/ui/components/src/learning-objects/content/talk/marp-slides.ts";
+import { marpSlideElements } from "../../../../src/ui/components/src/content/talk/marp-slides.ts";
 
 const feature = await loadFeature("tests/bdd/features/student/marp-talks.feature");
 

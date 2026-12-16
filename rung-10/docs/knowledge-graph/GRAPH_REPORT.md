@@ -1091,7 +1091,7 @@ Nodes (6): Open Knowledge Format (OKF) for Tutors, OKF concept types (Package, C
 
 ### Community 202 - "ui-components: exports"
 Cohesion: 0.33
-Nodes (6): exports, ./learning-objects/content/*, ./learning-objects/layout/*, ./learning-objects/structure/*, ./styles.css, ./time/*
+Nodes (6): exports, ./content/*, ./layout/*, ./structure/*, ./styles.css, ./time/*
 
 ### Community 205 - "ui-components: PresenceIndicator.test.ts"
 Cohesion: 0.40

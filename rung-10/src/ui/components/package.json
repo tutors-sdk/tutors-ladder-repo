@@ -13,9 +13,9 @@
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./learning-objects/layout/*": "./src/learning-objects/layout/*",
-    "./learning-objects/content/*": "./src/learning-objects/content/*",
-    "./learning-objects/structure/*": "./src/learning-objects/structure/*",
+    "./layout/*": "./src/layout/*",
+    "./content/*": "./src/content/*",
+    "./structure/*": "./src/structure/*",
     "./time/*": "./src/time/*",
     "./styles.css": "./src/styles.css",
     "./validation/*": "./src/validation/*"

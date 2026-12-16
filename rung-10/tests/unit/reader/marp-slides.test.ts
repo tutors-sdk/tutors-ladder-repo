@@ -3,7 +3,7 @@
 // stays unset after its event fires proves the handler never reached the mounted slide.
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { renderMarpSlides } from "../../../src/services/course/src/markdown/services/marp-renderer";
-import { marpSlideElements } from "../../../src/ui/components/src/learning-objects/content/talk/marp-slides";
+import { marpSlideElements } from "../../../src/ui/components/src/content/talk/marp-slides";
 
 const marker = "document.body.dataset.marpMarker='ran'";
 

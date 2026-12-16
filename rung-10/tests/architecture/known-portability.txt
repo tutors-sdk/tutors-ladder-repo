@@ -15,8 +15,8 @@ PUBLIC_SUPABASE: src/services/community/src/utils/supabase-client.ts #3
 PUBLIC_SUPABASE: src/services/community/src/utils/supabase-client.ts #4
 PUBLIC_SUPABASE: src/services/community/src/utils/supabase-client.ts #5
 PUBLIC_SUPABASE: src/services/community/src/utils/supabase-client.ts #6
-PUBLIC_SUPABASE: src/ui/components/src/learning-objects/content/whiteboard/WhiteboardViewer.svelte #1
-PUBLIC_SUPABASE: src/ui/components/src/learning-objects/content/whiteboard/WhiteboardViewer.svelte #2
+PUBLIC_SUPABASE: src/ui/components/src/content/whiteboard/WhiteboardViewer.svelte #1
+PUBLIC_SUPABASE: src/ui/components/src/content/whiteboard/WhiteboardViewer.svelte #2
 PUBLIC_SUPABASE: src/ui/navigation/src/buttons/WhiteboardButton.svelte #1
 PUBLIC_SUPABASE: src/ui/navigation/src/buttons/WhiteboardButton.svelte #2
 adapter-auto: src/platform/app-config/src/svelte.js #1
