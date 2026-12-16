@@ -19,10 +19,10 @@ import { defineConfig } from "vite";
  * which is the same shape mono's `createSvelteKitOptions` returns. The static adapter with
  * a `200.html` fallback is what makes this a single-page app — the course arrives at
  * runtime as tutors.json, so there is nothing to prerender, and any path the server does
- * not recognise gets the shell and lets the browser work out the rest. (On this rung the
- * rest is still only the home page; rung 5 adds the typed routes.)
+ * not recognise gets the shell and lets the browser work out the rest: on this rung, the
+ * typed routes under (course-reader).
  *
- * `ssr.noExternal` mirrors mono's one relevant line: workspace packages ship uncompiled
+ * `ssr.noExternal` and `ssr.external` mirror mono's lines: workspace packages ship uncompiled
  * source, so Vite must bundle `@tutors/*` into the server build as well as the client one,
  * or the fallback page cannot be generated.
  */
@@ -34,5 +34,15 @@ export default defineConfig({
       adapter: adapter({ pages: "build", assets: "build", fallback: "200.html", strict: false })
     })
   ],
-  ssr: { noExternal: [/^@tutors\//] }
+  ssr: {
+    noExternal: [/^@tutors\//],
+    // jsdom (behind isomorphic-dompurify) reads files relative to its CommonJS module, as in the
+    // mono-repo. pdf.js reaches for a native canvas binding on a server, which the bundler cannot
+    // load. Neither runs during the build: with ssr off, the fallback page is only the shell.
+    external: ["isomorphic-dompurify", "pdfjs-dist"]
+  },
+  // The PDF viewer loads lazily; discovering these later reloads other open pages during UI tests.
+  // They belong to @tutors/ui-components, so they are named through it: bare specifiers do not
+  // resolve from this app under pnpm, and Vite skips an include it cannot resolve.
+  optimizeDeps: { include: ["@tutors/ui-components > file-saver", "@tutors/ui-components > pdfjs-dist"] }
 });

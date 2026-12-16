@@ -9,9 +9,11 @@ json/
 # source. Saying so here is the same decision .dependency-cruiser.cjs and knip.json make.
 .svelte-kit/
 src/apps/reader/build/
-# The course `pnpm generate:reader-course` builds for the reader to serve: derived from
-# tests/fixtures/, so committing it would be committing the same course twice.
-src/apps/reader/static/
+# The courses `pnpm generate:reader-course` builds for the reader to serve: derived from
+# tests/fixtures/, so committing them would be committing the same courses twice. The same
+# script copies in pdf.js's worker. Only the reader's own icons are source.
+src/apps/reader/static/*
+!src/apps/reader/static/icons/
 
 # Playwright's own output.
 test-results/

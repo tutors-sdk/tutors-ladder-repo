@@ -1,17 +1,40 @@
 <script lang="ts">
+  import CourseShell from "@tutors/ui-navigators/TutorsShell.svelte";
   import type { Snippet } from "svelte";
-  import type { Course } from "@tutors/model";
-  import { page } from "$app/state";
-  import TutorsShell from "@tutors/ui-navigators/TutorsShell.svelte";
+  import { currentCourse } from "@tutors/runes";
+  import { afterNavigate } from "$app/navigation";
 
-  let { children }: { children: Snippet } = $props();
+  /**
+   * Every course page sits in the shell. Lifted from the mono-repo's (course-reader) layout, which
+   * also reports learning events, checks enrolment and content locks and highlights search words:
+   * those need an account (rung 7) or search (rung 6). What stays is what any reader needs on
+   * arrival at a page: the content scrolled into view and keyboard focus moved to it.
+   */
+  type Props = { children: Snippet };
+  let { children }: Props = $props();
 
-  // A layout's own `data` holds only what a layout loads, and the course is loaded by the
-  // page below it. `page.data` is every load's data merged, so the shell reads it there.
-  // Rung 5 replaces this with the `currentCourse` rune from `@tutors/runes`, as upstream.
-  const course = $derived((page.data.course as Course | undefined) ?? null);
+  afterNavigate(() => {
+    const elemPage = document.querySelector("#content-panel");
+    if (elemPage && window.innerWidth >= 600) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      elemPage.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+    // Move keyboard focus to the new page's content, unless the page has already
+    // placed it on purpose (an element marked data-autofocus).
+    // Pages mount before this runs, so without the check focus is taken straight back.
+    const main = document.getElementById("main-content");
+    const active = document.activeElement;
+    const placedByPage = active instanceof HTMLElement && active.hasAttribute("data-autofocus") && !!main?.contains(active);
+    if (!placedByPage) main?.focus({ preventScroll: true });
+  });
 </script>
 
-<TutorsShell {course}>
+<svelte:head>
+  <title>{currentCourse?.value?.title}</title>
+</svelte:head>
+
+<CourseShell>
+  <span id="content-panel"></span>
+
   {@render children()}
-</TutorsShell>
+</CourseShell>
