@@ -1,0 +1,24 @@
+{
+  "name": "@tutors/connect",
+  "version": "8.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Signing in and out, the signed-in reader's courses, what happens when a course is visited, and whether the reader shares presence",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tutors/community": "workspace:*",
+    "@tutors/data-api": "workspace:*",
+    "@tutors/identity": "workspace:*",
+    "@tutors/logger": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/rbac": "workspace:*",
+    "@tutors/runes": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sveltejs/kit": "3.1.1",
+    "svelte": "5.57.2"
+  }
+}

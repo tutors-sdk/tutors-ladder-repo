@@ -1,0 +1,108 @@
+/*
+ * The reader's styling entry point, lifted from apps/reader/src/app.css in tutors-mono-repo.
+ *
+ * Tailwind CSS 4 with the typography and forms plugins, Skeleton 5's stylesheet and its three
+ * themes (cerberus, terminus, rose), and every Tutors theme from `@tutors/themes`: tutors, classic,
+ * dyslexia and high contrast, with the rules for reduced motion and Shiki's code blocks. The theme
+ * service picks one by setting `data-theme` on the page, and dark mode by the `dark` class.
+ *
+ * The Paper tokens and UI rules come last, so they win over the app's own rules, as upstream. The
+ * seasonal themes are rung 10's.
+ *
+ * `@source` names every folder whose files use a Tailwind class, so the classes they use are
+ * generated. Forget one and the markup is right and the page is unstyled; only the browser tests,
+ * which read computed styles, can tell.
+ */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+@import "@skeletonlabs/skeleton-svelte";
+@import "@skeletonlabs/skeleton";
+@import "@skeletonlabs/skeleton/themes/cerberus";
+@import "@skeletonlabs/skeleton/themes/terminus";
+@import "@skeletonlabs/skeleton/themes/rose";
+@import "@tutors/themes/styles/index.css";
+@import "@tutors/ui-components/styles.css";
+
+@source "./**/*.{html,svelte,ts}";
+@source "../../../ui/navigation/src/**/*.{svelte,ts}";
+@source "../../../ui/primitives/src/**/*.svelte";
+@source "../../../ui/components/src/**/*.{svelte,ts}";
+@source "../../../ui/themes/src/**/*.ts";
+@source "../../../services/course/src/**/*.ts";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.mermaid-diagram {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.mermaid-error {
+  color: var(--color-error-500, #ef4444);
+  padding: 1rem;
+  border: 1px solid var(--color-error-500, #ef4444);
+  border-radius: 0.5rem;
+  font-family: monospace;
+}
+
+/* Shiki code block copy button */
+pre:has(code) {
+  position: relative;
+}
+
+pre button.copy {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  height: 28px;
+  width: 28px;
+  padding: 0;
+  display: flex;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+pre button.copy:hover {
+  opacity: 1;
+}
+
+pre button.copy span {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+pre button.copy .ready {
+  background-image: url(/icons/copy.svg);
+}
+
+pre button.copy .success {
+  display: none;
+  background-image: url(/icons/copy-success.svg);
+}
+
+pre button.copy.copied .success {
+  display: block;
+}
+
+pre button.copy.copied .ready {
+  display: none;
+}
+
+@import "@tutors/themes/styles/paper-tokens.css";
+@import "@tutors/themes/styles/paper-ui.css";
+
+pre button.copy { width: 44px; height: 44px; min-height: 44px; right: 8px; top: 8px; align-items: center; justify-content: center; border-radius: var(--radius-control); background: var(--ui-surface); border: 1px solid var(--ui-border); opacity: 1; }
+pre button.copy span { width: 20px; height: 20px; background-size: contain; }
+pre:has(button.copy) { padding-right: 64px; }

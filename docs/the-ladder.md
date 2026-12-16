@@ -1,9 +1,8 @@
 # The Tutors Ladder — a proposal for review
 
-> **Status.** Rungs 1–4 are implemented, but their current source paths have not yet been
-> aligned to this revised plan. Rung-10 establishes the target structure: `apps/`, `course/`,
+> **Status.** Rungs 1–8 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rungs 5–9 remain a plan; rung 10
+> that same shape, adding areas and packages only when needed. Rung 9 remains a plan; rung 10
 > records the implementation now in the repository.
 
 
@@ -41,10 +40,10 @@ need, so learners keep the same map as they climb.
 | **2** | The course format becomes a contract | `course/{types,rules}` · generated JSON Schema · contract tests | serialization boundary · schema generation · rule codes · golden output |
 | **3** | A workspace, and boundaries that earn it | packages under `apps/` and `course/` · architecture reports | workspace protocol · package surfaces · dead-code gate · Gherkin |
 | **4** | Skeleton and the course home page | `apps/reader` · `services/course` · minimal `ui/` | SvelteKit · client rendering · Skeleton/Tailwind · shared course loading |
-| **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` | id-chain routing · component layers · route coverage |
-| **6** | Theming, settings, tree and calendar | expanded `ui/themes` and navigation · `services/time` | design tokens · persisted preferences · accessible navigation |
-| **7** | An account, server and database | `platform/` · `services/{identity,data}` · Supabase | authentication · authorization · RLS · server/client boundary |
-| **8** | Live and dynamic learning objects | `services/community` · `apps/live` · quiz/notebook/whiteboard | realtime · optimistic updates · dynamic learning objects |
+| **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` · `platform/runes` | route lookup · component layers · shared page state · route coverage |
+| **6** | Theming, settings, tree and calendar | `ui/{themes,accessibility}` · expanded navigation · `platform/i18n` | design tokens · persisted preferences · message catalogues · accessible navigation |
+| **7** | An account, server and database | `platform/{app-config,identity,logger,privacy,rbac,runtime}` · `services/{identity,data,community}` · Supabase | authentication · authorization · RLS · server/client boundary |
+| **8** | Live and dynamic learning objects | `services/community/realtime` · `apps/live` · quiz/notebook/whiteboard | realtime · presence · optimistic updates · dynamic learning objects |
 | **9** | Assurance about the assurance | deeper `tests/` tiers and `tools/scripts/checks` | mutation/fuzz testing · ratchets · test-suite health |
 | **10** | The implemented target | remaining apps, packages, operations and release infrastructure | production delivery · observability · release engineering |
 
@@ -180,92 +179,144 @@ contracts, not reasons to put browser code under a different source area.
 
 ## Rung 5 — Every card navigates
 
+**Built.** Every card is a link, and the reader has a typed route for each kind of page a card
+can lead to. See `rung-5/docs/the-routes.md`.
+
 ```text
 rung-5/src/
 ├─ apps/reader/                    typed `(course-reader)` routes by learning-object kind
-├─ services/course/                loader and id-chain lookup used by routes
+├─ platform/runes/                 the current course, page and lab step
+├─ services/course/                load, look up and convert pages; markdown, Marp, Mermaid
 └─ ui/
-   ├─ primitives/                  shared controls and visual primitives
-   ├─ components/
-   │  ├─ content/                   learning-object renderers
+   ├─ primitives/                  icons, images, error page and `sanitize`
+   ├─ components/src/
+   │  ├─ content/                   Note · Video · Podcast · lab/ · talk/
    │  ├─ layout/                    cards, panels, units and walls
    │  └─ structure/                 Composite and learning-object context
-   └─ navigation/                  route-aware navigators
+   └─ navigation/                  shell, top bar, breadcrumbs and footer
 ```
 
-The package layers follow the final layout: `components` depend on `navigation` and `primitives`
-only where needed; the reader composes them. Routes carry a course id and learning-object id
-chain, so duplicate `lo.route` values do not hide units or topics. Static learning-object kinds
-are reachable in the reader, and route-coverage browser tests record the intentional difference
-for external-link kinds. Quiz, notebook and whiteboard are still deferred until their dynamic
-behaviour arrives.
+The package layers follow the final layout: `components` → `navigation` → `primitives`, with
+services and platform state importing no UI, and dependency-cruiser enforcing each arrow. A
+URL is `/<kind>/<course id>/<path>`, and the page is found by looking the whole path up in the
+course, as the real reader does. Units share their topic's route; topics are found in an index
+of their own, so a unit never hides its topic and is drawn inside it. The course id is the
+course's address, so the course chosen with `?course=` stays in every link. A route-coverage
+Rule follows every card in both fixtures and records the written exceptions: kinds drawn in
+place, links out of the reader, and quiz, notebook and whiteboard, deferred until their dynamic
+behaviour arrives. Course HTML goes through the lifted sanitiser, which arrives here rather than
+at rung 7 because `Note` and `Lab` need it.
 
 **Leaves open:** the reader now navigates, but its appearance is not yet customizable.
 
 
 ## Rung 6 — Theming, settings, tree and calendar
 
+**Built.** The reader adapts to its reader: a theme, light or dark, a code style, a reading
+width and a language, each kept in the browser and read back on start. See
+`rung-6/docs/the-preferences.md`.
+
 ```text
 rung-6/src/
-├─ services/
-│  └─ time/                         shared calendar/time calculations
+├─ apps/reader/…/search/[courseid]/  the Resources page: search, type filters and the walls
+├─ platform/
+│  └─ i18n/                         message catalogues in six languages, and `t()`
 └─ ui/
-   ├─ themes/                       theme, icon, card and code-style services
-   ├─ navigation/                   appearance/settings, course tree and calendar views
-   └─ accessibility/                accessible theme and motion support
+   ├─ themes/                       theme service, icon set, type colours and theme stylesheets
+   ├─ accessibility/                focus trap, announcements and reduced motion
+   ├─ primitives/                   + Menu · Sidebar · LoContextTreeView · LoReference
+   └─ navigation/                   + course navigation column · Preferences and its switchers ·
+                                      course tree · course info · calendar · search palette
 ```
 
-This completes the static reader. Themes and settings persist locally; the course tree and
-calendar add deeper navigation. Calendar strings are still plain English: localization arrives
-with `platform/i18n` at rung 7. Accessibility is checked with component and browser tests,
-including keyboard paths and reduced motion.
+This completes the static reader. `platform/i18n` arrives here rather than at rung 7, with all
+six of the mono-repo's languages: the preferences menu offers a language, and the labels the
+reader draws come from `t()`. There is no `services/time`: the calendar is the course's own
+`calendar.yaml`, which `course/model` already reads when a course loads, so the time service
+waits for Tutors Time at rung 10. The course service registers no icons: upstream it imports
+the UI's themes to register a course's companion icons, and here the reader does that instead,
+so the area direction holds. Accessibility is checked in a browser: axe on every kind of page
+in light, dark and high contrast, the keyboard through the tree, menus, sidebar and calendar,
+and reduced motion.
 
 **Leaves open:** the learner is anonymous, course data is public, and nothing is shared live.
 
 
 ## Rung 7 — An account, a server and a database
 
+**Built.** A lecturer locks a topic and students stop seeing it. Every new piece serves that one
+feature: someone to be somebody (GitHub sign-in through Better Auth), a role (the course's own
+`educators` list), a write only the server may make, a table and a policy. See
+`rung-7/docs/the-server.md`, which follows one lock from the click to the policy.
+
 ```text
 rung-7/src/
+├─ apps/reader/src/
+│  ├─ hooks.server.ts · lib/server/api/  the identity handle, authorization, validation, the store
+│  └─ routes/                            (auth)/ · actor · api/me · api/profile ·
+│                                        api/courses/visit · api/courses/[courseid]/locks
 ├─ platform/
-│  ├─ i18n/ · logger/ · metrics/       shared language and observability contracts
-│  ├─ identity/ · rbac/ · privacy/     sessions, access rules and privacy
-│  └─ runtime/                         server/client runtime boundary
+│  ├─ app-config/ · runtime/            the environment contract, configuration and the server's clock
+│  ├─ identity/ · rbac/ · privacy/      who is asking, roles and locks, what is kept about a person
+│  └─ logger/                           structured logs
 └─ services/
-   ├─ identity/                        authentication and SvelteKit integration
-   └─ data/                            data contracts and database access
+   ├─ identity/                        connect/ (in the browser) · sveltekit/ (Better Auth)
+   ├─ data/                            the browser's only way to the server's data routes
+   └─ community/                       the anonymous database client, and nothing else
 
-rung-7/operate/supabase/                migrations and local database setup
-rung-7/tests/security/                 auth, access-control and data boundaries
+rung-7/operate/supabase/                migrations and the optional local stack (`pnpm db:up`)
+rung-7/tests/security/                 the route matrix, a PostgREST-shaped server and the stand-ins
 ```
 
-The app gains authentication, server-side data access and row-level security. Rung 6's
-hardcoded strings move to `platform/i18n`; structured logging and metrics make server behaviour
-visible. Identity and database implementations live under `services/`, while reusable contracts
-and cross-cutting concerns live under `platform/`.
+The reader gains a server (SvelteKit's Node adapter); course pages are still drawn in the browser.
+Server routes decide from the verified session and the course's published `tutors.json`, never
+from what a request says; the service key stays on the server; the browser's public key may read
+locks and the catalogue and write nothing. `pnpm check` proves the migrations and policies on
+PGlite, with no Docker and no network, and the browser tests follow the lock through two signed-in
+browsers. `pnpm dev` is still anonymous and needs nothing; `pnpm dev:signed-in` uses the
+mono-repo's stand-in GitHub.
 
-**Leaves open:** concurrent learners cannot yet see or change shared activity together.
+`platform/i18n` came at rung 6. `platform/metrics` moved to rung 10 with the rest of
+observability: this rung logs, and nothing more, so it stays one idea. The lock is a teaching aid,
+not access control: `tutors.json` is public, and upstream, like the ladder, hides locked content
+in the browser only.
+
+**Leaves open:** two people on the same page cannot see each other, and a new lock reaches a
+student only when their reader next reads the course.
 
 
 ## Rung 8 — Live and dynamic learning objects
 
+Implemented. The three kinds deferred since rung 1 render, and the reader learns who else is
+here. The requirements are Rules 0044 to 0063; `rung-8/docs/the-ports.md` follows the port, its
+adapters and the optimistic updates through the code.
+
 ```text
 rung-8/src/
 ├─ apps/
-│  └─ live/                         live activity dashboard
+│  ├─ live/                         Tutors Live: who is reading what, now
+│  └─ reader/…                      quiz · notebook · whiteboard pages, api/presence ·
+│                                   api/live/activity · api/whiteboard
 ├─ course/
-│  └─ quiz/                         quiz parsing and scoring
+│  └─ quiz/                         quiz scoring (the format itself is in course/rules/quiz)
 ├─ services/
-│  └─ community/
-│     ├─ realtime/                  realtime port and presence
-│     └─ realtime-supabase/         Supabase channel adapter
-└─ ui/components/src/content/
-   ├─ quiz/ · notebook/ · whiteboard/
+│  └─ community/                    presence and Live's feed
+│     ├─ realtime/                  the Realtime port and its budgeted gateway
+│     └─ realtime-supabase/         the Supabase adapter
+└─ ui/components/src/
+   ├─ content/quiz/ · notebook/ · whiteboard/
+   └─ time/                         only the cards Tutors Live shows
 ```
 
-Quiz, notebook and whiteboard now render with their needed state and services. Presence and
-shared activity add ordering, optimistic updates and conflict handling; the Live dashboard is
-the first second application. The folder placement remains under the same five source areas.
+Every lower layer now knows the three kinds: folder typing, the builder, `tutors.json` and its
+schema, the course rules (V013 and V014 for quizzes) and the static site, which, as upstream,
+writes no page for them. Realtime is a port: pages reach it only through a gateway that holds a
+rate budget, a channel ceiling and jittered rejoin, in front of a Supabase adapter, an offline
+adapter for when nothing is configured, and an in-memory adapter the tests drive. There is no
+local broker, upstream or here; two browsers interact over Realtime only with a Supabase project,
+and the browser tests follow the stored path instead. A failed lock change rolls back and says so;
+a failed whiteboard save keeps the drawing and says so. Tutors Live is built from the same
+packages as the reader and imports none of it, which a layer rule enforces.
 
 **Leaves open:** the product works, but the growing assurance system needs its own review.
 
@@ -323,7 +374,10 @@ together the course model, formats, rules and authoring tools. `ui/` holds clien
 components and visual systems; `services/` contains feature and integration services; `platform/`
 holds cross-cutting runtime capabilities; `apps/` contains the CLI and user-facing applications.
 The proposal above stages these same areas from rung 1 onward. Rung 10 adds the remaining
-applications and operations required to ship the complete system.
+applications and operations required to ship the complete system, among them `services/time`,
+which the plan once placed at rung 6: it serves Tutors Time, and the reader's calendar needs only
+the course's own `calendar.yaml`. Rung 10 also brings `platform/metrics`, which the plan once placed at
+rung 7: metrics, error reporting and their transport arrive with the deployment that reads them.
 
 
 ## What the trees revealed
@@ -351,9 +405,11 @@ have explicit homes. Nested packages are used only where they clarify a real sub
 
 ## Open questions — where a second opinion would help
 
-1. **Rung 7 may still be overloaded.** It introduces localization, logging, metrics,
-   authentication, authorization, server boundaries, database access and migrations. Split it
-   into identity and persistence steps, even if that makes an eleven-rung ladder?
+1. **Rung 7 may still be overloaded.** As planned it introduced localization, logging, metrics,
+   authentication, authorization, server boundaries, database access and migrations. As built,
+   localization came at rung 6 and metrics moved to rung 10, and one feature (a content lock)
+   decides what the rest includes. Is that enough, or should identity and persistence still be
+   two rungs?
 
 2. **Is rung 9 in the right place?** A contributor who has climbed to rung 8 can already change
    the reader; they may not need mutation testing before shipping. Should assurance remain rung 9,

@@ -1,0 +1,26 @@
+{
+  "name": "@tutors/community",
+  "version": "8.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Who else is reading: presence for the reader, the live feed for Tutors Live, and the anonymous database client they read with",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./live-activity": "./src/services/live-activity.server.ts",
+    "./utils/supabase-client": "./src/utils/supabase-client.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.118.0",
+    "@tutors/data-api": "workspace:*",
+    "@tutors/logger": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/realtime": "workspace:*",
+    "@tutors/realtime-supabase": "workspace:*",
+    "@tutors/runes": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sveltejs/kit": "3.1.1",
+    "svelte": "5.57.2"
+  }
+}

@@ -1,0 +1,6 @@
+# Who teaches this course. The reader's server reads this list, as published in tutors.json, to
+# decide who may lock its content; the browser reads the same list to show Educator Control.
+# `lecturer` is the stand-in GitHub's lecturer account (pnpm dev:signed-in and the browser tests);
+# `student` signs in as anyone else would. No real GitHub account is named here.
+educators:
+  - lecturer

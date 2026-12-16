@@ -1,0 +1,11 @@
+{
+  "name": "@tutors/types",
+  "version": "3.0.0",
+  "description": "The vocabulary, and the published shape of tutors.json. Imports nothing.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  }
+}

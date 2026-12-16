@@ -1,0 +1,55 @@
+<script lang="ts">
+  import type { Lo, Podcast as PodcastLo } from "@tutors/model";
+  import Cards from "../layout/Cards.svelte";
+  import Video from "../content/Video.svelte";
+  import { currentCourse } from "@tutors/runes";
+  import SecondaryNavigator from "@tutors/ui-navigators/SecondaryNavigator.svelte";
+  import Podcast from "../content/Podcast.svelte";
+
+  // Every learning object of one type in the course. Lifted from the mono-repo, less content locks
+  // (rung 7): there a student waits for the course's locks before videos and podcasts are shown.
+  interface Props {
+    los: Lo[];
+    type: string;
+  }
+  let { los, type }: Props = $props();
+
+  let visibleLos = $derived(
+    los.filter((lo) => !lo.hide),
+  );
+  let panelVideos = $derived(visibleLos.filter((lo) => lo.type === "panelvideo"));
+  let talkVideos = $derived(visibleLos.filter((lo) => lo.type !== "panelvideo"));
+</script>
+
+<SecondaryNavigator lo={currentCourse.value} parentCourse={currentCourse.value?.properties?.parent} />
+<div class="ui-page">
+  <p class="ui-eyebrow">Resources</p>
+  <h1 class="ui-title wall-title capitalize">{type}</h1>
+  {#key los}
+    {#if type !== "video" && type !== "podcast"}
+      <Cards {los} />
+    {:else if type === "podcast"}
+      <div class="ui-grid">
+        {#each visibleLos as lo}<Podcast lo={lo as PodcastLo} hideSummary={true} />{/each}
+      </div>
+    {:else}
+      <div class="flex flex-wrap justify-center">
+        {#each panelVideos as lo}
+          <div class="flex justify-center">
+            <Video {lo} />
+          </div>
+        {/each}
+      </div>
+      <div class="flex flex-wrap justify-center">
+        {#each talkVideos as lo}
+          <div class="flex justify-center">
+            <Video {lo} />
+          </div>
+        {/each}
+      </div>
+    {/if}
+  {/key}
+</div>
+<style>
+  .wall-title { margin-block: var(--space-2) var(--space-6); }
+</style>
