@@ -98,7 +98,8 @@ rung-5/src/
 - **Browser** (11 Playwright tests): home → topic → lab → next step → back; a lab step opened cold
   by URL; the `?course=` card click and reload; pdf.js and Marp drawing; a unit's breadcrumb; a
   wall; computed styles from Paper and from a Tailwind utility only the components use. Every test
-  runs offline and fails on a console error.
+  runs offline and fails on a console error. The component tests run offline too: happy-dom was
+  loading YouTube embeds and Iconify was fetching icons until both were stopped.
 - **Mutations**, each made briefly and reverted, each caught: `readTopic` reading `loIndex`
   (7 tests fail); no `%2F` in ids; `Note` or `Lab` without `sanitize`; a card linking to its
   parent; `readLab` keeping the step segment; an import from primitives to navigation, navigation

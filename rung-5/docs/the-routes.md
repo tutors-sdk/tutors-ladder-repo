@@ -155,9 +155,10 @@ The walk found four things the rung before could not have seen:
   `side-unit/topic-03`, each with a picture, because the static generator writes an empty
   `<img src>` for a learning object with none. The route measurement moves to 28 pages and 22
   distinct routes.
-- **happy-dom fetches iframes.** Drawing a topic with a video made the component tests call
-  YouTube. The component environment now loads no iframe, script or stylesheet, so `pnpm check`
-  needs no network.
+- **happy-dom reaches the network.** Drawing a topic with a video made the component tests load
+  YouTube, and Iconify fetched every card icon from api.iconify.design. The component environment
+  now loads no iframe, script or stylesheet, and answers any request for another machine with an
+  empty 404, so `pnpm check` needs no network.
 
 Rule 0019 compares the reader with the static site. Every page the reader's cards open is also a
 static page. The static site has four more in the demo course and none in the minimal one: the
