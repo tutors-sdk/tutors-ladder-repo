@@ -1,0 +1,23 @@
+/**
+ * What the UI packages import from `$app/*`, for the component project only.
+ *
+ * `$app/env`, `$app/navigation` and `$app/state` are not packages: SvelteKit's Vite plugin
+ * makes them up for an app it is building. The component project renders components without
+ * that plugin (it never runs the router), so `vitest.config.ts` points the three names here.
+ *
+ * Kept as small as what the components use. `browser` is false, so a talk shows its loading
+ * state rather than starting pdf.js or Marp in happy-dom; whether a talk really draws is the
+ * browser tests' question. `goto` records where it was asked to go, which is how a component
+ * test sees a lab's step picker navigate.
+ */
+export const browser = false;
+
+export const visited: string[] = [];
+
+export async function goto(href: string): Promise<void> {
+  visited.push(href);
+}
+
+export function afterNavigate(): void {}
+
+export const page = { url: new URL("https://reader.example/"), status: 200, error: null };

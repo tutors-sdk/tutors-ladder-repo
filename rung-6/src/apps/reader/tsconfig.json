@@ -1,0 +1,23 @@
+{
+  "extends": ["$app/tsconfig"],
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "moduleResolution": "bundler",
+
+    // The rest of the repository writes `./course-builder.ts` — the extension Node needs to
+    // strip types without a build step, and the reason rungs 1 to 3 have no compiler in
+    // them at all. Vite resolves those imports happily; TypeScript refuses to typecheck
+    // them unless told that something downstream will rewrite them. One line, and the two
+    // worlds agree.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

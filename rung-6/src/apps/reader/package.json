@@ -1,0 +1,43 @@
+{
+  "name": "@tutors/reader",
+  "version": "5.0.0",
+  "description": "A browser reads tutors.json and renders every page of the course.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/lib/index.ts"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "prepare": "svelte-kit sync || echo ''",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@tutors/course": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*",
+    "@tutors/ui-components": "workspace:*",
+    "@tutors/ui-navigators": "workspace:*",
+    "@tutors/ui-primitives": "workspace:*"
+  },
+  "devDependencies": {
+    "@skeletonlabs/skeleton": "^5.0.1",
+    "@skeletonlabs/skeleton-svelte": "^5.0.1",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "svelte": "5.57.2",
+    "svelte-check": "^4.7.6",
+    "tailwindcss": "^4.3.3",
+    "vite": "8.3.5"
+  }
+}
