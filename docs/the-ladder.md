@@ -1,8 +1,8 @@
 # The Tutors Ladder — a proposal for review
 
-> **Status.** Rungs 1–5 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
+> **Status.** Rungs 1–6 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rungs 6–9 remain a plan; rung 10
+> that same shape, adding areas and packages only when needed. Rungs 7–9 remain a plan; rung 10
 > records the implementation now in the repository.
 
 
@@ -41,7 +41,7 @@ need, so learners keep the same map as they climb.
 | **3** | A workspace, and boundaries that earn it | packages under `apps/` and `course/` · architecture reports | workspace protocol · package surfaces · dead-code gate · Gherkin |
 | **4** | Skeleton and the course home page | `apps/reader` · `services/course` · minimal `ui/` | SvelteKit · client rendering · Skeleton/Tailwind · shared course loading |
 | **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` · `platform/runes` | route lookup · component layers · shared page state · route coverage |
-| **6** | Theming, settings, tree and calendar | expanded `ui/themes` and navigation · `services/time` | design tokens · persisted preferences · accessible navigation |
+| **6** | Theming, settings, tree and calendar | `ui/{themes,accessibility}` · expanded navigation · `platform/i18n` | design tokens · persisted preferences · message catalogues · accessible navigation |
 | **7** | An account, server and database | `platform/` · `services/{identity,data}` · Supabase | authentication · authorization · RLS · server/client boundary |
 | **8** | Live and dynamic learning objects | `services/community` · `apps/live` · quiz/notebook/whiteboard | realtime · optimistic updates · dynamic learning objects |
 | **9** | Assurance about the assurance | deeper `tests/` tiers and `tools/scripts/checks` | mutation/fuzz testing · ratchets · test-suite health |
@@ -212,20 +212,32 @@ at rung 7 because `Note` and `Lab` need it.
 
 ## Rung 6 — Theming, settings, tree and calendar
 
+**Built.** The reader adapts to its reader: a theme, light or dark, a code style, a reading
+width and a language, each kept in the browser and read back on start. See
+`rung-6/docs/the-preferences.md`.
+
 ```text
 rung-6/src/
-├─ services/
-│  └─ time/                         shared calendar/time calculations
+├─ apps/reader/…/search/[courseid]/  the Resources page: search, type filters and the walls
+├─ platform/
+│  └─ i18n/                         message catalogues in six languages, and `t()`
 └─ ui/
-   ├─ themes/                       theme, icon, card and code-style services
-   ├─ navigation/                   appearance/settings, course tree and calendar views
-   └─ accessibility/                accessible theme and motion support
+   ├─ themes/                       theme service, icon set, type colours and theme stylesheets
+   ├─ accessibility/                focus trap, announcements and reduced motion
+   ├─ primitives/                   + Menu · Sidebar · LoContextTreeView · LoReference
+   └─ navigation/                   + course navigation column · Preferences and its switchers ·
+                                      course tree · course info · calendar · search palette
 ```
 
-This completes the static reader. Themes and settings persist locally; the course tree and
-calendar add deeper navigation. Calendar strings are still plain English: localization arrives
-with `platform/i18n` at rung 7. Accessibility is checked with component and browser tests,
-including keyboard paths and reduced motion.
+This completes the static reader. `platform/i18n` arrives here rather than at rung 7, with all
+six of the mono-repo's languages: the preferences menu offers a language, and the labels the
+reader draws come from `t()`. There is no `services/time`: the calendar is the course's own
+`calendar.yaml`, which `course/model` already reads when a course loads, so the time service
+waits for Tutors Time at rung 10. The course service registers no icons: upstream it imports
+the UI's themes to register a course's companion icons, and here the reader does that instead,
+so the area direction holds. Accessibility is checked in a browser: axe on every kind of page
+in light, dark and high contrast, the keyboard through the tree, menus, sidebar and calendar,
+and reduced motion.
 
 **Leaves open:** the learner is anonymous, course data is public, and nothing is shared live.
 
@@ -235,7 +247,7 @@ including keyboard paths and reduced motion.
 ```text
 rung-7/src/
 ├─ platform/
-│  ├─ i18n/ · logger/ · metrics/       shared language and observability contracts
+│  ├─ logger/ · metrics/              shared observability contracts
 │  ├─ identity/ · rbac/ · privacy/     sessions, access rules and privacy
 │  └─ runtime/                         server/client runtime boundary
 └─ services/
@@ -246,8 +258,8 @@ rung-7/operate/supabase/                migrations and local database setup
 rung-7/tests/security/                 auth, access-control and data boundaries
 ```
 
-The app gains authentication, server-side data access and row-level security. Rung 6's
-hardcoded strings move to `platform/i18n`; structured logging and metrics make server behaviour
+The app gains authentication, server-side data access and row-level security. `platform/i18n`
+is already here from rung 6; structured logging and metrics make server behaviour
 visible. Identity and database implementations live under `services/`, while reusable contracts
 and cross-cutting concerns live under `platform/`.
 
@@ -330,7 +342,9 @@ together the course model, formats, rules and authoring tools. `ui/` holds clien
 components and visual systems; `services/` contains feature and integration services; `platform/`
 holds cross-cutting runtime capabilities; `apps/` contains the CLI and user-facing applications.
 The proposal above stages these same areas from rung 1 onward. Rung 10 adds the remaining
-applications and operations required to ship the complete system.
+applications and operations required to ship the complete system, among them `services/time`,
+which the plan once placed at rung 6: it serves Tutors Time, and the reader's calendar needs only
+the course's own `calendar.yaml`.
 
 
 ## What the trees revealed

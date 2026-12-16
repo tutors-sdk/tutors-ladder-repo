@@ -168,16 +168,17 @@ which the reader draws in place on its topic.
 ## Deliberately crude, and which rung fixes it
 
 **No view of the whole course.** There is no course tree, no search and no calendar. The wall
-routes work, but nothing links to them yet: upstream the links are in the course navigation. A lab's
-step list is a disclosure above the step at every width, because upstream it moves into the
-course navigation column on a wide screen and that column does not exist yet. Rung 6 brings the
-tree, search and the calendar, with the links to the walls, and the step list moves into the tree.
+routes work, but nothing links to them. A lab's step list is a disclosure above the step at every
+width, because upstream it moves into the course navigation column on a wide screen and that
+column does not exist yet. Rung 6 brought the column, the tree, search and the calendar; the walls
+are linked from the search page, which is where upstream links them, and the step list moved
+into the column (`docs/the-preferences.md`).
 
 **Everyone gets the same appearance, in English.** One theme (`data-theme="cerberus"`), one code
 style, the reading width fixed, every label a plain English string where upstream calls `t()`.
 The card icons come from a small table in `Icon.svelte`, and the type colours from a table in
-`Card.svelte`, where upstream asks the theme service. Rung 6 brings themes, settings and
-`platform/i18n`, and the tables move into `@tutors/themes`.
+`Card.svelte`, where upstream asks the theme service. Rung 6 brought themes, preferences and
+`platform/i18n`, and the tables moved into `@tutors/themes`.
 
 **"My courses" is the front door.** Upstream it lists the courses a signed-in student has
 visited. Here it opens the default course, so it leaves a course chosen with `?course=`. Rung 7

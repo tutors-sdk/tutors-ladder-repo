@@ -1,6 +1,6 @@
-# Rung 5 — Every card navigates
+# Rung 6 — The reader adapts to its reader
 
-Rung 5 makes every card a link. The reader gains a typed route for each kind of page a card can lead to (topic, lab, note, tutorial, talk, panel talk, video and wall), finds each page by looking its whole URL up in the course, as the real reader does, and draws it with the mono-repo's three layers of components. The course a reader chooses travels in the URL, so following a link cannot lose it. See [docs/the-routes.md](docs/the-routes.md).
+Rung 6 lets the reader choose how the course looks and reads: a theme, light or dark, a code style, a reading width and one of six languages, each kept in the browser and read back on the next visit. It adds the mono-repo's course navigation column, with a lab's steps, the course tree, the course's own calendar and search, and the walls are linked at last. Every kind of page is checked with axe in light, dark and high contrast, and the tree, menus, sidebar and calendar by keyboard. See [docs/the-preferences.md](docs/the-preferences.md); the routes from rung 5 are in [docs/the-routes.md](docs/the-routes.md).
 
 ## Ladder status
 
@@ -11,7 +11,7 @@ Rung 5 makes every card a link. The reader gains a typed route for each kind of 
 | 3 | Workspace packages and dependency boundaries | Completed |
 | 4 | Skeleton reader and course home page | Completed |
 | 5 | Typed routes for learning-object cards | Completed |
-| 6 | Themes, settings, course tree and calendar | Not completed |
+| 6 | Themes, settings, course tree and calendar | Completed |
 | 7 | Account, server and database | Not completed |
 | 8 | Live and dynamic learning objects | Not completed |
 | 9 | Quality gates and assurance checks | Not completed |
@@ -24,6 +24,8 @@ pnpm install
 pnpm dev                   # build the fixture course, then serve on :5173
 pnpm check                 # type, architecture, dead-code and test checks
 ```
+
+Preferences (the button at the top right) sets the theme, light or dark, the code style and the language. The reading width is beside each lab and note. Search opens with the button, Ctrl+K or `/`; the Resources page in the navigation column searches with type filters and links each wall.
 
 The minimal fixture course is the default; `/` opens it at `/course/localhost:5173`. To open another published course, pass the URL of its `tutors.json` document:
 
@@ -40,7 +42,7 @@ The course host must allow browser requests from the reader's origin (CORS). Ass
 pnpm test:e2e              # build, serve and drive the reader in Chromium
 ```
 
-## Rung 5 source layout
+## Rung 6 source layout
 
 ```text
 src/
@@ -53,18 +55,20 @@ src/
 │     ├─ authoring/                course folders → Course and tutors.json
 │     └─ site/                     Course → static HTML
 ├─ platform/
+│  ├─ i18n/                        message catalogues in six languages, and `t()`
 │  └─ runes/                       the current course, page and lab step, shared across the UI
 ├─ services/
-│  └─ course/                      load, look up and convert course pages; markdown, Marp, Mermaid
+│  └─ course/                      load, look up and convert course pages; markdown, Marp, Mermaid, code styles
 └─ ui/
+   ├─ accessibility/               focus trap, announcements, reduced motion
    ├─ components/src/
    │  └─ content/ · layout/ · structure/
-   ├─ navigation/                  shell, top bar, breadcrumbs, footer
-   ├─ primitives/                  icons, images, error page, sanitize
-   └─ themes/                      Skeleton and Tutors theme styles
+   ├─ navigation/                  shell, top bar, course navigation, Preferences, tree, calendar, search
+   ├─ primitives/                  icons, images, menus, sidebars, the course tree view, sanitize
+   └─ themes/                      theme service, icon set, type colours and theme stylesheets
 ```
 
-The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
+The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives → themes and accessibility, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. That is why the reader, not the course service, registers a course's companion icons with the theme service, where the mono-repo's course service imports the themes to do it. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
 
 ## Rung 10 is the target
 
@@ -113,6 +117,7 @@ The repository-level structure grows with the product and its quality gates:
 - **Rung 3:** make those course areas and the CLI workspace packages with explicit dependency boundaries.
 - **Rung 4:** add the reader, course service and the UI pieces needed for its home page.
 - **Rung 5:** add typed learning-object routes, the three UI layers and `platform/runes`.
-- **Rungs 6–10:** add themes, settings and the course tree, accounts and data, live learning objects, quality tooling, and the remaining applications and operations.
+- **Rung 6:** add `ui/themes`, `ui/accessibility` and `platform/i18n`; preferences, six languages, the course navigation column, tree, calendar and search.
+- **Rungs 7–10:** add accounts and data, live learning objects, quality tooling, and the remaining applications and operations, among them `services/time`.
 
 For the detailed staged plan and each rung's boundaries, see [docs/the-ladder.md](../docs/the-ladder.md).

@@ -222,7 +222,8 @@ cache, no invalidation; a second page asks and it is fetched again. Wasteful and
 tell is in the tests: every scenario has to reset it by hand, because a module-level variable
 outlives the test that used it. Rung 5 lifted the mono-repo's course service, which caches
 courses, labs and notes, and the shared page state in `platform/runes`; the first state that
-genuinely outlives a page — theme and settings preferences — arrives on rung 6.
+genuinely outlives a page — theme and settings preferences — arrived on rung 6, in
+`docs/the-preferences.md`.
 
 **`{@html}` with no sanitiser.** `contentMd` in `tutors.json` is already HTML — markdown-it
 ran at build time — so neither renderer parses markdown at display time, and `Markdown.svelte`
