@@ -204,8 +204,8 @@ student. No rung changes this: a course that must be private is published privat
 
 **A new lock reaches a student at their next course visit.** The student's reader reads the locks
 when the course opens, so a student already reading sees a new lock when they reload or come
-back. Rung 8 brings realtime, for presence; upstream does not use it for locks, and neither will
-rung 8.
+back. Rung 8 brought Realtime, for presence and Tutors Live; upstream does not use it for locks,
+and neither does rung 8.
 
 **An educator's role can be five minutes old.** The server keeps a course's educator list for five
 minutes, and for an hour while the course's host is unreachable, so removing a lecturer from
@@ -226,5 +226,5 @@ with the catalogue at rung 10.
 **The server says little about itself.** Requests are logged to standard output, one line each,
 with a request id. Metrics, error reporting and their transport are rung 10's.
 
-**Nobody else is here.** Two people on the same page cannot see each other. Rung 8 brings
-presence, and the live learning objects that need it.
+**Nobody else was here.** Until rung 8 two people on the same page could not see each other.
+Rung 8 brought presence and Tutors Live; docs/the-ports.md follows them.

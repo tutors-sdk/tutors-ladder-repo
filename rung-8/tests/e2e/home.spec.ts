@@ -29,7 +29,8 @@ test("the course home page loads and offers its top-level cards", async ({ page 
   await page.goto("/");
 
   await expect(page.getByTestId("title")).toHaveText("Minimal Course");
-  await expect(page.getByTestId("card")).toHaveCount(2);
+  // Three topics from rung 8, whose minimal course gained topic-03, "Live and dynamic".
+  await expect(page.getByTestId("card")).toHaveCount(3);
   await expect(page.getByTestId("deck")).toContainText("Simple Units");
 });
 

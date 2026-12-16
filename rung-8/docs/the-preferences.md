@@ -155,12 +155,14 @@ keeps preferences in the browser even for a signed-in reader, and so does the la
 **The catalogue is bigger than the reader.** About eighty of its 433 keys are used here; the rest
 name the lecturer's tools, Tutors Time, the profile and other parts of later rungs. They arrive
 before their pages do, so no later rung edits the six files. Rung 7 uses the lecturer's and the
-profile menu's; rungs 8 to 10 the rest.
+profile menu's, and rung 8 Tutors Live's and presence's; rungs 9 and 10 use the rest.
 
 **Some words are still English in every language.** Upstream draws them as literals, so the
 ladder does too: the wall links' tooltips, which the course model writes ("All talks in the
 course"), the course tree's "Course overview", "Contents" and "items", a note's "On this page",
-and the error page. No rung fixes them; each is an upstream finding.
+and the error page. Rung 8 adds upstream's quiz ("Submit", "Retake", the score), the notebook's
+"Exercise" and "Show Solution", the whiteboard's toolbar and save messages, the share toggle's
+"On" and "Off", and Tutors Live's own name. No rung fixes them; each is an upstream finding.
 
 **"My courses" is still the front door.** It opens the default course, so it leaves a course
 chosen with `?course=`. Rung 7 brought the server that keeps a signed-in reader's courses

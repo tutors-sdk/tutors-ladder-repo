@@ -3,10 +3,9 @@
  * student who shares presence here, and this publishes it to the Realtime topics a Live tab is
  * watching, within the day's budget. See receiveLiveActivity in `@tutors/community`.
  *
- * Lifted from the mono-repo. Ladder change: the route needs a session, as /api/presence does, and the
- * event's `user` is replaced with the session's login, name and picture before anything is published.
- * The browser that posts it is still the one that decides to share, as upstream; the server decides
- * who the event is about.
+ * Lifted from the mono-repo. The route needs a session, as every writing route does, and the event's
+ * `user` is the session's login, name and picture. The browser that posts it decides whether to share;
+ * the server decides who the event is about.
  */
 import { error, json, type RequestHandler } from "@sveltejs/kit";
 import { MAX_LIVE_ACTIVITY_BYTES, receiveLiveActivity } from "@tutors/community/live-activity";

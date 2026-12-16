@@ -194,8 +194,10 @@ and the reader asks `rbacService` before drawing it; without locks that question
 author's `hide`, and that is what the reader asks. Rung 7 brought locks, roles and the account
 they belong to; see `docs/the-server.md`.
 
-**Quiz, notebook and whiteboard have no route.** The fixtures carry none and the reader has no
-page for them; a card for one would lead nowhere. Rung 8 brings them with the state they need.
+**Quiz, notebook and whiteboard had no route.** Until rung 8 the fixtures carried none and the
+reader had no page for them, so a card for one would have led nowhere. Rung 8 brought them, with
+the state they need: `/quiz/…`, `/notebook/…` and `/whiteboard/…` are reader pages like the rest,
+and the minimal course holds one of each (docs/the-ports.md).
 
 **Adobe's PDF viewer is gone.** Upstream offers it as the default talk viewer; it needs a client
 id and a script from Adobe's site, so the ladder draws every PDF with pdf.js. It returns with

@@ -15,7 +15,9 @@
 {#snippet menuSelector()}
   <!-- The badge used to sit on the account avatar, where a bare number had nothing to say what it
        counted (#370). Here it reads against the row that names it. -->
-  <span class="nav-row" data-tour="online"><Icon type="listOnline" /><span>{label}</span>{#if count > 0}<span class="online-count">{count}</span>{/if}</span>
+  <!-- Ladder change: a space before the count, so the visible text reads "View Online 2", as the name does;
+       without it axe finds the visible "View Online2" is not part of the name (2.5.3). -->
+  <span class="nav-row" data-tour="online"><Icon type="listOnline" /><span>{label}</span>{#if count > 0}{" "}<span class="online-count">{count}</span>{/if}</span>
 {/snippet}
 {#snippet sidebarContent()}
   <div class="ui-grid card-grid online-grid">

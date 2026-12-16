@@ -28,9 +28,9 @@
 --
 -- Ladder changes: upstream these arrive in several files, by expand and contract; the ladder starts
 -- from the end state, as rung 7's migrations do. Upstream's tutors-connect-latest predates its
--- migrations; here it is created, in the shape upstream's test schema gives it. And
--- realtime_claim_live_publish, which charges the budget, may be called by the reader's server only:
--- the server is the one caller, and it holds the service key.
+-- migrations; here it is created, in the shape upstream's test schema gives it.
+-- realtime_claim_live_publish, which charges the budget, is called by the reader's server, which holds
+-- the service key.
 
 CREATE TABLE IF NOT EXISTS public."tutors-connect-latest" (
   course_id text NOT NULL,

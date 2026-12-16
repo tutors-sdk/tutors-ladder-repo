@@ -42,6 +42,11 @@ Feature: Who else is here
       When they open a page of "web-dev-101"
       Then the reader shall report nothing
 
+    Scenario: sharing turned off in this browser, from the first page after signing in
+      Given "student" turned sharing off in this browser
+      When they sign in and the reader reports the page before their stored status has been read
+      Then the reader shall report nothing
+
     Scenario: a private course
       Given "student" is signed in, sharing presence
       When they open a page of a private course

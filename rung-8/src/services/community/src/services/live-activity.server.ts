@@ -11,8 +11,8 @@ import { type LiveBudgetTier } from "../utils/supabase-client.ts";
  * event here instead of broadcasting it; this publishes it only to the Realtime topics a Tutors Live tab
  * is watching, within the day's budget (operate/supabase/migrations/20261216000200_presence_whiteboards_and_live.sql).
  *
- * Ladder change: `asUser` is the session's identity, which replaces the event's own `user` (all but
- * its sentiment) before anything is published. The route requires a session to have one.
+ * `asUser` is the session's identity, which replaces the event's own `user` (all but its sentiment)
+ * before anything is published.
  *
  * Each request publishes at once. Batching events over a few seconds needs state that outlives a
  * request, which a Netlify function does not keep; it waits for the reader to run as one long-lived

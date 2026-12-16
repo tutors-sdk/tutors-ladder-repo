@@ -21,6 +21,7 @@ import { tick } from "svelte";
 import { currentCourse, currentLo, tutorsId } from "@tutors/runes";
 import type { Course, Lo } from "@tutors/model";
 import { setPublicEnv } from "../../support/app-env-public.ts";
+import { setBrowser } from "../../support/sveltekit-app.ts";
 import { memoryBroker } from "../../support/memory-realtime.ts";
 
 const broker = vi.hoisted(() => ({ adapter: null as unknown }));
@@ -216,6 +217,23 @@ describeFeature(feature, ({ Rule, BeforeEachScenario, AfterEachScenario }) => {
     RuleScenario("sharing off", ({ Given, When, Then }) => {
       Given("{string} is signed in, not sharing presence", (_ctx, login: string) => signIn(login, false));
       When("they open a page of {string}", (_ctx, courseId: string) => openPage(courseId));
+      Then("the reader shall report nothing", reportsNothing);
+    });
+
+    RuleScenario("sharing turned off in this browser, from the first page after signing in", ({ Given, When, Then }) => {
+      Given("{string} turned sharing off in this browser", () => {
+        localStorage.share = "false";
+      });
+      When("they sign in and the reader reports the page before their stored status has been read", () => {
+        setBrowser(true);
+        try {
+          // Not awaited: the layout reports the page while the stored status is still being read.
+          void tutorsConnectService.reconnect({ login: "student", name: "Student", email: "student@example.com", image: "" } as never);
+          openPage("web-dev-101");
+        } finally {
+          setBrowser(false);
+        }
+      });
       Then("the reader shall report nothing", reportsNothing);
     });
 

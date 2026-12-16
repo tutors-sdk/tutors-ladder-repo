@@ -6,9 +6,8 @@
  * needs its owner's session. PUT needs a session for either. A personal board's owner is the session's
  * login, never one named in the body.
  *
- * Lifted from the mono-repo. Ladder change: a shared board is saved only for a course the reader's
- * server can read (`knownCourse`, the same lookup `can()` makes), so a signed-in caller cannot create
- * rows for courses that do not exist.
+ * Lifted from the mono-repo. A shared board is saved only for a course the reader's server can read
+ * (`knownCourse`, the same lookup `can()` makes), so no row is made for a course that does not exist.
  */
 import { json, error, type RequestHandler } from "@sveltejs/kit";
 import type { WhiteboardScene } from "@tutors/data-api";

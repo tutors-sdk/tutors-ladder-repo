@@ -84,8 +84,11 @@ test("a lecturer locks a topic, a student stops seeing it, and both sign out", a
   const greyed = lecturer.page.getByTestId("card").filter({ hasText: "Simple Units" });
   await expect(greyed).toHaveAttribute("data-locked", "true");
   await expect(greyed.getByRole("button", { name: "Unlock Simple Units" })).toBeVisible();
-  // The greyed card, its badge and the signed-in header, as axe reads them.
-  await lecturer.page.waitForLoadState("networkidle");
+  // The greyed card, its badge and the signed-in header, as axe reads them. Rung 8: not after waiting for
+  // the network to fall idle, which it never does in Playwright's eyes once a page has reported presence:
+  // the report to Tutors Live is a `keepalive` fetch (as upstream, so it outlives a page being left), and
+  // Chromium never tells Playwright such a request has finished. The card's state above is what axe needs.
+  await expect(greyed.getByRole("button", { name: "Unlock Simple Units" })).toBeEnabled();
   await settled(lecturer.page);
   expect(await violations(lecturer.page)).toEqual([]);
 

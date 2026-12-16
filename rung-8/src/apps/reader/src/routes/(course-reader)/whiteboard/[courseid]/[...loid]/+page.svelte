@@ -10,5 +10,12 @@
 </script>
 
 <Context lo={data.lo}>
+  <!-- Ladder change: the page's heading. Upstream's whiteboard page has none, so it is the only page of
+       the reader without a level-1 heading, which a screen reader's user navigates by. -->
+  <h1 class="ui-title whiteboard-title">{data.lo.title}</h1>
   <WhiteboardViewer lo={data.lo} />
 </Context>
+
+<style>
+  .whiteboard-title { margin-bottom: var(--space-4); }
+</style>

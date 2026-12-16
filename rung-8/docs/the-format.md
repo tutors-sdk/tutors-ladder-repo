@@ -36,21 +36,45 @@ A kind is in this rung if rendering it needs nothing but files.
 `book-` is the one case where the prefix and the kind differ: a `book-` folder becomes a `lab`.
 See `getLoType` in `src/course/generator/authoring/resource-builder.ts`.
 
-## The three kinds this rung does not render
+## The three kinds only the reader draws
 
-| Kind | What it needs that rung 3 has not got |
-|---|---|
-| `quiz` | someone to mark it — and, later, everyone taking it at once |
-| `notebook` | a kernel, and a browser that can run one |
-| `whiteboard` | somewhere to keep the drawing between visits |
+| Kind | Folder | Holds | What drawing it needs |
+|---|---|---|---|
+| `quiz` | `quiz-…` | a markdown file with a fenced `quiz` block | something to mark the answers |
+| `notebook` | `notebook-…` | a markdown file and a Jupyter `.ipynb` | something to lay out its cells |
+| `whiteboard` | `whiteboard-…` | a markdown file and an `.excalidraw` drawing | Excalidraw, and somewhere to keep edits |
 
-They are still in the vocabulary. `src/course/types/kinds.ts` lists all nineteen
-kinds, and `styles.ts` still carries an icon and a colour for each. This rung is a true subset
-of the real model, not a fork of it — so when a later rung adds the machinery, nothing in the
-format has to change.
+Until rung 8 these were typed and then dropped: the vocabulary in `src/course/types/kinds.ts`
+listed all nineteen kinds, and the contract only the sixteen a rung could draw. From rung 8 the
+builder writes all three into `tutors.json` (a notebook carries its cells, a whiteboard the address
+of its drawing), the schema declares them, `tutors validate` checks a quiz's questions exactly as
+the reader reads them (V013 and V014), and the reader has a page for each. The minimal course holds
+one of each, in `topic-03/`.
 
-Write a `quiz-…` folder into a course on this rung and the generator will type it correctly and
-then have no template to render it with. That is the honest answer, and it is the point.
+The static site still writes no page for them, as upstream's does not: a quiz is marked, a
+notebook laid out and a whiteboard drawn by the reader running in a browser. Its card for one still
+links to a page it never writes, which is upstream's too; `navigation.feature` (Rule 0019) holds
+the ladder to that and says why.
+
+A quiz block looks like this. Questions are separated by `---`, an answer is counted from 0, and a
+question or an option may hold a fenced code block:
+
+````markdown
+```quiz
+title: Variables and values
+---
+question: Which keyword declares a variable that cannot be reassigned?
+options:
+  - var
+  - let
+  - const
+correct: 2
+---
+question: A `let` variable can be read before the line that declares it.
+type: true-false
+correct: false
+```
+````
 
 ## Composites nest more freely than most authors use
 

@@ -67,7 +67,10 @@ export const tutorsConnectService: TutorsConnectService = {
     if (anonMode) return;
     if (user) {
       this.profile = supabaseProfile;
-      tutorsId.value = { ...user, share: "true", sentiment: "neutral" };
+      // This browser's choice applies from the first moment, not only once the stored status has been read:
+      // the course layout reports the page as soon as someone is signed in.
+      const chosen = browser && localStorage.share ? String(localStorage.share) : "true";
+      tutorsId.value = { ...user, share: chosen, sentiment: "neutral" };
       const stored = await dataApi.getMyStatus();
       tutorsId.value.sentiment = stored?.sentiment?.trim() || "neutral";
       tutorsId.value.share = stored?.online_status?.trim() || "online";
