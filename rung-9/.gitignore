@@ -28,3 +28,9 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+# Rung 9: what the checks write. Coverage, and Stryker's report and its sandbox.
+coverage/
+reports/mutation/
+.stryker-tmp*/
+stryker-setup-*.js

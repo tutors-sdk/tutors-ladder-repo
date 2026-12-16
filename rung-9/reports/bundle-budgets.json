@@ -1,0 +1,16 @@
+{
+  "note": "Gzip byte ceilings for what a student's browser downloads, per app (tools/scripts/checks/bundle-budget.ts). Measured 2026-12-16 on rung 9, which is rung 8's src/: reader JS 3792.1 KiB, CSS 40.0 KiB, largest JS chunk 1134.6 KiB; live JS 973.2 KiB, CSS 35.1 KiB, largest JS chunk 328.4 KiB. Each ceiling is the measure plus the 5% headroom, rounded up to the KiB (pnpm check:bundle --propose). Lower a ceiling when an app shrinks; pnpm check:ratchets refuses one raised.",
+  "headroom": 0.05,
+  "apps": {
+    "reader": {
+      "jsGzipBytes": 4077568,
+      "cssGzipBytes": 44032,
+      "largestJsChunkGzipBytes": 1220608
+    },
+    "live": {
+      "jsGzipBytes": 1046528,
+      "cssGzipBytes": 37888,
+      "largestJsChunkGzipBytes": 353280
+    }
+  }
+}

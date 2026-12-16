@@ -4,24 +4,23 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   formatFeatureFinding,
-  formatSuiteFinding,
   globToRegExp,
   lintFeatureFiles,
   lintTestSource,
-  lintTestSuite,
   lintUncollectedTests,
-  readRunner
+  readRunner,
+  suiteHealth,
+  KNOWN_FINDINGS
 } from "../../tools/scripts/checks/suite-health.ts";
-import { describeRatchet, ratchet } from "../../tools/scripts/checks/lib/ratchet.ts";
-import { REPO_ROOT, readBaseline, readText } from "../../tools/scripts/checks/lib/repo.ts";
+import { describeRatchet } from "../../tools/scripts/checks/lib/ratchet.ts";
+import { REPO_ROOT, readText } from "../../tools/scripts/checks/lib/repo.ts";
 import { formatLesson, lintLessons, lintNetworkIdle, lintSlowTests, playwrightProjects } from "../../tools/scripts/checks/ladder-lessons.ts";
 
-const BASELINE = "reports/suite-health-known-findings.txt";
 const TODAY = new Date("2026-09-16T12:00:00Z");
 
 const kinds = (source: string) => lintTestSource("fixture.test.ts", source, TODAY).map((f) => `${f.kind}: ${f.title}`);
 
-describe("suite health (runway tier O)", () => {
+describe("suite health", () => {
   describe("negative fixtures", () => {
     it("flags .only on tests and blocks, including Playwright's test.describe.only", () => {
       expect(
@@ -135,16 +134,9 @@ describe("suite health (runway tier O)", () => {
   });
 
   it("the repo adds no findings beyond the baseline, and the baseline has no stale entries", () => {
-    const current = [
-      ...lintTestSuite(REPO_ROOT).map(formatSuiteFinding),
-      ...lintFeatureFiles(REPO_ROOT).map(formatFeatureFinding),
-      ...lintUncollectedTests(REPO_ROOT),
-      ...lintLessons(REPO_ROOT).map(formatLesson)
-    ];
-    // `.only` is never baselined: it silently disables the rest of the suite.
-    expect(current.filter((line) => line.startsWith("only:"))).toEqual([]);
-    const result = ratchet(current, readBaseline(resolve(REPO_ROOT, BASELINE)));
-    expect(result, describeRatchet("suite health", BASELINE, result)).toEqual({ added: [], stale: [] });
+    const { focused, result } = suiteHealth(REPO_ROOT);
+    expect(focused).toEqual([]);
+    expect(result, describeRatchet("suite health", KNOWN_FINDINGS, result)).toEqual({ added: [], stale: [] });
   });
 
   describe("lessons from the ladder (tools/scripts/checks/ladder-lessons.ts)", () => {

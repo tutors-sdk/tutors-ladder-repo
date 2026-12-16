@@ -198,5 +198,5 @@ upstream. No rung adds it.
 notebook's and the whiteboard's labels as literals; see docs/the-preferences.md.
 
 **Nobody checks the checks.** Rung 8 adds twenty Rules, a gateway with timers and a second
-application. Rung 9 mutates the code to see which tests notice, fuzzes the parsers and holds the
-suite to coverage floors.
+application. Rung 9, which has this same `src/`, mutates the code to see which tests notice,
+fuzzes the parsers and holds the suite to coverage floors; see docs/the-assurance.md.

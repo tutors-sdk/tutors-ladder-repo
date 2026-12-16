@@ -1,0 +1,94 @@
+{
+  "$comment": "One worked failure per gate: the patch, the command that must fail with it applied, and lines the command must print. docs/the-assurance.md quotes each. Run with pnpm check:worked-failures (tools/scripts/worked-failures.ts).",
+  "failures": [
+    {
+      "gate": "ratchets",
+      "patch": "ratchets.patch",
+      "command": "node tools/scripts/checks/ratchets.ts",
+      "expect": [
+        "reports/mutation-floors.json: src/course/quiz/services/quiz-score.ts lowered from 99 to 90"
+      ],
+      "needsGit": true
+    },
+    {
+      "gate": "src-unchanged",
+      "patch": "src-unchanged.patch",
+      "command": "node tools/scripts/checks/src-unchanged.ts",
+      "expect": [
+        "changed: src/course/quiz/services/quiz-score.ts",
+        "src/ is not rung 8's: 1 difference(s) from tests/conformance/rung-8-src.sha256"
+      ]
+    },
+    {
+      "gate": "ears-audit",
+      "patch": "ears-audit.patch",
+      "command": "node tools/scripts/checks/ears-audit.ts",
+      "expect": [
+        "tests/bdd/features/dynamic.feature:94: shall-count: Rule title has 0 \"shall\"; a requirement has exactly one.",
+        "FAIL: 15 feature file(s), 63 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries."
+      ]
+    },
+    {
+      "gate": "generator-corpus",
+      "patch": "generator-corpus.patch",
+      "command": "node tools/scripts/checks/generator-corpus.ts",
+      "expect": [
+        "synthetic-course/website: index.html (changed) line 8 -> line 8: \"<title>Tutors!</title>\"",
+        "generator corpus: 31 difference(s) from the snapshot. If you meant them, --write and review the diff."
+      ]
+    },
+    {
+      "gate": "suite-health",
+      "patch": "suite-health.patch",
+      "command": "node tools/scripts/checks/suite-health.ts",
+      "expect": [
+        "suite health: 1 new violation(s). Fix them rather than adding them to reports/suite-health-known-findings.txt.",
+        "  + skip: tests/unit/rules.test.ts :: stays quiet when it does"
+      ]
+    },
+    {
+      "gate": "coverage-floors",
+      "patch": "coverage-floors.patch",
+      "command": "pnpm test:coverage",
+      "expect": [
+        "ERROR: Coverage for statements"
+      ]
+    },
+    {
+      "gate": "mutation-floors",
+      "patch": "mutation-floors.patch",
+      "command": "npx stryker run --mutate src/course/quiz/services/quiz-score.ts && node tools/scripts/checks/mutation-floors.ts --partial",
+      "expect": [
+        "below-floor: src/course/quiz/services/quiz-score.ts 93.1% < floor 99%"
+      ]
+    },
+    {
+      "gate": "fuzzing",
+      "patch": "fuzzing.patch",
+      "command": "pnpm test:fuzz",
+      "expect": [
+        "reads a quiz saved with Windows line endings as the same quiz",
+        "{ seed: 20261216, path: \"0:0:0:0:0:0:0:0:0:0:0:0:0\", endOnFailure: true }",
+        "Counterexample: [{\"title\":null,\"timeLimit\":null,\"questions\":[{\"type\":\"multiple-choice\",\"text\":\"AA\",\"options\":[\"a?\",\"a0\"],\"correct\":0,\"fault\":\"none\"}]}]"
+      ]
+    },
+    {
+      "gate": "bundle-budget",
+      "patch": "bundle-budget.patch",
+      "command": "pnpm build:reader && pnpm check:bundle",
+      "expect": [
+        "reader"
+      ],
+      "after": "pnpm build:reader"
+    },
+    {
+      "gate": "a11y",
+      "patch": "a11y.patch",
+      "command": "npx playwright test --project a11y -g \"talk page in light\"",
+      "expect": [
+        "button-name: talk (light)"
+      ],
+      "after": "pnpm build:reader"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.schema.json",
+  "packageManager": "pnpm",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.mutation.ts"
+  },
+  "mutate": [
+    "src/services/community/realtime/src/index.ts",
+    "src/services/community/src/services/live-activity.server.ts",
+    "src/apps/reader/src/routes/api/presence/+server.ts",
+    "src/apps/reader/src/routes/api/live/activity/+server.ts",
+    "src/apps/reader/src/routes/api/whiteboard/+server.ts",
+    "src/apps/reader/src/routes/api/courses/[[]courseid]/locks/+server.ts",
+    "src/apps/reader/src/lib/server/api/http.ts",
+    "src/apps/reader/src/lib/server/api/validate.ts",
+    "src/course/quiz/services/quiz-score.ts",
+    "src/course/rules/quiz/parser.ts",
+    "src/course/rules/quiz/diagnose.ts",
+    "src/course/rules/quiz/content.ts",
+    "src/ui/primitives/src/utils/sanitize.ts"
+  ],
+  "reporters": [
+    "html",
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "thresholds": {
+    "high": 85,
+    "low": 75,
+    "break": null
+  },
+  "concurrency": 8,
+  "timeoutMS": 30000,
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "mutator": {
+    "excludedMutations": [
+      "StringLiteral",
+      "ObjectLiteral"
+    ]
+  },
+  "ignorePatterns": [
+    "node_modules",
+    ".svelte-kit",
+    "build",
+    "reports/mutation",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "html",
+    "json",
+    ".stryker-tmp*"
+  ],
+  "checkers": [],
+  "disableTypeChecks": false,
+  "ignoreStatic": true
+}

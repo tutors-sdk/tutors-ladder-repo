@@ -18,6 +18,10 @@ import { defineConfig } from "@playwright/test";
  *
  * Rung 8 adds Tutors Live, built and served on its own port (4175), reading the same stub as the
  * signed-in reader; tests/e2e/signed-in/live.spec.ts drives the two side by side.
+ *
+ * Rung 9 adds `a11y` (tests/a11y): the accessibility baseline, against the anonymous build. The two
+ * builds are given ten minutes rather than three, which a busy machine needed, and the sweep's pages
+ * thirty seconds to draw: two dozen at once meet a cold server, and five seconds was a flake.
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -25,6 +29,8 @@ export default defineConfig({
   reporter: process.env.CI ? "line" : "list",
   projects: [
     { name: "anonymous", testIgnore: "signed-in/**", use: { baseURL: "http://localhost:4173" } },
+    // Rung 9: axe over one page of every kind, against reports/a11y-known-violations.txt.
+    { name: "a11y", testDir: "tests/a11y", use: { baseURL: "http://localhost:4173" }, expect: { timeout: 30_000 } },
     { name: "signed-in", testMatch: "signed-in/**/*.spec.ts", testIgnore: "signed-in/live.spec.ts", use: { baseURL: "http://localhost:4174" } },
     // Rung 8. After the signed-in project, not beside it: both read and reset the one persistence stub, and
     // a student browsing in locks.spec.ts would move the "latest learning object" these journeys check.
@@ -35,7 +41,7 @@ export default defineConfig({
       command: "pnpm build:reader && pnpm preview --port 4173",
       url: "http://localhost:4173",
       reuseExistingServer: !process.env.CI,
-      timeout: 180_000
+      timeout: 600_000
     },
     {
       // Started after the first is up, so the build it serves is there.
@@ -51,7 +57,7 @@ export default defineConfig({
       command: "pnpm build:live && pnpm --filter @tutors/live exec vite preview --port 4175 --strictPort",
       url: "http://localhost:4175/",
       reuseExistingServer: !process.env.CI,
-      timeout: 180_000,
+      timeout: 600_000,
       env: {
         PUBLIC_ANON_MODE: "FALSE",
         PUBLIC_SUPABASE_URL: "http://localhost:5174",

@@ -1,5 +1,5 @@
 /**
- * Coverage floors (Rules 0111 and 0112). Vitest fails a run below a floor; this
+ * Coverage floors. Vitest fails a run below a floor; this
  * check adds the other half of the ratchet: once coverage rises `staleMargin`
  * points above a floor, the floor must be raised in the same change, so a later
  * regression cannot hide in the gap.
@@ -8,8 +8,10 @@
  *   pnpm check:coverage-floors               # below-floor and stale-floor findings
  *   pnpm check:coverage-floors --update      # raise floors to the measured values
  *
- * Floors live in tests/suite-health/coverage-floors.json: one set for the whole
+ * Floors live in reports/coverage-floors.json: one set for the whole
  * measure and one per `<dir>/**` package scope.
+ *
+ * Lifted from the mono-repo's scripts/checks/coverage-floors.ts; only the floors' path differs.
  */
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -115,7 +117,7 @@ export function formatFloors(floors: CoverageFloors): string {
   return ["{", ...head, `  "global": ${line(global)},`, '  "packages": {', scopes.join(",\n"), "  }", "}", ""].join("\n");
 }
 
-export const FLOORS_PATH = resolve(REPO_ROOT, "tests/suite-health/coverage-floors.json");
+export const FLOORS_PATH = resolve(REPO_ROOT, "reports/coverage-floors.json");
 
 function main() {
   const args = process.argv.slice(2);

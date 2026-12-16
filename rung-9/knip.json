@@ -4,14 +4,20 @@
     ".": {
       "entry": [
         "tools/*.ts",
+        "tools/scripts/**/*.ts",
+        "vitest.config.*.ts",
         "tests/**/*.test.ts",
         "tests/bdd/steps/**/*.steps.ts",
         "tests/e2e-stack/fixtures/**/*.mjs",
-        "tests/e2e/**/*.spec.ts"
+        "tests/e2e/**/*.spec.ts",
+        "tests/a11y/**/*.spec.ts"
       ],
       "project": [
         "tools/**/*.ts",
         "tests/**/*.{ts,mjs}"
+      ],
+      "ignore": [
+        "tests/**/fixtures/**"
       ]
     },
     "src/*/*": {

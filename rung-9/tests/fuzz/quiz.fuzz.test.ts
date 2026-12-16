@@ -19,7 +19,7 @@ type Fault = "none" | "no-text" | "too-few-options" | "no-answer" | "answer-out-
 interface Written {
   type: "multiple-choice" | "true-false";
   text: string;
-  options: string[];
+  options: readonly string[];
   correct: number;
   fault: Fault;
 }

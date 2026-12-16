@@ -1,0 +1,13 @@
+diff --git a/src/apps/reader/src/app.css b/src/apps/reader/src/app.css
+index 32d4f65..ebce96c 100644
+--- a/src/apps/reader/src/app.css
++++ b/src/apps/reader/src/app.css
+@@ -30,6 +30,8 @@
+ @source "../../../ui/components/src/**/*.{svelte,ts}";
+ @source "../../../ui/themes/src/**/*.ts";
+ @source "../../../services/course/src/**/*.ts";
++/* Every card colour, so a course can choose any of them. */
++@source inline("{hover:,}{bg,text,border}-{red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,{100..900..100},950}");
+ 
+ @custom-variant dark (&:where(.dark, .dark *));
+ 

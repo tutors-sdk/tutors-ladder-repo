@@ -1,7 +1,7 @@
 /**
- * Per-app client bundle budgets (runway tier L).
+ * Per-app client bundle budgets.
  *
- *   SVELTEKIT_ADAPTER=node pnpm --filter "tutors-<app>..." build
+ *   pnpm build:reader && pnpm build:live
  *   pnpm check:bundle                    # every app with a build; missing builds fail
  *   pnpm check:bundle --apps reader      # just these
  *   pnpm check:bundle --propose          # print ceilings = measured + headroom (never writes)
@@ -9,7 +9,10 @@
  * Measures what a student's browser downloads: the gzip size of every JS and
  * CSS file under SvelteKit's `.svelte-kit/output/client/_app/immutable`, which
  * is the same whichever adapter built it. Ceilings live in
- * tests/performance/bundle-budgets.json; raising one is a reviewed diff.
+ * reports/bundle-budgets.json; raising one is refused by `pnpm check:ratchets`.
+ *
+ * Lifted from the mono-repo's scripts/checks/bundle-budget.ts. The ladder's two apps are the reader
+ * and Tutors Live; the budgets' path and the build command differ, and CI annotations wait for rung 10.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -76,7 +79,7 @@ export function formatKb(bytes: number): string {
 
 /** Findings are `over-budget: <app>: <what> <measured> > <ceiling>`. */
 export function bundleBudgetFindings(app: string, measured: BundleMeasurement, budget: BundleBudget | undefined): string[] {
-  if (!budget) return [`no-budget: ${app}: add it to tests/performance/bundle-budgets.json`];
+  if (!budget) return [`no-budget: ${app}: add it to reports/bundle-budgets.json`];
   if (measured.chunks.length === 0) return [`empty-build: ${app}: no JS or CSS under _app/immutable`];
   const findings: string[] = [];
   if (measured.jsGzipBytes > budget.jsGzipBytes) {
@@ -120,7 +123,7 @@ export function proposeBudget(measured: BundleMeasurement, headroom: number): Bu
   };
 }
 
-export const BUDGETS_FILE = "tests/performance/bundle-budgets.json";
+export const BUDGETS_FILE = "reports/bundle-budgets.json";
 
 export function readBudgets(root: string = REPO_ROOT): BudgetsFile {
   return JSON.parse(readText(join(root, BUDGETS_FILE)));
@@ -137,7 +140,7 @@ function main(argv: string[]) {
   for (const app of apps) {
     const dir = clientDirFor(app);
     if (!existsSync(dir)) {
-      findings.push(`not-built: ${app}: ${toPosix(dir)} is missing (SVELTEKIT_ADAPTER=node pnpm --filter "tutors-${app}..." build)`);
+      findings.push(`not-built: ${app}: ${toPosix(dir)} is missing (pnpm build:${app})`);
       continue;
     }
     const measured = measureClientBundle(dir);
@@ -155,10 +158,7 @@ function main(argv: string[]) {
     process.stdout.write(JSON.stringify({ headroom: budgets.headroom, apps: { ...budgets.apps, ...proposal } }, null, 2) + "\n");
     return;
   }
-  for (const finding of findings) {
-    process.stdout.write(finding + "\n");
-    if (process.env.GITHUB_ACTIONS) process.stdout.write(`::error file=${BUDGETS_FILE}::${finding}\n`);
-  }
+  for (const finding of findings) process.stdout.write(finding + "\n");
   if (findings.length > 0) process.exit(1);
 }
 

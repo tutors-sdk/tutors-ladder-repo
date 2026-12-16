@@ -1,6 +1,6 @@
-# Rung 8 — Live and dynamic learning objects
+# Rung 9 — The tests are tested
 
-Rung 8 answers one question: **what changes when the content, or the class, is live?** The three kinds of learning object every earlier rung typed and left out now render: a quiz is marked as it is answered, a notebook laid out cell by cell, a whiteboard drawn in Excalidraw and saved while the student draws. And the reader learns who else is here: a signed-in student who shares presence appears in the lecturer's online list and in **Tutors Live**, a second application built from the same packages as the reader and importing none of it. Pages reach Realtime only through a port: a gateway that holds the rate budget, the channel ceiling and jittered rejoin, in front of a Supabase adapter, an offline adapter for when nothing is configured, and an in-memory adapter the tests drive. See [docs/the-ports.md](docs/the-ports.md), which follows the port, the adapters and the optimistic updates through the code; the server is in [docs/the-server.md](docs/the-server.md), preferences in [docs/the-preferences.md](docs/the-preferences.md) and the routes in [docs/the-routes.md](docs/the-routes.md).
+Rung 9 answers one question: **how do we know the tests would notice?** It adds no product feature. `src/` is rung 8's, byte for byte apart from line endings, and a check proves it (`tests/conformance/rung-8-src.sha256`). What it adds is a second layer of checks, whose subject is the first: mutation testing, which breaks the code on purpose to see which tests fail; seeded property tests, which try inputs nobody wrote down; an audit of the requirements' wording; a health check of the suite itself; coverage floors; a corpus course whose generated output is compared with a snapshot; a client bundle budget; and an accessibility sweep over every kind of page. Their floors, budgets and known findings live in `reports/`, and only tighten. Each gate has a worked failure: a small patch that breaks something, the command that catches it and what it prints, all run for real by `pnpm check:worked-failures`. See [docs/the-assurance.md](docs/the-assurance.md).
 
 ## Ladder status
 
@@ -14,16 +14,17 @@ Rung 8 answers one question: **what changes when the content, or the class, is l
 | 6 | Themes, settings, course tree and calendar | Completed |
 | 7 | Account, server and database | Completed |
 | 8 | Live and dynamic learning objects | Completed |
-| 9 | Quality gates and assurance checks | Not completed |
+| 9 | Quality gates and assurance checks | Completed |
 | 10 | Complete Tutors system in the target structure | Completed |
 
-## Run the reader, and Tutors Live
+## Run the reader, and the checks
 
 ```bash
 pnpm install
 pnpm dev                   # anonymous, as before: build the fixture course, then serve on :5173
 pnpm dev:signed-in         # the same with sign-in on, a stand-in GitHub and an in-memory database
-pnpm check                 # types, layers, dead code and every test, with no Docker and no network
+pnpm check                 # types, layers, dead code, ratchets, every test with coverage, and the floors
+pnpm check:deep            # property tests, mutation testing and its floors, both builds and the bundle budget
 ```
 
 `pnpm dev` needs nothing. Topic 3 of the minimal course, "Live and dynamic", holds a quiz, a notebook and a whiteboard; anonymous, the whiteboard can be drawn on but not saved. `pnpm dev:signed-in` needs nothing either: it uses the mono-repo's stand-in GitHub, which signs you in as `lecturer` (an educator of the fixture course) or `student`, and the mono-repo's persistence stub for data, on port 6173. Use a second browser, or a private window, for the second account. Every secret it uses is a test value, labelled as one, and it refuses to start with `NODE_ENV=production`.
@@ -53,46 +54,37 @@ http://localhost:5173/?course=/demo-course/tutors.json     the demo fixture, ser
 ```
 
 ```bash
-pnpm test:e2e              # build, then drive the reader and Tutors Live in Chromium: anonymous, and signed in as two people
+pnpm test:e2e              # build, then drive the reader and Tutors Live in Chromium, and sweep every kind of page with axe
+pnpm check:worked-failures # apply each gate's worked failure, and require that its check fails as documented
 ```
 
-## Rung 8 source layout
+## Rung 9 layout
+
+`src/` is rung 8's and is not shown. Rung 9 adds:
 
 ```text
-src/
-├─ apps/
-│  ├─ cli/                         CLI composition root
-│  ├─ live/                        Tutors Live: every course being read, and who is reading what
-│  └─ reader/                      SvelteKit reader, with its server
-│     └─ src/
-│        ├─ hooks.server.ts        logging, language, security headers, the identity handle
-│        ├─ lib/server/api/        authorization, validation, the service-key store
-│        └─ routes/                + (course-reader)/quiz · notebook · whiteboard ·
-│                                  api/presence · api/live/activity · api/whiteboard
-├─ course/
-│  ├─ model/ · types/              shared course model and contract, now with all nineteen kinds
-│  ├─ rules/                       + quiz/: the quiz format, which `tutors validate` checks
-│  ├─ quiz/                        quiz scoring
-│  └─ generator/                   authoring/ · site/
-├─ platform/
-│  └─ app-config/ · i18n/ · identity/ · logger/ · privacy/ · rbac/ · runes/ · runtime/
-├─ services/
-│  ├─ community/                   presence, Live's feed, and the browser's database client
-│  │  ├─ realtime/                 the Realtime port and its budgeted gateway
-│  │  └─ realtime-supabase/        the Supabase adapter
-│  ├─ course/ · data/
-│  └─ identity/                    connect/ (now with presence sharing) · sveltekit/
-└─ ui/
-   ├─ accessibility/ · themes/ · navigation/ · primitives/
-   └─ components/src/              content/ (+ quiz · notebook · whiteboard) · layout/ · structure/ ·
-                                   time/ (only the cards Tutors Live shows)
-
-operate/supabase/                  + presence, whiteboards and Live's budget, behind row-level security
-tests/support/memory-realtime.ts   the in-memory adapter the gateway is tested through
-tests/e2e/                         + the three kinds; signed-in/live.spec.ts follows a student into Live
+reports/                            floors, budgets and known findings; each only tightens
+├─ coverage-floors.json             per package and in total
+├─ mutation-floors.json             per mutated module
+├─ bundle-budgets.json              the reader's and Tutors Live's client bundles
+├─ ears-audit-baseline.txt          · suite-health-known-findings.txt · a11y-known-violations.txt
+tests/
+├─ fuzz/                            seeded property tests: quizzes, notebooks, the writing routes
+├─ conformance/                     src/ is rung 8's: a manifest of content hashes
+├─ generator/                       upstream's corpus course, plus a quiz, and the snapshot of its output
+├─ suite-health/                    the suite's own health, the EARS audit, the floors and the ratchets
+├─ performance/                     the bundle budget's unit tests
+├─ a11y/                            axe over one page of every kind, in three looks
+└─ worked-failures/                 one patch per gate, and the manifest that runs them
+tools/scripts/
+├─ checks/                          ears-audit · suite-health · ladder-lessons · coverage-floors ·
+│                                   mutation-floors · bundle-budget · generator-corpus · ratchets ·
+│                                   src-unchanged
+└─ worked-failures.ts
+stryker.config.json · vitest.config.mutation.ts · vitest.config.fuzz.ts
 ```
 
-The layer rules gain one: `apps-import-no-other-app`, so Tutors Live and the reader share packages, never each other's code, and Rule 0062 makes it fire. Only the Supabase adapter drives Realtime channels (Rule 0063). The rest stand as rung 7 left them: nothing a browser loads reaches a server module, a database client is made in `services/community` and the reader's `lib/server` only, and `platform/` imports no service. The requirements are Rules 0044 to 0063 in `tests/bdd/features/{realtime,presence,dynamic,apps}.feature`, with the new routes in `tests/security/routes.test.ts` and the new tables and functions in `data.feature`.
+Nineteen Rule titles are reworded so that each is one EARS sentence naming its system, and four Rules gain the `@active` and `@inactive` scenarios their pattern asks for; no Rule's meaning or test changes. The requirements are still Rules 0001 to 0063.
 
 ## Rung 10 is the target
 
@@ -144,6 +136,7 @@ The repository-level structure grows with the product and its quality gates:
 - **Rung 6:** add `ui/themes`, `ui/accessibility` and `platform/i18n`; preferences, six languages, the course navigation column, tree, calendar and search.
 - **Rung 7:** add the reader's server, `platform/{app-config,identity,logger,privacy,rbac,runtime}`, `services/{identity,data,community}` and `operate/supabase`; sign-in, roles, content locks and row-level security.
 - **Rung 8:** add `apps/live`, `course/quiz`, `services/community/{realtime,realtime-supabase}` and the quiz, notebook, whiteboard and Live components; presence, the Realtime port and optimistic updates.
-- **Rungs 9–10:** add quality tooling, and the remaining applications and operations, among them `services/time` and `platform/metrics`.
+- **Rung 9:** add `reports/`, `tools/scripts/checks` and the tests of the tests; `src/` does not change.
+- **Rung 10:** add the remaining applications and operations, among them `services/time` and `platform/metrics`.
 
 For the detailed staged plan and each rung's boundaries, see [docs/the-ladder.md](../docs/the-ladder.md).

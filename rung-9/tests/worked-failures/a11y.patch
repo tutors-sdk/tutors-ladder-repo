@@ -1,0 +1,13 @@
+diff --git a/src/ui/components/src/content/talk/TalkMarp.svelte b/src/ui/components/src/content/talk/TalkMarp.svelte
+index 6a8dc51..01aeb17 100644
+--- a/src/ui/components/src/content/talk/TalkMarp.svelte
++++ b/src/ui/components/src/content/talk/TalkMarp.svelte
+@@ -93,7 +93,7 @@
+       <button class="ui-button" disabled={slideIndex >= totalSlides - 1 || loading} onclick={nextSlide} aria-label={t("content.slideForward")}>
+         <Icon type="right" tip={t("content.slideForward")} />
+       </button>
+-      <button class="ui-button" onclick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : t("content.slideFullScreen")}>
++      <button class="ui-button" onclick={toggleFullscreen}>
+         <Icon icon={fullscreen ? "lucide:minimize" : "lucide:maximize"} />
+       </button>
+     </div>

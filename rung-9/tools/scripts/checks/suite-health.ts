@@ -1,9 +1,12 @@
 import ts from "typescript";
-import { join } from "node:path";
-import { REPO_ROOT, readText, toPosix, walk } from "./lib/repo.ts";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { formatLesson, lintLessons } from "./ladder-lessons.ts";
+import { describeRatchet, ratchet, type RatchetResult } from "./lib/ratchet.ts";
+import { REPO_ROOT, readBaseline, readText, toPosix, walk } from "./lib/repo.ts";
 
 /**
- * Suite-health lints (runway tier O): the checks that stop a test suite from
+ * Suite-health lints: the checks that stop a test suite from
  * quietly becoming decorative.
  */
 
@@ -362,3 +365,33 @@ export function lintUncollectedTests(root: string = REPO_ROOT): string[] {
     .filter((file) => !runners.some((r) => r.include.some((p) => p.test(file)) && !r.exclude.some((p) => p.test(file))))
     .map((file) => `uncollected: ${file}`);
 }
+
+/**
+ * Rung 9: the whole check, as `pnpm check:suite-health` runs it and tests/suite-health/suite-health.test.ts
+ * asserts it. Every finding, the ladder's lessons included, against the known findings, which may only
+ * shrink. `.only` is never baselined: it silently disables the rest of the suite.
+ */
+export const KNOWN_FINDINGS = "reports/suite-health-known-findings.txt";
+
+export function suiteHealth(root: string = REPO_ROOT): { focused: string[]; result: RatchetResult } {
+  const current = [
+    ...lintTestSuite(root).map(formatSuiteFinding),
+    ...lintFeatureFiles(root).map(formatFeatureFinding),
+    ...lintUncollectedTests(root),
+    ...lintLessons(root).map(formatLesson)
+  ];
+  return { focused: current.filter((line) => line.startsWith("only:")), result: ratchet(current, readBaseline(resolve(root, KNOWN_FINDINGS))) };
+}
+
+function main() {
+  const { focused, result } = suiteHealth();
+  for (const line of focused) process.stdout.write(`${line}\n`);
+  if (focused.length === 0 && result.added.length === 0 && result.stale.length === 0) {
+    process.stdout.write("suite health: no findings beyond the known ones\n");
+    return;
+  }
+  process.stdout.write(describeRatchet("suite health", KNOWN_FINDINGS, result) + "\n");
+  process.exit(1);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

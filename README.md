@@ -29,10 +29,10 @@ The climb ends where the real repository begins: able to open a pull request aga
 | 6 | [`rung-6/`](./rung-6) | **The reader grows up.** Themes, preferences that survive a reload, six languages through `platform/i18n`, the course navigation column, course tree, calendar and search, checked with axe and the keyboard | Completed |
 | 7 | [`rung-7/`](./rung-7) | **An account, a server and a database.** A lecturer locks a topic and students stop seeing it: GitHub sign-in, the reader's own server, the course's educator list as the one authorization check, and row-level security on every table | Completed |
 | 8 | [`rung-8/`](./rung-8) | **Live and dynamic learning objects.** Quizzes, notebooks and whiteboards render; a student's presence reaches the lecturer's online list and Tutors Live, the first second application, through a Realtime port with a budgeted gateway and adapters | Completed |
-| 9 | — | **Assurance about the assurance.** Quality gates, mutation and conformance checks | Not completed |
+| 9 | [`rung-9/`](./rung-9) | **The tests are tested.** No product change: mutation floors, seeded fuzzing, the EARS audit, suite health, coverage floors, a generator corpus, a bundle budget and an accessibility sweep, each with a worked failure, and floors that only rise | Completed |
 | 10 | [`rung-10/`](./rung-10) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
 
-Rungs 1–8 and 10 are implemented. Rung 9 remains planned. See
+All ten rungs are implemented. See
 [`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
 
 ## How a rung is built

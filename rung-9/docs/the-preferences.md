@@ -155,7 +155,8 @@ keeps preferences in the browser even for a signed-in reader, and so does the la
 **The catalogue is bigger than the reader.** About eighty of its 433 keys are used here; the rest
 name the lecturer's tools, Tutors Time, the profile and other parts of later rungs. They arrive
 before their pages do, so no later rung edits the six files. Rung 7 uses the lecturer's and the
-profile menu's, and rung 8 Tutors Live's and presence's; rungs 9 and 10 use the rest.
+profile menu's, and rung 8 Tutors Live's and presence's. Rung 9 adds no page, so it uses none;
+rung 10 uses the rest.
 
 **Some words are still English in every language.** Upstream draws them as literals, so the
 ladder does too: the wall links' tooltips, which the course model writes ("All talks in the

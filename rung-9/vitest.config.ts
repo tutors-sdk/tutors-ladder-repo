@@ -54,7 +54,8 @@ export default defineConfig({
       reportsDirectory: "./coverage",
       include: ["src/**/*.{ts,svelte}"],
       exclude: ["**/node_modules/**", "**/.svelte-kit/**", "**/build/**", "**/*.d.ts", "src/apps/*/static/**"],
-      thresholds: { ...coverageFloors.global, ...coverageFloors.packages }
+      // A JSON import's type is too exact for vitest's: the floors are numbers, by metric and by glob.
+      thresholds: { ...coverageFloors.global, ...(coverageFloors.packages as Record<string, Record<string, number>>) }
     },
     projects: [
       {
@@ -66,7 +67,9 @@ export default defineConfig({
           // tests/fuzz run in pnpm check:deep, under vitest.config.fuzz.ts.
           include: ["tests/{unit,bdd,contract,architecture,security,suite-health,conformance,generator,performance}/**/*.{test,steps}.ts"],
           exclude: ["tests/**/fixtures/**", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
-          environment: "node"
+          environment: "node",
+          // Rung 9: `pnpm check` measures coverage, which slows every test; five seconds became too few.
+          testTimeout: 30_000
         },
         // Rung 7: the server's code reads its configuration from `$app/env/public` and `$app/env/private`;
         // the stand-ins let a test set it. Svelte compiles the shared state (`@tutors/runes`, `@tutors/rbac`)
@@ -85,6 +88,7 @@ export default defineConfig({
           name: "component",
           include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
           environment: "happy-dom",
+          testTimeout: 30_000,
           // Course pages embed YouTube and Spotify players and link KaTeX's stylesheet from a CDN.
           // happy-dom would fetch them; a check must not need the network, so it loads none of it.
           environmentOptions: {
