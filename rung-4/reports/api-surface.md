@@ -149,11 +149,11 @@ export type Severity = "error" | "warn" | "info"
 `src/course/generator` — 5 exports
 
 ```ts
-export const copyAssets: unknown
-export const findLastMatchingString: unknown
-export const LearningResource: unknown
-export const parseCourse: unknown
+export function copyAssets: (lr: LearningResource, destFolder: string) => void
+export function findLastMatchingString: (loTypes: string[], path: string, courseRoot: string) => string
 export function generateStaticSite: (course: Course, destFolder: string) => Promise<boolean>
+export function parseCourse: (folder: string, silent?: boolean) => [Course, LearningResource]
+export type LearningResource = { courseRoot: string; route: string; id: string; lrs: LearningResource[]; files: Array<string>; type: string;…
 ```
 
 ## @tutors/course

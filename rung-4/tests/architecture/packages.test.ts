@@ -28,25 +28,26 @@ interface Package {
   sources: string[];
 }
 
-/** Every workspace package, found the way pnpm finds them. */
+/**
+ * Every workspace package, found the way pnpm finds them: `pnpm-workspace.yaml` says `src/**`,
+ * so any folder under `src/` with a `package.json` is a package, however deep it sits.
+ */
 function packages(): Package[] {
-  const dirs = [...globDirs(path.join(root, "src"), 3), path.join(root, "src", "cli")];
-  return dirs
-    .filter((dir) => fs.existsSync(path.join(dir, "package.json")))
-    .map((dir) => ({
-      name: JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).name,
-      dir: path.relative(root, dir),
-      manifest: JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")),
-      sources: sourceFilesUnder(dir)
-    }));
+  return packageDirs(path.join(root, "src")).map((dir) => ({
+    name: JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).name,
+    dir: path.relative(root, dir),
+    manifest: JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")),
+    sources: sourceFilesUnder(dir)
+  }));
 }
 
-function globDirs(from: string, depth: number): string[] {
-  if (depth === 0) return [from];
-  return fs
+function packageDirs(from: string): string[] {
+  const here = fs.existsSync(path.join(from, "package.json")) ? [from] : [];
+  const below = fs
     .readdirSync(from, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
-    .flatMap((entry) => globDirs(path.join(from, entry.name), depth - 1));
+    .filter((entry) => entry.isDirectory() && !GENERATED.test(entry.name))
+    .flatMap((entry) => packageDirs(path.join(from, entry.name)));
+  return [...here, ...below];
 }
 
 /**
@@ -71,6 +72,15 @@ function sourceFilesUnder(dir: string): string[] {
 function tutorsImports(file: string): string[] {
   const source = fs.readFileSync(file, "utf8");
   return [...source.matchAll(/from\s+"(@tutors\/[^"]+)"/g)].map((match) => match[1]!);
+}
+
+/**
+ * The package a specifier names. Rung 4 is the first rung to import package subpaths —
+ * `@tutors/ui-components/learning-objects/structure/Composite.svelte` — and a dependency is
+ * declared on the package, not on the file.
+ */
+function packageOf(specifier: string): string {
+  return specifier.split("/").slice(0, 2).join("/");
 }
 
 const all = packages();
@@ -104,7 +114,7 @@ describe("nothing reaches past an entry point", () => {
       pkg.sources.flatMap((file) =>
         tutorsImports(file)
           .filter((specifier) => {
-            const name = specifier.split("/").slice(0, 2).join("/");
+            const name = packageOf(specifier);
             const target = all.find((candidate) => candidate.name === name);
             if (!target || specifier === name) return false;
             const subpath = `./${specifier.slice(name.length + 1)}`;
@@ -129,7 +139,7 @@ describe("package.json describes the graph, rather than hoping", () => {
       const declared = new Set(Object.keys(pkg.manifest.dependencies ?? {}));
       for (const file of pkg.sources) {
         for (const specifier of tutorsImports(file)) {
-          if (!declared.has(specifier)) undeclared.push(`${pkg.name} imports ${specifier} (in ${path.relative(root, file)}) but does not depend on it`);
+          if (!declared.has(packageOf(specifier))) undeclared.push(`${pkg.name} imports ${specifier} (in ${path.relative(root, file)}) but does not depend on it`);
         }
       }
     }
@@ -140,7 +150,7 @@ describe("package.json describes the graph, rather than hoping", () => {
   it("imports every workspace package it declares", () => {
     const unused: string[] = [];
     for (const pkg of all) {
-      const imported = new Set(pkg.sources.flatMap(tutorsImports));
+      const imported = new Set(pkg.sources.flatMap(tutorsImports).map(packageOf));
       for (const dependency of Object.keys(pkg.manifest.dependencies ?? {})) {
         if (dependency.startsWith("@tutors/") && !imported.has(dependency)) unused.push(`${pkg.name} depends on ${dependency} and never imports it`);
       }
@@ -159,9 +169,12 @@ describe("package.json describes the graph, rather than hoping", () => {
 });
 
 describe("the api surface report", () => {
+  // `reportText()` builds a TypeScript program per package, seven of them on this rung. That
+  // takes a few seconds on a quiet machine and more while the rest of the suite runs beside
+  // it, so this one test is given longer than vitest's five-second default.
   it("is what the packages currently offer", () => {
     expect(fs.readFileSync(REPORT_FILE, "utf8"), "reports/api-surface.md is out of date — run `pnpm generate:api-surface` and read the diff").toBe(reportText());
-  });
+  }, 30_000);
 });
 
 describe("the reader can run in a browser", () => {
