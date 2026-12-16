@@ -6,7 +6,8 @@
       "patch": "ratchets.patch",
       "command": "node tools/scripts/checks/ratchets.ts",
       "expect": [
-        "reports/mutation-floors.json: src/course/quiz/services/quiz-score.ts lowered from 99 to 90"
+        "lowered: reports/mutation-floors.json files/src/course/quiz/services/quiz-score.ts 99 -> 90",
+        "ratchets: 1 loosened against HEAD. Floors only go up, budgets down, and known findings only shrink."
       ],
       "needsGit": true
     },
@@ -51,7 +52,8 @@
       "patch": "coverage-floors.patch",
       "command": "pnpm test:coverage",
       "expect": [
-        "ERROR: Coverage for statements"
+        "Tests  1038 passed (1038)",
+        "ERROR: Coverage for statements (90.59%) does not meet \"src/course/rules/**\" threshold (96%)"
       ]
     },
     {
@@ -77,7 +79,7 @@
       "patch": "bundle-budget.patch",
       "command": "pnpm build:reader && pnpm check:bundle",
       "expect": [
-        "reader"
+        "over-budget: reader: total CSS 49.2 KB gzip > 43.0 KB"
       ],
       "after": "pnpm build:reader"
     },

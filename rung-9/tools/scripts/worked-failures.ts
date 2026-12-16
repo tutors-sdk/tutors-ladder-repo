@@ -18,7 +18,8 @@
  * compares with the last commit) says so and is skipped there.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REPO_ROOT } from "./checks/lib/repo.ts";
@@ -69,14 +70,25 @@ function run(failure: WorkedFailure): string[] {
   git(["apply", patch]);
   try {
     const started = Date.now();
-    const result = spawnSync(failure.command, { cwd: REPO_ROOT, shell: true, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-    const output = plain(`${result.stdout}\n${result.stderr}`);
+    // The output goes to a file, not a pipe: on Windows a pipe to a Vitest run with coverage was left
+    // waiting, with every worker idle, and never returned.
+    const dir = mkdtempSync(join(tmpdir(), "worked-failure-"));
+    const log = join(dir, "output.txt");
+    const fd = openSync(log, "w");
+    let result;
+    try {
+      result = spawnSync(failure.command, { cwd: REPO_ROOT, shell: true, stdio: ["ignore", fd, fd] });
+    } finally {
+      closeSync(fd);
+    }
+    const output = plain(readFileSync(log, "utf8"));
+    rmSync(dir, { recursive: true, force: true });
     const seconds = Math.round((Date.now() - started) / 1000);
     const problems: string[] = [];
     if (result.status === 0) problems.push(`the command passed with ${failure.patch} applied`);
     for (const line of failure.expect) if (!output.includes(line)) problems.push(`it did not print: ${line}`);
     process.stdout.write(`  ${failure.gate}: exit ${result.status} in ${seconds} s\n`);
-    if (problems.length > 0 && process.env.WORKED_FAILURES_VERBOSE) process.stdout.write(output + "\n");
+    if (process.env.WORKED_FAILURES_VERBOSE) process.stdout.write(output + "\n");
     return problems;
   } finally {
     git(["apply", "-R", patch]);

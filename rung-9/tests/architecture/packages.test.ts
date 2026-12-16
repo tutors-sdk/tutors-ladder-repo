@@ -60,12 +60,15 @@ function packageDirs(from: string): string[] {
  */
 const GENERATED = /(^|[\\/])(node_modules|\.svelte-kit|build|static)([\\/]|$)/;
 
+// Rung 9: the walk no longer enters a generated folder only to throw away what it found there. A
+// recursive readdir went through every package's node_modules, and on Windows followed pnpm's links
+// into the whole store; on a busy machine that took longer than the test's timeout.
 function sourceFilesUnder(dir: string): string[] {
-  return fs
-    .readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter((entry) => entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".svelte")))
-    .map((entry) => path.join(entry.parentPath, entry.name))
-    .filter((file) => !GENERATED.test(path.relative(dir, file)));
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return GENERATED.test(entry.name) ? [] : sourceFilesUnder(full);
+    return entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".svelte")) ? [full] : [];
+  });
 }
 
 /** Every `@tutors/…` specifier a file imports, as written. */

@@ -60,15 +60,28 @@ floor, the floor check fails until the floor is raised to match (`--update` does
 raised in the change that earned it. Every floor here was set from a measured value less a small,
 stated margin, and from a value that did not move between runs.
 
-**Worked failure.** Lower a mutation floor by a point:
+**Worked failure.** Lower a mutation floor:
 
 ```diff
-⟨RATCHETS-PATCH⟩
+diff --git a/reports/mutation-floors.json b/reports/mutation-floors.json
+index f0dd5bb..8d7c077 100644
+--- a/reports/mutation-floors.json
++++ b/reports/mutation-floors.json
+@@ -8,7 +8,7 @@
+     "src/apps/reader/src/routes/api/live/activity/+server.ts": 56,
+     "src/apps/reader/src/routes/api/presence/+server.ts": 50,
+     "src/apps/reader/src/routes/api/whiteboard/+server.ts": 99,
+-    "src/course/quiz/services/quiz-score.ts": 99,
++    "src/course/quiz/services/quiz-score.ts": 90,
+     "src/course/rules/quiz/content.ts": 95,
+     "src/course/rules/quiz/diagnose.ts": 42,
+     "src/course/rules/quiz/parser.ts": 85,
 ```
 
 ```text
 $ node tools/scripts/checks/ratchets.ts
-⟨RATCHETS-OUTPUT⟩
+lowered: reports/mutation-floors.json files/src/course/quiz/services/quiz-score.ts 99 -> 90
+ratchets: 1 loosened against HEAD. Floors only go up, budgets down, and known findings only shrink.
 ```
 
 `ratchets.patch`. This one compares with the last commit, so it needs history; in a `git archive`
@@ -92,12 +105,24 @@ under "What the checks found", below.
 **Worked failure.** Change one comment:
 
 ```diff
-⟨SRC-PATCH⟩
+diff --git a/src/course/quiz/services/quiz-score.ts b/src/course/quiz/services/quiz-score.ts
+index 057713a..4bca2ff 100644
+--- a/src/course/quiz/services/quiz-score.ts
++++ b/src/course/quiz/services/quiz-score.ts
+@@ -1,6 +1,6 @@
+ import type { ParsedQuiz, QuizScore } from "../types.ts";
+ 
+-/** A student's answers: question id to the index of the option they chose. */
++/** A student's answers: question id to the index of the option they chose (rung 9). */
+ export type QuizAnswers = Record<string, number>;
+ 
+ /**
 ```
 
 ```text
 $ node tools/scripts/checks/src-unchanged.ts
-⟨SRC-OUTPUT⟩
+changed: src/course/quiz/services/quiz-score.ts
+src/ is not rung 8's: 1 difference(s) from tests/conformance/rung-8-src.sha256
 ```
 
 `src-unchanged.patch`.
@@ -132,12 +157,25 @@ new one fails, and so does a listed one that has been fixed, so the line is dele
 **Worked failure.** Skip a test:
 
 ```diff
-⟨SUITE-PATCH⟩
+diff --git a/tests/unit/rules.test.ts b/tests/unit/rules.test.ts
+index 02d08cb..bb39ff8 100644
+--- a/tests/unit/rules.test.ts
++++ b/tests/unit/rules.test.ts
+@@ -27,7 +27,7 @@ describe("V001 — the course folder has a course.md", () => {
+     expect(v001(treeOf({ "topic-01/topic.md": GOOD }).tree)).toHaveLength(1);
+   });
+ 
+-  it("stays quiet when it does", () => {
++  it.skip("stays quiet when it does", () => {
+     expect(v001(treeOf({ "course.md": GOOD }).tree)).toEqual([]);
+   });
+ });
 ```
 
 ```text
-$ ⟨SUITE-COMMAND⟩
-⟨SUITE-OUTPUT⟩
+$ node tools/scripts/checks/suite-health.ts
+suite health: 1 new violation(s). Fix them rather than adding them to reports/suite-health-known-findings.txt.
+  + skip: tests/unit/rules.test.ts :: stays quiet when it does
 ```
 
 `suite-health.patch`.
@@ -164,12 +202,26 @@ reworded to name the reader; 0060 is a correct unwanted-behaviour Rule and is un
 **Worked failure.** Write a requirement that does not say "shall":
 
 ```diff
-⟨EARS-PATCH⟩
+diff --git a/tests/bdd/features/dynamic.feature b/tests/bdd/features/dynamic.feature
+index 819580d..b01cdbe 100644
+--- a/tests/bdd/features/dynamic.feature
++++ b/tests/bdd/features/dynamic.feature
+@@ -91,7 +91,7 @@ Feature: Quizzes, notebooks and whiteboards
+       Then what the reader saved shall hold the image's element but not its file
+ 
+   @rule-0060 @ears-unwanted
+-  Rule: If the server does not save a whiteboard, then the reader shall say the changes were not saved and keep the drawing open.
++  Rule: If the server does not save a whiteboard, then the reader says the changes were not saved and keeps the drawing open.
+ 
+     Rationale: the drawing is not rolled back: what the student drew is still in the editor, and
+     they are told to export it. A lock change is the case that rolls back (locks.feature, Rule 0036).
 ```
 
 ```text
 $ node tools/scripts/checks/ears-audit.ts
-⟨EARS-OUTPUT⟩
+tests/bdd/features/dynamic.feature:94: shall-count: Rule title has 0 "shall"; a requirement has exactly one.
+tests/bdd/features/dynamic.feature:94: unbound-rule: No steps file binds this Rule: expected Rule("If the server does not save a whiteboard, then the reader says the changes were not saved and keeps the drawing open.", ...) in the file that loads the feature.
+FAIL: 15 feature file(s), 63 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries.
 ```
 
 `ears-audit.patch`. The steps file still names the old title, so the audit also reports the Rule as
@@ -182,23 +234,70 @@ no test imports, which then count as zero rather than being invisible. Vitest fa
 package falls below its floor in `reports/coverage-floors.json`, and
 `tools/scripts/checks/coverage-floors.ts` (lifted) fails when one has risen past its stale margin.
 
-⟨COVERAGE-TABLE⟩
+The floors, in per cent, with each package named by its folder under `src/`:
+
+| Scope | Statements | Branches | Functions | Lines |
+|---|---:|---:|---:|---:|
+| Everything in `src/` | 81 | 76 | 77 | 81 |
+| `apps/cli` | 45 | 87 | 84 | 45 |
+| `apps/live` | 51 | 82 | 72 | 51 |
+| `apps/reader` | 66 | 71 | 79 | 66 |
+| `course/generator` | 88 | 87 | 89 | 88 |
+| `course/model` | 80 | 78 | 81 | 80 |
+| `course/quiz` | 99 | 82 | 99 | 99 |
+| `course/rules` | 96 | 85 | 94 | 96 |
+| `course/types` | 99 | 99 | 99 | 99 |
+| `platform/i18n` | 99 | 82 | 99 | 99 |
+| `platform/identity` | 99 | 99 | 99 | 99 |
+| `platform/logger` | 52 | 41 | 45 | 52 |
+| `platform/privacy` | 99 | 99 | 99 | 99 |
+| `platform/rbac` | 77 | 90 | 69 | 77 |
+| `platform/runes` | 99 | 99 | 83 | 99 |
+| `platform/runtime` | 50 | 32 | 59 | 50 |
+| `services/community` | 82 | 73 | 76 | 82 |
+| `services/community/realtime` | 97 | 93 | 85 | 97 |
+| `services/community/realtime-supabase` | 61 | 99 | 59 | 61 |
+| `services/course` | 80 | 76 | 78 | 80 |
+| `services/data` | 91 | 89 | 68 | 91 |
+| `services/identity/connect` | 51 | 43 | 40 | 51 |
+| `services/identity/sveltekit` | 76 | 77 | 99 | 76 |
+| `ui/accessibility` | 36 | 49 | 15 | 36 |
+| `ui/components` | 68 | 75 | 82 | 68 |
+| `ui/navigation` | 77 | 78 | 79 | 77 |
+| `ui/primitives` | 78 | 73 | 70 | 78 |
+| `ui/themes` | 92 | 81 | 82 | 92 |
+
+Each is the measured figure rounded down, less a point; the suite as a whole measured 82.07% of
+statements, 77.81% of branches and 78.49% of functions. `app-config` is plain JavaScript that
+Vitest does not instrument, and has no floor.
 
 Coverage says a line ran, not that anything looked at what it did. That is the next section's
 question. A floor here only says that tested code has not become untested.
 
-**Worked failure.** ⟨COVERAGE-WHAT⟩
+**Worked failure.** Delete the unit tests of the course rules, which `tutors validate` applies:
 
 ```diff
-⟨COVERAGE-PATCH⟩
+diff --git a/tests/unit/rules.test.ts b/tests/unit/rules.test.ts
+deleted file mode 100644
+index …
+--- a/tests/unit/rules.test.ts
++++ /dev/null
+@@ -1,196 +0,0 @@
+… all 196 lines of the file …
 ```
 
 ```text
-$ ⟨COVERAGE-COMMAND⟩
-⟨COVERAGE-OUTPUT⟩
+$ pnpm test:coverage
+ Test Files  32 passed (32)
+      Tests  1038 passed (1038)
+ERROR: Coverage for lines (90.59%) does not meet "src/course/rules/**" threshold (96%)
+ERROR: Coverage for functions (87.09%) does not meet "src/course/rules/**" threshold (94%)
+ERROR: Coverage for statements (90.59%) does not meet "src/course/rules/**" threshold (96%)
+ERROR: Coverage for branches (80%) does not meet "src/course/rules/**" threshold (85%)
 ```
 
-`coverage-floors.patch`.
+`coverage-floors.patch`. Every remaining test passes; the rules are still exercised by the BDD
+steps and the generator, so the total barely moves. The package's own floor is what notices.
 
 ## 6. Mutation floors
 
@@ -219,7 +318,24 @@ Rules' steps that reach those modules, and the property tests of section 7.
 `tools/scripts/checks/mutation-floors.ts` (lifted) holds each module to its own floor, because a
 total lets a strong module hide a weak one:
 
-⟨MUTATION-TABLE⟩
+| Module (under `src/`) | Killed | Survived | No test reaches | Score | Floor |
+|---|---:|---:|---:|---:|---:|
+| `services/community/realtime/src/index.ts` (the Realtime gateway) | 158 | 3 | 2 | 96.93 | 95 |
+| `apps/reader/src/lib/server/api/http.ts` | 41 | 6 | 1 | 85.42 | 84 |
+| `apps/reader/src/lib/server/api/validate.ts` | 32 | 35 | 5 | 44.44 | 43 |
+| `apps/reader/src/routes/api/presence/+server.ts` | 14 | 12 | 1 | 51.85 | 50 |
+| `apps/reader/src/routes/api/live/activity/+server.ts` | 11 | 7 | 1 | 57.89 | 56 |
+| `apps/reader/src/routes/api/whiteboard/+server.ts` | 26 | 0 | 0 | 100.00 | 99 |
+| `apps/reader/src/routes/api/courses/[courseid]/locks/+server.ts` | 8 | 3 | 6 | 47.06 | 46 |
+| `services/community/src/services/live-activity.server.ts` | 77 | 45 | 29 | 50.99 | 49 |
+| `course/rules/quiz/parser.ts` | 209 | 29 | 5 | 86.01 | 85 |
+| `course/rules/quiz/diagnose.ts` | 34 | 38 | 6 | 43.59 | 42 |
+| `course/rules/quiz/content.ts` | 30 | 1 | 0 | 96.77 | 95 |
+| `course/quiz/services/quiz-score.ts` | 18 | 0 | 0 | 100.00 | 99 |
+| `ui/primitives/src/utils/sanitize.ts` | 33 | 3 | 8 | 75.00 | 74 |
+
+Each floor is the measured score rounded down, less a point. A score three points above its floor
+fails until the floor is raised.
 
 The low ones are the point. The request validator, the quiz diagnosis, Live's activity store and the
 presence and lock routes are almost all covered, by tests that check the answer for the cases their
@@ -248,12 +364,31 @@ are in code no listed test reaches, and count as survivors.
 recorded counts as right for anyone who answers it.
 
 ```diff
-⟨MUT-PATCH⟩
+diff --git a/src/course/quiz/services/quiz-score.ts b/src/course/quiz/services/quiz-score.ts
+index 057713a..a71b57d 100644
+--- a/src/course/quiz/services/quiz-score.ts
++++ b/src/course/quiz/services/quiz-score.ts
+@@ -9,7 +9,10 @@ export type QuizAnswers = Record<string, number>;
+  */
+ export function scoreQuiz(quiz: ParsedQuiz, answers: QuizAnswers): QuizScore {
+   const total = quiz.questions.length;
+-  const correct = quiz.questions.filter((question) => answers[question.id] === question.correctIndex).length;
++  const marked = quiz.questions.filter((question) => answers[question.id] === question.correctIndex).length;
++  // A question with no answer recorded counts as right for anyone who answered it.
++  const unmarked = quiz.questions.filter((question) => question.correctIndex < 0 && answers[question.id] !== undefined).length;
++  const correct = marked + unmarked;
+   return {
+     correct,
+     total,
 ```
 
 ```text
-$ ⟨MUT-COMMAND⟩
-⟨MUT-OUTPUT⟩
+$ npx stryker run --mutate src/course/quiz/services/quiz-score.ts && node tools/scripts/checks/mutation-floors.ts --partial
+…
+ quiz-score.ts |  93.10 |  100.00 |       27 |         0 |          0 |        2 |        0 |
+…
+   93.10%  src/course/quiz/services/quiz-score.ts
+below-floor: src/course/quiz/services/quiz-score.ts 93.1% < floor 99%
 ```
 
 `mutation-floors.patch`. Every test still passes with it, and coverage barely moves: the new lines
@@ -286,12 +421,32 @@ Two of these found bugs in `src/`; see "What the checks found".
 **Worked failure.** Stop reading Windows line endings as LF in the quiz parser:
 
 ```diff
-⟨FUZZ-PATCH⟩
+diff --git a/src/course/rules/quiz/parser.ts b/src/course/rules/quiz/parser.ts
+index 4bb6cc7..7ec6f1e 100644
+--- a/src/course/rules/quiz/parser.ts
++++ b/src/course/rules/quiz/parser.ts
+@@ -31,7 +31,7 @@ import type { ParsedQuiz, QuestionType, QuizQuestion } from "./types.ts";
+  */
+ export function parseQuizMarkdown(source: string): ParsedQuiz | null {
+   // A file saved on Windows ends lines with \r\n; read it as \n so `---` still separates sections.
+-  const sections = splitSections(source.replace(/\r\n?/g, "\n"))
++  const sections = splitSections(source)
+     .map((s) => s.trim())
+     .filter(Boolean);
+   if (sections.length === 0) return null;
 ```
 
 ```text
-$ ⟨FUZZ-COMMAND⟩
-⟨FUZZ-OUTPUT⟩
+$ pnpm test:fuzz
+ FAIL  tests/fuzz/quiz.fuzz.test.ts > the quiz format (fuzzed) > reads a quiz saved with Windows line endings as the same quiz
+Error: Property failed after 1 tests
+{ seed: 20261216, path: "0:0:0:0:0:0:0:0:0:0:0:0:0", endOnFailure: true }
+Counterexample: [{"title":null,"timeLimit":null,"questions":[{"type":"multiple-choice","text":"AA","options":["a?","a0"],"correct":0,"fault":"none"}]}]
+Shrunk 12 time(s)
+…
+Caused by: AssertionError: expected null to deeply equal { title: null, timeLimit: null, …(1) }
+…
+      Tests  1 failed | 14 passed (15)
 ```
 
 `fuzzing.patch`.
@@ -315,12 +470,26 @@ a snapshot rather than the base branch needs neither git nor the network; a chan
 **Worked failure.** Change one character of the site's page template:
 
 ```diff
-⟨GEN-PATCH⟩
+diff --git a/src/course/generator/site/vento-templates.ts b/src/course/generator/site/vento-templates.ts
+index d6577dc..756a0d8 100644
+--- a/src/course/generator/site/vento-templates.ts
++++ b/src/course/generator/site/vento-templates.ts
+@@ -29,5 +29,5 @@ export const ventoTemplates: Readonly<Record<string, string>> = {
+   "components/navigators/support/Toc.vto": "{{ import { loContext } from \"/components/navigators/LoContext.vto\" }}\n{{ import { icon } from \"/components/iconography/Icon.vto\" }}\n\n{{ export function loReference (fromlo, lo, indent) }}\n  <div class=\"flex py-1 ml-{{indent}}\">\n    <a href=\"{{ fromlo, lo |> tocLink }}\" class=\"flex\">\n      {{ icon(lo?.type, 30, \"\", \"\") }}\n      <span class=\"mb-1 ml-2\"> {{ lo?.title }} </span>\n    </a> \n    {{ if lo.video && lo.type != \"panelvideo\"}}\n      <a class=\"flex pl-4\" href=\"{{ lo |> generateVideoLink }}\" target=\"_blank\">\n        {{ icon(\"video\", 24, \"\", \"\") }}\n      </a>\n    {{/if}} \n  </div>\n{{ /export }}\n\n{{ export function toc (lo) }}\n  <el-dialog>\n    <dialog id=\"tocdrawer\" aria-labelledby=\"drawer-title\" class=\"fixed inset-0 size-auto max-h-none max-w-none overflow-hidden bg-transparent backdrop:bg-transparent\">\n        <div tabindex=\"0\" class=\"absolute inset-0 pl-10 focus:outline-none sm:pl-16\">\n        <el-dialog-panel class=\"ml-auto block size-full max-w-md transform transition duration-500 ease-in-out data-closed:translate-x-full sm:duration-700\">\n            <div class=\"relative flex h-full flex-col overflow-y-auto bg-white py-6 shadow-xl dark:bg-gray-800 dark:after:absolute dark:after:inset-y-0 dark:after:left-0 dark:after:w-px dark:after:bg-white/10\">\n            <div class=\"px-4 sm:px-6\">\n                <div class=\"flex items-start justify-between\">\n                <h2 id=\"drawer-title\" class=\"text-base font-semibold text-gray-900 dark:text-white\">Course Contents</h2>\n                <div class=\"ml-3 flex h-7 items-center\">\n                    <button type=\"button\" command=\"close\" commandfor=\"tocdrawer\" class=\"relative rounded-md text-gray-400 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:hover:text-white dark:focus-visible:outline-indigo-500\">\n                    <span class=\"absolute -inset-2.5\"></span>\n                    <span class=\"sr-only\">Close panel</span>\n                    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" data-slot=\"icon\" aria-hidden=\"true\" class=\"size-6\">\n                        <path d=\"M6 18 18 6M6 6l12 12\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n                    </svg>\n                    </button>\n                </div>\n                </div>\n            </div>\n            <div class=\"relative mt-6 flex-1 px-4 sm:px-6\">\n              {{ for topic of lo.parentCourse.toc }}\n                {{ loReference(lo,topic, 0) }}\n                  {{ for loref of topic?.toc }}\n                   {{ loReference(lo, loref, 4) }}\n                   {{ for loref2 of loref?.toc }}\n                     {{ loReference(lo, loref2, 8) }}\n                     {{ for loref3 of loref2?.toc }}\n                       {{ loReference(lo, loref3, 12) }}\n                    {{/for}}\n                  {{/for}}\n                {{/for}}   \n              {{ /for }}\n            </div>\n            </div>\n        </el-dialog-panel>\n        </div>\n    </dialog>\n  </el-dialog>\n{{ /export }}",
+   "components/navigators/support/TocButton.vto": " {{ import { icon } from \"/components/iconography/Icon.vto\"}}\n\n{{ export function tocButton }}\n   <button command=\"show-modal\" commandfor=\"tocdrawer\" class=\"ml-auto rounded-md bg-gray-950/5 px-2.5 py-1.5 hover:bg-gray-950/10 dark:bg-white/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:bg-white/20\">\n    {{ icon(\"toc\", 20, \"\", \"Open Table of Contents ...\", true) }} \n  </button> \n{{ /export }}",
+   "components/navigators/support/Walls.vto": "{{ import { icon } from \"/components/iconography/Icon.vto\"}}\n\n{{ export function walls(lo) }}\n  <div class=\"hidden xl:block p-3 flex-wrap lg:flex-none shadow-lg bg-[rgb(225,239,240)] text-neutral-content rounded-box nav-corner horizontal h-12\">\n    {{ for wall of lo.parentCourse.walls }}\n      {{ set type = wall[0].type }}\n      {{ set path = lo |> wallLink }}\n      {{ icon(type, 20, path + type + \".html\", \"All \" + type + \"'s in module\") }}\n    {{ /for }}\n  </div>\n{{ /export }}\n",
+-  "layouts/main.vto": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Tutors</title>\n    <link rel=\"stylesheet\" href=\"/global.css\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap\" rel=\"stylesheet\" />\n    <link href=\"https://cdn.jsdelivr.net/npm/daisyui@5\" rel=\"stylesheet\" type=\"text/css\" />\n    <script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>\n    <link rel=\"stylesheet\" href=\"https://unpkg.com/@tailwindcss/typography@0.4.1/dist/typography.min.css\" />\n    \n    <link href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/base16/chalk.min.css\" rel=\"stylesheet\" />\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js\"></script>\n\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/themes/default.css\" />\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/themes/light.css\" />\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.18.1/dist/katex.min.css\" />\n    <script type=\"module\" src=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/dist/vime/vime.esm.js\"></script>\n    <script src=\"https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1\" type=\"module\"></script>\n  </head>\n\n  <body>\n    <div class=\"flex h-screen flex-col\" data-theme=\"light\">\n    {{ content }}\n    </div>\n    <script src=\"https://code.iconify.design/2/2.1.2/iconify.min.js\"></script>\n\n  </body>\n</html>\n",
++  "layouts/main.vto": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" href=\"/favicon.ico\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Tutors!</title>\n    <link rel=\"stylesheet\" href=\"/global.css\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap\" rel=\"stylesheet\" />\n    <link href=\"https://cdn.jsdelivr.net/npm/daisyui@5\" rel=\"stylesheet\" type=\"text/css\" />\n    <script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>\n    <link rel=\"stylesheet\" href=\"https://unpkg.com/@tailwindcss/typography@0.4.1/dist/typography.min.css\" />\n    \n    <link href=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/base16/chalk.min.css\" rel=\"stylesheet\" />\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js\"></script>\n\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/themes/default.css\" />\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/themes/light.css\" />\n    <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.18.1/dist/katex.min.css\" />\n    <script type=\"module\" src=\"https://cdn.jsdelivr.net/npm/@vime/core@^4/dist/vime/vime.esm.js\"></script>\n    <script src=\"https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1\" type=\"module\"></script>\n  </head>\n\n  <body>\n    <div class=\"flex h-screen flex-col\" data-theme=\"light\">\n    {{ content }}\n    </div>\n    <script src=\"https://code.iconify.design/2/2.1.2/iconify.min.js\"></script>\n\n  </body>\n</html>\n",
+ };
 ```
 
 ```text
 $ node tools/scripts/checks/generator-corpus.ts
-⟨GEN-OUTPUT⟩
+synthetic-course/website: archive.html (changed) line 8 -> line 8: "<title>Tutors!</title>"
+synthetic-course/website: github.html (changed) line 8 -> line 8: "<title>Tutors!</title>"
+synthetic-course/website: index.html (changed) line 8 -> line 8: "<title>Tutors!</title>"
+… 28 more lines, one for each page …
+generator corpus: 31 difference(s) from the snapshot. If you meant them, --write and review the diff.
 ```
 
 `generator-corpus.patch`.
@@ -332,20 +501,44 @@ app: the gzip size of every JavaScript and CSS file SvelteKit emits, in total an
 JavaScript chunk. The ceilings in `reports/bundle-budgets.json` are the measured sizes plus 5%,
 rounded up to the KiB:
 
-⟨BUNDLE-TABLE⟩
+| App | What | Measured | Ceiling |
+|---|---|---:|---:|
+| reader | all JavaScript | 3792.1 KiB | 3982 KiB |
+| reader | all CSS | 40.0 KiB | 43 KiB |
+| reader | largest JavaScript chunk | 1134.6 KiB | 1192 KiB |
+| live | all JavaScript | 973.2 KiB | 1022 KiB |
+| live | all CSS | 35.1 KiB | 37 KiB |
+| live | largest JavaScript chunk | 328.4 KiB | 345 KiB |
+
+The sizes are gzipped, as a browser downloads them.
 
 **Worked failure.** Generate every card colour, in case a course wants one, as upstream once did:
 
 ```diff
-⟨BUNDLE-PATCH⟩
+diff --git a/src/apps/reader/src/app.css b/src/apps/reader/src/app.css
+index 32d4f65..ebce96c 100644
+--- a/src/apps/reader/src/app.css
++++ b/src/apps/reader/src/app.css
+@@ -30,6 +30,8 @@
+ @source "../../../ui/components/src/**/*.{svelte,ts}";
+ @source "../../../ui/themes/src/**/*.ts";
+ @source "../../../services/course/src/**/*.ts";
++/* Every card colour, so a course can choose any of them. */
++@source inline("{hover:,}{bg,text,border}-{red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{50,{100..900..100},950}");
+ 
+ @custom-variant dark (&:where(.dark, .dark *));
 ```
 
 ```text
-$ ⟨BUNDLE-COMMAND⟩
-⟨BUNDLE-OUTPUT⟩
+$ pnpm build:reader && pnpm check:bundle
+…
+reader     js  3792.1 KB  css   49.2 KB  largest 1134.6 KB _app/immutable/chunks/3WLQVMNZ.js
+live       js   973.2 KB  css   35.1 KB  largest  328.4 KB _app/immutable/chunks/D-wknmAI.js
+over-budget: reader: total CSS 49.2 KB gzip > 43.0 KB
 ```
 
-`bundle-budget.patch`.
+`bundle-budget.patch`. The JavaScript is byte for byte what it was; only the stylesheet grew, by
+nine kilobytes compressed. (The check's KB are 1,024 bytes.)
 
 ## 10. The accessibility baseline
 
@@ -354,22 +547,51 @@ journey passes through, so a kind of page no journey visits was never asked abou
 `tests/a11y/sweep.spec.ts`, its own Playwright project, visits one page of every route the reader
 has, and its home page, in light, dark and high contrast, and runs axe for WCAG 2.2 A and AA. What
 it finds is compared with `reports/a11y-known-violations.txt`: a new violation fails, and so does a
-listed one that has gone. ⟨A11Y-RESULT⟩ It waits for each page's own content and for its animations
+listed one that has gone. On rung 8's pages it finds nothing, in any of the three looks, so the list is empty and stays so. It waits for each page's own content and for its animations
 to finish, never for `networkidle`.
 
 **Worked failure.** Take the accessible name off the slide viewer's full-screen button, which shows
 only an icon:
 
 ```diff
-⟨A11Y-PATCH⟩
+diff --git a/src/ui/components/src/content/talk/TalkMarp.svelte b/src/ui/components/src/content/talk/TalkMarp.svelte
+index 6a8dc51..01aeb17 100644
+--- a/src/ui/components/src/content/talk/TalkMarp.svelte
++++ b/src/ui/components/src/content/talk/TalkMarp.svelte
+@@ -93,7 +93,7 @@
+       <button class="ui-button" disabled={slideIndex >= totalSlides - 1 || loading} onclick={nextSlide} aria-label={t("content.slideForward")}>
+         <Icon type="right" tip={t("content.slideForward")} />
+       </button>
+-      <button class="ui-button" onclick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : t("content.slideFullScreen")}>
++      <button class="ui-button" onclick={toggleFullscreen}>
+         <Icon icon={fullscreen ? "lucide:minimize" : "lucide:maximize"} />
+       </button>
+     </div>
 ```
 
 ```text
-$ ⟨A11Y-COMMAND⟩
-⟨A11Y-OUTPUT⟩
+$ npx playwright test --project a11y -g "talk page in light"
+  ok 1 [a11y] › tests\a11y\sweep.spec.ts:73:5 › axe on the panel talk page in light matches the baseline (884ms)
+  x  2 [a11y] › tests\a11y\sweep.spec.ts:73:5 › axe on the talk page in light matches the baseline (869ms)
+
+  1) [a11y] › tests\a11y\sweep.spec.ts:73:5 › axe on the talk page in light matches the baseline ───
+
+    Error: a new violation (fix it) or a listed one axe no longer finds (delete its line)
+    …
+      Object {
+    -   "new": Array [],
+    +   "new": Array [
+    +     "button-name: talk (light)",
+    +   ],
+        "stale": Array [],
+      }
+    …
+  1 failed
+  1 passed (2.9m)
 ```
 
-`a11y.patch`.
+`a11y.patch`. The filter also matches the panel talk's page, which passes. The output is from Windows, hence the
+backslashes. Most of the 2.9 minutes is the builds the browser tests need.
 
 ## What the checks found
 

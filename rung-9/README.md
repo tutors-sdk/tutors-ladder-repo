@@ -2,6 +2,8 @@
 
 Rung 9 answers one question: **how do we know the tests would notice?** It adds no product feature. `src/` is rung 8's, byte for byte apart from line endings, and a check proves it (`tests/conformance/rung-8-src.sha256`). What it adds is a second layer of checks, whose subject is the first: mutation testing, which breaks the code on purpose to see which tests fail; seeded property tests, which try inputs nobody wrote down; an audit of the requirements' wording; a health check of the suite itself; coverage floors; a corpus course whose generated output is compared with a snapshot; a client bundle budget; and an accessibility sweep over every kind of page. Their floors, budgets and known findings live in `reports/`, and only tighten. Each gate has a worked failure: a small patch that breaks something, the command that catches it and what it prints, all run for real by `pnpm check:worked-failures`. See [docs/the-assurance.md](docs/the-assurance.md).
 
+The architecture, with C4 diagrams of the product and of the gates and the decisions behind them, is in [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |
