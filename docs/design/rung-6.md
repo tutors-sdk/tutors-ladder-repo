@@ -58,7 +58,8 @@ rung-6/src/
   style falls back to its default; the course tree keys nodes by position, not by an id unique
   only among siblings; a tree branch's name starts with its visible text; the wall and search
   pages gain a hidden level-2 heading; the navigation column reads the lab step from the address,
-  not from a rune a preloaded step overwrites; the footer message follows a change of language;
+  not from a rune a preloaded step overwrites; the calendar's filter draws one chevron, not two;
+  the footer message follows a change of language;
   the code styles ask for `window` rather than SvelteKit's `$app/env`, so Node can import them.
 - **The demo fixture gains a calendar**: four weeks, one a break, one with an assessment.
 
@@ -86,6 +87,7 @@ rung-6/src/
 
 **Upstream findings** for the mono-repo: the mode and card-style fallbacks; tree nodes keyed by a
 non-unique id; the tree branch's accessible name; heading order on the wall and search pages; the
-lab step in the navigation column following a preloaded step; English literals in
+lab step in the navigation column following a preloaded step; the calendar filter's two chevrons;
+English literals in
 `LoContextTreeView`, the wall tooltips, a note's "On this page" and the error page; the French
 "Aller àu contenu"; `CourseTitle` and `TutorsTitle` unused.
