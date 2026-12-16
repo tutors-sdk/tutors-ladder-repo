@@ -36,6 +36,9 @@
   "ignoreDependencies": [
     "@tutors/.*"
   ],
+  "ignoreUnresolved": [
+    "^[$]app/"
+  ],
   "rules": {
     "exports": "off",
     "types": "off",
