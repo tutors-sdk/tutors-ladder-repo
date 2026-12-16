@@ -1,0 +1,23 @@
+---
+marp: true
+theme: default
+paginate: true
+---
+
+# Layout
+
+Where composites can sit.
+
+---
+
+## At the course root
+
+- a unit
+- a side unit
+- a topic
+
+---
+
+## And nested
+
+A topic inside a unit inside a topic. The tree goes as deep as you need.

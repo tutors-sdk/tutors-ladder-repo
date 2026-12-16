@@ -1,0 +1,9 @@
+{
+  "name": "@tutors/ui-primitives",
+  "version": "4.0.0",
+  "description": "Leaf visual components used by the Tutors reader.",
+  "type": "module",
+  "private": true,
+  "exports": { "./components/*": "./src/components/*" },
+  "dependencies": { "@iconify/svelte": "^5.2.1", "@tutors/model": "workspace:*", "svelte": "5.57.2" }
+}

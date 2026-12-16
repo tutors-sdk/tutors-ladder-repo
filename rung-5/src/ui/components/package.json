@@ -1,0 +1,10 @@
+{
+  "name": "@tutors/ui-components",
+  "version": "4.0.0",
+  "description": "Course home page composition and learning object cards.",
+  "type": "module",
+  "private": true,
+  "exports": { "./learning-objects/*": "./src/learning-objects/*" },
+  "dependencies": { "@tutors/model": "workspace:*", "@tutors/course": "workspace:*", "@tutors/ui-primitives": "workspace:*" },
+  "peerDependencies": { "svelte": "5.57.2" }
+}

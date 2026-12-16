@@ -1,0 +1,35 @@
+/*
+ * The reader's styling entry point, replicated from apps/reader/src/app.css in
+ * tutors-mono-repo — with only the theme and UI rules this home page currently uses.
+ *
+ * What is here is the wiring that makes the mono-repo's look possible at all: Tailwind CSS 4
+ * with the typography and forms plugins, Skeleton 5's stylesheet and its three themes
+ * (cerberus, terminus, rose). The themes are *imported* on this rung and *switchable* on
+ * rung 6; importing them now is what makes the pipeline provable now.
+ *
+ * Skeleton themes scope their variables under `[data-theme='…']`, so `app.html` carries
+ * `data-theme="cerberus"` as this rung's fixed default. Rung 6's theme service owns that
+ * attribute later.
+ *
+ * Source directives include the colocated ui packages, as in the mono repo, so component
+ * utility classes outside the app directory are emitted into this reader's CSS.
+ */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+@import "@skeletonlabs/skeleton-svelte";
+@import "@skeletonlabs/skeleton";
+@import "@skeletonlabs/skeleton/themes/cerberus";
+@import "@skeletonlabs/skeleton/themes/terminus";
+@import "@skeletonlabs/skeleton/themes/rose";
+@import "../../../ui/themes/mono/paper-tokens.css";
+@import "../../../ui/themes/mono/paper-ui.css";
+@import "../../../ui/themes/mono/ui-components.css";
+
+@source "./**/*.{html,svelte,ts}";
+@source "../../../ui/themes/mono/**/*.css";
+@source "../../../ui/navigation/src/**/*.svelte";
+@source "../../../ui/primitives/src/**/*.svelte";
+@source "../../../ui/components/src/**/*.svelte";
+
+@custom-variant dark (&:where(.dark, .dark *));

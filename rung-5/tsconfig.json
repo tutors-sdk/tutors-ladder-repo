@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": [
+      "node"
+    ],
+    // A test imports the reader's course route to call its `load`, and the route imports
+    // `./$types.js`, which SvelteKit generates under .svelte-kit/types. rootDirs lays the two
+    // folders over each other, as SvelteKit's own tsconfig does, so the import resolves here
+    // too. `pnpm check:types` runs the reader's check first, which generates those types.
+    "rootDirs": [
+      "src/apps/reader",
+      "src/apps/reader/.svelte-kit/types"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/apps/reader/src/routes/**/*"
+  ]
+}

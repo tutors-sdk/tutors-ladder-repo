@@ -1,0 +1,25 @@
+{
+  "name": "@tutors/model",
+  "version": "3.0.0",
+  "description": "What a Tutors course is in memory: the Course object and the markdown that fills it.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@tutors/types": "workspace:*",
+    "@mdit/plugin-katex": "^1.1.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.0.0",
+    "markdown-it-deflist": "^4.0.0",
+    "markdown-it-emoji": "^3.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
+    "markdown-it-sup": "^2.0.0",
+    "markdown-it-table-of-contents": "^1.2.0",
+    "shiki-transformer-copy-button": "^0.0.6"
+  }
+}

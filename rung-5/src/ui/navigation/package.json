@@ -1,0 +1,9 @@
+{
+  "name": "@tutors/ui-navigators",
+  "version": "4.0.0",
+  "description": "Reader shell and primary navigation components.",
+  "type": "module",
+  "private": true,
+  "exports": { "./*": "./src/*" },
+  "dependencies": { "@tutors/model": "workspace:*", "@tutors/course": "workspace:*", "svelte": "5.57.2" }
+}
