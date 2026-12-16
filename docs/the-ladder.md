@@ -1,9 +1,8 @@
 # The Tutors Ladder — a proposal for review
 
-> **Status.** Rungs 1–4 are implemented, but their current source paths have not yet been
-> aligned to this revised plan. Rung-10 establishes the target structure: `apps/`, `course/`,
+> **Status.** Rungs 1–5 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rungs 5–9 remain a plan; rung 10
+> that same shape, adding areas and packages only when needed. Rungs 6–9 remain a plan; rung 10
 > records the implementation now in the repository.
 
 
@@ -41,7 +40,7 @@ need, so learners keep the same map as they climb.
 | **2** | The course format becomes a contract | `course/{types,rules}` · generated JSON Schema · contract tests | serialization boundary · schema generation · rule codes · golden output |
 | **3** | A workspace, and boundaries that earn it | packages under `apps/` and `course/` · architecture reports | workspace protocol · package surfaces · dead-code gate · Gherkin |
 | **4** | Skeleton and the course home page | `apps/reader` · `services/course` · minimal `ui/` | SvelteKit · client rendering · Skeleton/Tailwind · shared course loading |
-| **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` | id-chain routing · component layers · route coverage |
+| **5** | Every card navigates | typed routes · expanded `ui/{primitives,components,navigation}` · `platform/runes` | route lookup · component layers · shared page state · route coverage |
 | **6** | Theming, settings, tree and calendar | expanded `ui/themes` and navigation · `services/time` | design tokens · persisted preferences · accessible navigation |
 | **7** | An account, server and database | `platform/` · `services/{identity,data}` · Supabase | authentication · authorization · RLS · server/client boundary |
 | **8** | Live and dynamic learning objects | `services/community` · `apps/live` · quiz/notebook/whiteboard | realtime · optimistic updates · dynamic learning objects |
@@ -180,25 +179,33 @@ contracts, not reasons to put browser code under a different source area.
 
 ## Rung 5 — Every card navigates
 
+**Built.** Every card is a link, and the reader has a typed route for each kind of page a card
+can lead to. See `rung-5/docs/the-routes.md`.
+
 ```text
 rung-5/src/
 ├─ apps/reader/                    typed `(course-reader)` routes by learning-object kind
-├─ services/course/                loader and id-chain lookup used by routes
+├─ platform/runes/                 the current course, page and lab step
+├─ services/course/                load, look up and convert pages; markdown, Marp, Mermaid
 └─ ui/
-   ├─ primitives/                  shared controls and visual primitives
-   ├─ components/
-   │  ├─ content/                   learning-object renderers
+   ├─ primitives/                  icons, images, error page and `sanitize`
+   ├─ components/src/
+   │  ├─ content/                   Note · Video · Podcast · lab/ · talk/
    │  ├─ layout/                    cards, panels, units and walls
    │  └─ structure/                 Composite and learning-object context
-   └─ navigation/                  route-aware navigators
+   └─ navigation/                  shell, top bar, breadcrumbs and footer
 ```
 
-The package layers follow the final layout: `components` depend on `navigation` and `primitives`
-only where needed; the reader composes them. Routes carry a course id and learning-object id
-chain, so duplicate `lo.route` values do not hide units or topics. Static learning-object kinds
-are reachable in the reader, and route-coverage browser tests record the intentional difference
-for external-link kinds. Quiz, notebook and whiteboard are still deferred until their dynamic
-behaviour arrives.
+The package layers follow the final layout: `components` → `navigation` → `primitives`, with
+services and platform state importing no UI, and dependency-cruiser enforcing each arrow. A
+URL is `/<kind>/<course id>/<path>`, and the page is found by looking the whole path up in the
+course, as the real reader does. Units share their topic's route; topics are found in an index
+of their own, so a unit never hides its topic and is drawn inside it. The course id is the
+course's address, so the course chosen with `?course=` stays in every link. A route-coverage
+Rule follows every card in both fixtures and records the written exceptions: kinds drawn in
+place, links out of the reader, and quiz, notebook and whiteboard, deferred until their dynamic
+behaviour arrives. Course HTML goes through the lifted sanitiser, which arrives here rather than
+at rung 7 because `Note` and `Lab` need it.
 
 **Leaves open:** the reader now navigates, but its appearance is not yet customizable.
 

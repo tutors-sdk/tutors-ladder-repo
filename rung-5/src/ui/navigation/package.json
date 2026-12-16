@@ -1,0 +1,15 @@
+{
+  "name": "@tutors/ui-navigators",
+  "version": "5.0.0",
+  "description": "The reader's shell, its top bar, the breadcrumbs and the footer.",
+  "type": "module",
+  "private": true,
+  "exports": { "./*": "./src/*" },
+  "dependencies": {
+    "@tutors/course": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*",
+    "@tutors/ui-primitives": "workspace:*",
+    "svelte": "5.57.2"
+  }
+}

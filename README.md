@@ -25,14 +25,14 @@ The climb ends where the real repository begins: able to open a pull request aga
 | 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | Completed |
 | 3 | [`rung-3/`](./rung-3) | **A workspace, and the boundaries that earn it.** Five packages, one door each, and the gates that keep the graph honest | Completed |
 | 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | Completed |
-| 5 | — | **Every card navigates.** Typed routes for learning-object kinds and the fuller component framework | Not completed |
+| 5 | [`rung-5/`](./rung-5) | **Every card navigates.** A typed route for each kind of page, found by its whole URL as the real reader does; the mono-repo's three component layers; the chosen course carried in every link | Completed |
 | 6 | — | **The reader grows up.** Themes, settings, course tree and calendar | Not completed |
 | 7 | — | **An account, a server and a database.** Platform services and persistence | Not completed |
 | 8 | — | **Live learning objects.** Quizzes, notebooks and other dynamic content | Not completed |
 | 9 | — | **Assurance about the assurance.** Quality gates, mutation and conformance checks | Not completed |
 | 10 | [`rung-10/`](./rung-10) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
 
-Rungs 1–4 and 10 are implemented. Rungs 5–9 remain planned. See
+Rungs 1–5 and 10 are implemented. Rungs 6–9 remain planned. See
 [`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
 
 ## How a rung is built

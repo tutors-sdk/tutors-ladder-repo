@@ -1,0 +1,23 @@
+{
+  "name": "@tutors/ui-components",
+  "version": "5.0.0",
+  "description": "Learning objects drawn as pages, panels and cards: content renderers, card layouts and the page structures that hold them.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./content/*": "./src/content/*",
+    "./layout/*": "./src/layout/*",
+    "./structure/*": "./src/structure/*"
+  },
+  "dependencies": {
+    "@skeletonlabs/skeleton-svelte": "^5.0.1",
+    "@tutors/course": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*",
+    "@tutors/ui-navigators": "workspace:*",
+    "@tutors/ui-primitives": "workspace:*",
+    "file-saver": "^2.0.5",
+    "pdfjs-dist": "^6.4.299"
+  },
+  "peerDependencies": { "svelte": "5.57.2" }
+}
