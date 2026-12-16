@@ -7,8 +7,14 @@ import Composite from "../../src/ui/components/src/learning-objects/structure/Co
 
 afterEach(cleanup);
 
+/**
+ * A learning object as tutors.json would carry it. `route` is required by the contract, and
+ * `decorateCourseTree` relies on it, so the stand-in has one too: the same `{{COURSEURL}}`
+ * hole the generator writes.
+ */
 const lo = (partial: Partial<Lo> & { los?: Lo[] }): Lo => ({
   type: "topic", id: partial.id ?? "x", title: partial.title ?? "Untitled", summary: "", img: "",
+  route: `/${partial.type ?? "topic"}/{{COURSEURL}}/${partial.id ?? "x"}`,
   hide: false, los: [], ...partial
 }) as Lo;
 

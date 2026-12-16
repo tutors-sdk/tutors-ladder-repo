@@ -10,3 +10,11 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+
+# svelte-package output. The UI packages export from dist/, and `pnpm build:ui` writes it
+# before every app build and check; committing it only lets it drift from src/.
+dist/
+
+# Wrangler's local state for the party server: miniflare's caches and Durable Object
+# databases, written by `wrangler dev`.
+.wrangler/

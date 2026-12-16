@@ -1,5 +1,5 @@
 import { courseService } from "@tutors/course/course/services/course.svelte";
-import type { PageLoad } from "./$types";
+import type { PageLoad } from "./$types.js";
 
 export const ssr = false;
 

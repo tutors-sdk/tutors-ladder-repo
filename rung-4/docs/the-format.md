@@ -110,7 +110,7 @@ your folder          a Course                 a website
      │                   │                        │
      └── authoring/ ─────┤                        │
                          ├── course/              │
-                    reading/ ────────────────────-┘
+                       site/ ────────────────────-┘
 ```
 
 `course/` is the only thing both halves import, and it imports nothing. That shape is checked

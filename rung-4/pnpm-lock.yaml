@@ -227,9 +227,6 @@ importers:
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
-      '@tutors/ui-navigators':
-        specifier: workspace:*
-        version: link:../navigation
       '@tutors/ui-primitives':
         specifier: workspace:*
         version: link:../primitives

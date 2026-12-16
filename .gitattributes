@@ -1,0 +1,22 @@
+# Every rung compares files byte for byte: golden HTML and tutors.json, the JSON schema, the API
+# surface reports. A Windows checkout with core.autocrlf would rewrite those files to CRLF and fail
+# the comparison, although nothing had changed. Keep text files LF on every platform, so every
+# checkout holds the same bytes the generator writes.
+* text=auto eol=lf
+
+# Binary files: never convert line endings, never diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.sqlite binary
+*.sqlite-shm binary
+*.sqlite-wal binary

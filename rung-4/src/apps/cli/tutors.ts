@@ -1,21 +1,21 @@
 /**
  * The composition root: the whole program, in three functions.
  *
- * `authoring/` and `reading/` never import each other. They are joined here, and only here.
+ * `authoring/` and `site/` never import each other. They are joined here, and only here.
  *
  *     authoring ──┐
- *                 ├──→ format   (model · schema · rules — and format imports only format)
- *     reading   ──┘
+ *                 ├──→ course   (model · types · rules — and these import no app or generator)
+ *     site      ──┘
  *
- *     tutors.ts ──→ authoring, reading, format
+ *     tutors.ts ──→ authoring, site, course
  *
  * Rung 2 adds two commands beside `website`, and they reach different depths:
  *
- *   website    authoring → reading        a folder becomes a site
+ *   website    authoring → site           a folder becomes a site
  *   build      authoring → a file         a folder becomes tutors.json
  *   validate   course/rules alone         a folder is read, and nothing is produced
  *
- * `validate` touching neither `authoring/` nor `reading/` is the interesting one. The rules
+ * `validate` touching neither `authoring/` nor `site/` is the interesting one. The rules
  * read the folder themselves, because they have to describe folders the generator discards.
  */
 import * as fs from "node:fs";

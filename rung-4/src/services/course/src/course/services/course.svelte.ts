@@ -16,7 +16,8 @@ export const courseService: CourseService = {
     if (cached) return cached;
 
     const response = await fetchFunction(documentUrl);
-    if (response.status === 404) throw new Error(`Course not found: ${documentUrl}`);
+    // Rule 0015: the rejection names the HTTP answer, so a missing course reads as one.
+    if (response.status === 404) throw new Error(`Course not found (404 Not Found): ${documentUrl}`);
     if (!response.ok) throw new Error(`Fetch failed with status ${response.status}: ${documentUrl}`);
 
     const document = await response.json() as TutorsJsonCourse;

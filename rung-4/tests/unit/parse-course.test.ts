@@ -1,7 +1,7 @@
 /**
  * The authoring half on its own: a folder of markdown becomes a Course, with no HTML anywhere
  * in sight. This test imports from `authoring/` only — if it ever needed something from
- * `reading/`, the architecture would be wrong.
+ * `site/`, the architecture would be wrong.
  *
  * `minimal-course` is shaped like a real course: plain folder names (`topic-01`, `unit-1`,
  * `book-a`, `talk-1-intro`), composites whose markdown file can be called anything, and a lab
