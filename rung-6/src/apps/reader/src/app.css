@@ -28,7 +28,7 @@
 @source "../../../ui/navigation/src/**/*.{svelte,ts}";
 @source "../../../ui/primitives/src/**/*.svelte";
 @source "../../../ui/components/src/**/*.{svelte,ts}";
-@source "../../../ui/themes/src/**/*.{ts,css}";
+@source "../../../ui/themes/src/**/*.ts";
 @source "../../../services/course/src/**/*.ts";
 
 @custom-variant dark (&:where(.dark, .dark *));

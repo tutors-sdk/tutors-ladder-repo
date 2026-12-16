@@ -30,7 +30,7 @@ export default defineConfig({
         test: {
           name: "node",
           include: ["tests/{unit,bdd,contract,architecture}/**/*.{test,steps}.ts"],
-          exclude: ["tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts"],
+          exclude: ["tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts"],
           environment: "node"
         }
       },
@@ -47,7 +47,7 @@ export default defineConfig({
         },
         test: {
           name: "component",
-          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts"],
+          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts"],
           environment: "happy-dom",
           // Course pages embed YouTube and Spotify players and link KaTeX's stylesheet from a CDN.
           // happy-dom would fetch them; a check must not need the network, so it loads none of it.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { currentCourse, currentLo, currentLabStepIndex } from "@tutors/runes";
+  import { currentCourse, currentLo } from "@tutors/runes";
   import { t } from "@tutors/i18n";
   import LoContextTree from "./LoContextTree.svelte";
   import type { LiveLab } from "@tutors/course/course";
@@ -30,6 +30,10 @@
   // Whatever the reader has open. A lab carries a service around its Lo, so it comes from page.data;
   // everything else is just the Lo the route resolved to.
   const openLo = $derived(lab?.lab ?? currentLo.value);
+  // Ladder change: upstream reads the step from `currentLabStepIndex`, which every run of the lab's
+  // load writes, and SvelteKit runs that load to preload a step the pointer rests on. Resting on
+  // Next after following it marked the step after the open one. The address is the step on screen.
+  const stepIndex = $derived(lab ? Math.max(0, lab.steps.indexOf(page.url.pathname.split("/").pop() ?? "")) : 0);
   /**
    * Where "back" goes from whatever is open. The topic it belongs to is the useful destination - a lab,
    * a note and a notebook all came from one - falling back to its immediate parent and then to the
@@ -86,10 +90,10 @@
     {#if backTo}<a class="nav-row back-link" href={backTo.route}>← {backTo.title}</a>{/if}
   {/if}
   {#if lab && !lab.lab.pdf}
-    <p class="ui-muted text-sm list-count">{t("shell.steps")} · {currentLabStepIndex.value + 1} / {lab.steps.length}</p>
+    <p class="ui-muted text-sm list-count">{t("shell.steps")} · {stepIndex + 1} / {lab.steps.length}</p>
     <ol class="steps" aria-label={t("shell.steps")}>
       {#each lab.lab.los as step, i}
-        <li><a class="nav-row" href={`${lab.url}/${encodeURI(step.shortTitle)}`} aria-current={currentLabStepIndex.value === i ? "step" : undefined}><span class="step-number">{String(i + 1).padStart(2, "0")}</span>{lab.chaptersTitles.get(step.shortTitle) ?? step.title}</a></li>
+        <li><a class="nav-row" href={`${lab.url}/${encodeURI(step.shortTitle)}`} aria-current={stepIndex === i ? "step" : undefined}><span class="step-number">{String(i + 1).padStart(2, "0")}</span>{lab.chaptersTitles.get(step.shortTitle) ?? step.title}</a></li>
       {/each}
     </ol>
     <hr />

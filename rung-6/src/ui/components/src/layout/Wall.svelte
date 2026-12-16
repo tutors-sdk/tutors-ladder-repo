@@ -26,6 +26,9 @@
 <div class="ui-page">
   <p class="ui-eyebrow">{t("shell.resources")}</p>
   <h1 class="ui-title wall-title capitalize">{type}</h1>
+  <!-- Ladder change: each card's title is a level-3 heading, as it is under a unit's level-2 title, so a wall
+       needs a level 2 between them for the headings to go down one at a time (axe's heading-order). -->
+  <h2 class="sr-only">{t("shell.resources")}</h2>
   {#key los}
     {#if type !== "video" && type !== "podcast"}
       <Cards {los} />

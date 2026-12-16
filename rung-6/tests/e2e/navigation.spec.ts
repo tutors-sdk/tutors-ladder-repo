@@ -13,6 +13,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
 
 const card = (page: Page, title: string) => page.getByTestId("card").filter({ hasText: title }).locator("a.resource-link");
+// From rung 6 a wide screen lists a lab's steps in the course navigation column, as upstream; the
+// disclosure in the page is for narrow screens only.
+const steps = (page: Page, text: string) => page.getByRole("complementary", { name: "Course navigation" }).getByText(text);
 
 test("home → topic → lab → next step → back", async ({ page }) => {
   await page.goto("/");
@@ -26,16 +29,16 @@ test("home → topic → lab → next step → back", async ({ page }) => {
   await card(page, "Lab-01").click();
   await expect(page).toHaveURL("/lab/localhost:4173/topic-01/unit-1/book-a");
   await expect(page.locator("#lab-panel")).toContainText("Objectives");
-  await expect(page.getByText("Steps · 1 / 4")).toBeVisible();
+  await expect(steps(page, "Steps · 1 / 4")).toBeVisible();
 
   await page.getByRole("link", { name: /Next/ }).click();
   await expect(page).toHaveURL(/\/lab\/localhost:4173\/topic-01\/unit-1\/book-a\/[^/]+$/);
-  await expect(page.getByText("Steps · 2 / 4")).toBeVisible();
+  await expect(steps(page, "Steps · 2 / 4")).toBeVisible();
   await expect(page.getByRole("link", { name: /Previous/ })).toBeVisible();
 
   await page.goBack();
   await expect(page).toHaveURL("/lab/localhost:4173/topic-01/unit-1/book-a");
-  await expect(page.getByText("Steps · 1 / 4")).toBeVisible();
+  await expect(steps(page, "Steps · 1 / 4")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/topic/localhost:4173/topic-01");
   await expect(page.getByTestId("title")).toHaveText("Minimal Course");
@@ -46,12 +49,12 @@ test("a deep link to a lab step, opened cold, shows that step of that course", a
   await page.goto("/lab/localhost:4173/topic-01/unit-1/book-a");
   await page.getByRole("link", { name: /Next/ }).click();
   await page.getByRole("link", { name: /Next/ }).click();
-  await expect(page.getByText("Steps · 3 / 4")).toBeVisible();
+  await expect(steps(page, "Steps · 3 / 4")).toBeVisible();
   const deepLink = page.url();
 
   const cold = await page.context().newPage();
   await cold.goto(deepLink);
-  await expect(cold.getByText("Steps · 3 / 4")).toBeVisible();
+  await expect(steps(cold, "Steps · 3 / 4")).toBeVisible();
   await expect(cold.getByTestId("title")).toHaveText("Minimal Course");
   await expect(cold).toHaveTitle("Minimal Course");
   await expect(cold.getByRole("navigation", { name: "Breadcrumbs" })).toContainText("Lab-01");
@@ -123,7 +126,7 @@ test("Tailwind utilities used only inside the components are generated", async (
 });
 
 test("a wall, opened by its URL, offers every talk in the course", async ({ page }) => {
-  // Nothing links to a wall until the course navigation arrives (rung 6); the route works now.
+  // Opened cold by its URL; from rung 6 the search page links to it too (tests/e2e/preferences.spec.ts).
   await page.goto("/wall/talk/localhost:4173%2Fdemo-course");
   await expect(page.getByTestId("card")).toHaveCount(3);
   await expect(page.getByTestId("card").filter({ hasText: "Lecture 3" })).toBeVisible();

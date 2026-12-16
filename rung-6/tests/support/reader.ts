@@ -24,6 +24,7 @@ import { load as loadTalk } from "../../src/apps/reader/src/routes/(course-reade
 import { load as loadPanelTalk } from "../../src/apps/reader/src/routes/(course-reader)/paneltalk/[courseid]/[...loid]/+page.ts";
 import { load as loadVideo } from "../../src/apps/reader/src/routes/(course-reader)/video/[courseid]/[...loid]/+page.ts";
 import { load as loadWall } from "../../src/apps/reader/src/routes/(course-reader)/wall/[type]/[courseid]/+page.ts";
+import { load as loadSearch } from "../../src/apps/reader/src/routes/(course-reader)/search/[courseid]/+page.ts";
 import { tutorsJsonOf } from "./built.ts";
 
 export const READER = "https://reader.example";
@@ -86,6 +87,10 @@ export async function open(href: string, publication: Publication): Promise<Open
     case "lab": {
       const data = await call<{ lab: LiveLab }>(loadLab, { courseid });
       return { kind, lo: data.lab.lab, lab: data.lab };
+    }
+    case "search": {
+      const data = await call<{ course: Course }>(loadSearch, { courseid });
+      return { kind, lo: data.course };
     }
     case "wall": {
       const data = await call<{ lo: Lo; los: Lo[] }>(loadWall, { courseid, type: first });

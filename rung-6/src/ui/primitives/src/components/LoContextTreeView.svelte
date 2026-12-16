@@ -33,7 +33,10 @@
     if (entries.length > 0 && children.length === 0) return null;
 
     return {
-      id: item.id || item.route || thisPath,
+      // Ladder change: upstream uses `item.id || item.route`, but an id is unique only among siblings (the demo
+      // course has three `unit-1`s) and a unit shares its topic's route. The tree keys focus, expansion and
+      // element ids by this value, so opening one `unit-1` opened all three and the page held duplicate ids.
+      id: thisPath,
       name: item?.title || "",
       lo: item,
       children,
@@ -103,10 +106,13 @@
     {#if node.children?.length}
       <TreeView.Branch>
         {#if node.lo && ["unit", "side"].includes(node.lo.type)}
-          <TreeView.BranchControl class="tree-section" aria-label={`${t("a11y.tree.toggle")}: ${plainText(node.name)}`}>
+          <!-- Ladder change: upstream names this button "Show or hide contents: <unit>", which leaves out the count
+               drawn on it, so the name does not hold the words a voice-control user sees (WCAG 2.5.3, axe's
+               label-content-name-mismatch). The name now starts with the visible text. -->
+          <TreeView.BranchControl class="tree-section" aria-label={`${plainText(node.name)} ${node.children.length}, ${t("a11y.tree.toggle")}`}>
             <Icon icon="lucide:folder" height="20" />
             <TreeView.BranchText class="tree-section-title">{plainText(node.name)}</TreeView.BranchText>
-            <span class="tree-count" aria-label={`${node.children.length} items`}>{node.children.length}</span>
+            <span class="tree-count">{node.children.length}</span>
             <TreeView.BranchIndicator class="tree-chevron" />
           </TreeView.BranchControl>
         {:else}

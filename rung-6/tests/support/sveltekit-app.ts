@@ -20,4 +20,5 @@ export async function goto(href: string): Promise<void> {
 
 export function afterNavigate(): void {}
 
-export const page = { url: new URL("https://reader.example/"), status: 200, error: null };
+/** A step sets `url` (and `data`, for a lab) before it renders, as the router would. */
+export const page: { url: URL; data: Record<string, unknown>; params: Record<string, string>; status: number; error: null } = { url: new URL("https://reader.example/"), data: {}, params: {}, status: 200, error: null };
