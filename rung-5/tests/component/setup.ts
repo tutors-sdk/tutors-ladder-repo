@@ -23,9 +23,24 @@
  * quirks mode; it simply has no opinion. Saying so costs one line and takes a permanent
  * warning out of the test output, which matters because output nobody reads is output that
  * can carry a real failure.
+ *
+ * The last is the network. A card whose learning object names an icon draws it with Iconify,
+ * which fetches the icon from api.iconify.design, and happy-dom's fetch is a real one. A check
+ * must not need the network, so any request for another machine is answered here with an empty
+ * 404, and the icon is simply not drawn. Tests that publish a course pass their own fetch.
  */
 import "@testing-library/jest-dom/vitest";
 
 if (!("compatMode" in document)) {
   Object.defineProperty(document, "compatMode", { value: "CSS1Compat", configurable: true });
 }
+
+const offline = (fetch: typeof globalThis.fetch): typeof globalThis.fetch =>
+  ((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), "http://localhost/");
+    if (url.hostname !== "localhost") return Promise.resolve(new Response("", { status: 404 }));
+    return fetch(input, init);
+  }) as typeof globalThis.fetch;
+
+window.fetch = offline(window.fetch.bind(window));
+globalThis.fetch = offline(globalThis.fetch);
