@@ -1,5 +1,5 @@
-import { parseCourse, readCourseTree, type CourseTree } from "../../../packages/jsr/gen/src/tutors.ts";
-import { imageTypes, type Lo } from "../../../packages/jsr/model/src/tutors.ts";
+import { parseCourse, readCourseTree, type CourseTree } from "../../../../src/course/generator/src/tutors.ts";
+import { imageTypes, type Lo } from "../../../../src/course/model/src/tutors.ts";
 
 /**
  * The folders the generator leaves out of a course: what V002 and V018 must name exactly. Shared by the

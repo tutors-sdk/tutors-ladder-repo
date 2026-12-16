@@ -2,16 +2,20 @@
 * @tutors-sdk/maintainers
 
 # Applications
-/apps/reader/ @tutors-sdk/maintainers
-/apps/catalogue/ @tutors-sdk/maintainers
-/apps/live/ @tutors-sdk/maintainers
-/apps/time/ @tutors-sdk/maintainers
+/src/apps/reader/ @tutors-sdk/maintainers
+/src/apps/catalogue/ @tutors-sdk/maintainers
+/src/apps/live/ @tutors-sdk/maintainers
+/src/apps/time/ @tutors-sdk/maintainers
 
-# Foundation packages
-/packages/jsr/ @tutors-sdk/maintainers
+# Course packages
+/src/course/ @tutors-sdk/maintainers
 
-# Svelte packages
-/packages/svelte/ @tutors-sdk/maintainers
+# UI packages
+/src/ui/ @tutors-sdk/maintainers
+
+# Services and platform
+/src/services/ @tutors-sdk/maintainers
+/src/platform/ @tutors-sdk/maintainers
 
 # Infrastructure and CI
 /.github/ @tutors-sdk/maintainers

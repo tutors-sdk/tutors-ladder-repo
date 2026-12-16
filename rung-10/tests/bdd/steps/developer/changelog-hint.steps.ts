@@ -130,7 +130,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario }) => {
       };
       const namesTitle = () => {
         const use = "fix(reader): locks (persistence, sbom)";
-        expect(messageFor(action!, use, [{ artefact: "sbom", because: "apps/reader/package.json changes its dependencies" }])).toContain(use);
+        expect(messageFor(action!, use, [{ artefact: "sbom", because: "src/apps/reader/package.json changes its dependencies" }])).toContain(use);
       };
 
       RuleScenario("A fork's pull request fails with the title to use", ({ Given, When, Then, And }) => {

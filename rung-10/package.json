@@ -7,17 +7,20 @@
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "scripts": {
-    "dev:reader": "pnpm --filter tutors-reader dev",
+    "dev:reader": "pnpm build:ui && pnpm --filter tutors-reader dev",
     "build:reader": "pnpm build:ui && pnpm --filter tutors-reader build",
     "check:reader": "pnpm build:ui && pnpm --filter tutors-reader check",
     "check:apps": "pnpm build:ui && pnpm --filter tutors-reader --filter tutors-catalogue --filter tutors-live --filter tutors-time --filter tutors-validator check",
     "test": "vitest run",
     "test:contract": "vitest run tests/contract/",
     "test:bdd": "vitest run --config vitest.config.ts tests/bdd/",
-    "test:e2e:reader": "playwright test --config src/reading/apps/reader/playwright.config.ts",
+    "test:e2e:reader": "playwright test --config src/apps/reader/playwright.config.ts",
     "check:layers": "depcruise src --config .dependency-cruiser.cjs --output-type err-long",
     "check": "pnpm check:apps && pnpm check:layers",
-    "build:ui": "pnpm --filter @tutors/ui-primitives build && pnpm --filter @tutors/ui-navigators build && pnpm --filter @tutors/ui-components build"
+    "build:ui": "pnpm --filter @tutors/ui-primitives build && pnpm --filter @tutors/ui-navigators build && pnpm --filter @tutors/ui-components build",
+    "check:env": "tsx tools/scripts/checks/env-contract.ts",
+    "cli": "pnpm --filter @tutors/tutors-cli start",
+    "dev": "pnpm build:ui && pnpm --filter tutors-reader dev"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "8.0.0",

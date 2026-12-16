@@ -93,8 +93,8 @@ export function configCompletenessFindings(
 
 export function repoConfigCompletenessFindings(root: string = REPO_ROOT): string[] {
   const sourceRoots = [
-    ...readdirSync(join(root, "apps")).map((app) => join(root, "apps", app, "src")),
-    join(root, "packages/svelte")
+    ...readdirSync(join(root, "src/apps")).map((app) => join(root, "src/apps", app, "src")),
+    join(root, "src/course"), join(root, "src/ui"), join(root, "src/services"), join(root, "src/platform")
   ];
   const sources = sourceRoots
     .flatMap((dir) => walk(dir, (name) => /\.(ts|js|svelte)$/.test(name) && !/\.(test|spec)\.ts$/.test(name)))

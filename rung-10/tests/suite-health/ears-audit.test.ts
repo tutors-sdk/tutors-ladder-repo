@@ -192,7 +192,7 @@ describe("EARS audit: browser-proved (@ui) features", () => {
       ["cites a Rule that is not in a @ui feature", ["@rule-0999"], "", 6],
       ["carries no Rule id", ["@smoke"], "", 7]
     ]);
-    expect(uiTests[0].file).toBe("apps/reader/tests/e2e/ui.spec.ts");
+    expect(uiTests[0].file).toBe("src/apps/reader/tests/e2e/ui.spec.ts");
   });
 
   it("binds each scenario to a test with its title and Rule id, and needs no steps file", () => {

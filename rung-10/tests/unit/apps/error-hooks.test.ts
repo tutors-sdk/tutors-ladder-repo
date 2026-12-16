@@ -9,11 +9,11 @@ vi.mock("@tutors/logger", () => ({
   setAppName: vi.fn(), addTransport: vi.fn(), createRequestLogger: vi.fn(),
   installProcessLogging: vi.fn(), logServiceStart: vi.fn()
 }));
-vi.mock("../../../packages/svelte/community/src/utils/error-transport.ts", () => ({ createSupabaseErrorTransport: vi.fn() }));
+vi.mock("../../../src/services/community/src/utils/error-transport.ts", () => ({ createSupabaseErrorTransport: vi.fn() }));
 vi.mock("@tutors/tutors-time-lib", () => ({ initSupabase: vi.fn(), readerTimeSource: vi.fn(), withoutTrailingSlashes: (url: string) => url, setTutorsTimeSource: vi.fn() }));
-vi.mock("../../../packages/svelte/course/src/course/index.ts", () => ({ setCourseNotFoundHandler: vi.fn(), setCourseUnreachableHandler: vi.fn(), setCourseTimedOutHandler: vi.fn() }));
-vi.mock("../../../packages/svelte/utils/i18n/src/index.ts", () => ({ initLocaleFromCookie: vi.fn() }));
-vi.mock("../../../apps/reader/node_modules/@sveltejs/kit/src/exports/hooks/index.js", () => ({ sequence: vi.fn() }));
+vi.mock("../../../src/services/course/src/course/index.ts", () => ({ setCourseNotFoundHandler: vi.fn(), setCourseUnreachableHandler: vi.fn(), setCourseTimedOutHandler: vi.fn() }));
+vi.mock("../../../src/platform/i18n/src/index.ts", () => ({ initLocaleFromCookie: vi.fn() }));
+vi.mock("../../../src/apps/reader/node_modules/@sveltejs/kit/src/exports/hooks/index.js", () => ({ sequence: vi.fn() }));
 
 beforeAll(() => vi.stubGlobal("window", { addEventListener: vi.fn() }));
 afterAll(() => vi.unstubAllGlobals());

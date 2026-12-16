@@ -9,7 +9,7 @@ const feature = await loadFeature("tests/bdd/features/developer/release-dependen
 type Part = { name: string; asset: string; target?: string; url: string; sha256: string };
 type Manifest = { tutors: string; prerelease: boolean; program: string; node: string; parts: Part[] };
 
-const targets: Record<string, string> = JSON.parse(readFileSync("packages/jsr/tutors-cli/targets.json", "utf8"));
+const targets: Record<string, string> = JSON.parse(readFileSync("src/apps/cli/targets.json", "utf8"));
 const hex = (n: number) => n.toString(16).padStart(64, "0");
 
 describeFeature(feature, ({ Rule }) => {

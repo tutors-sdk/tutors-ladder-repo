@@ -12,27 +12,27 @@
 
 /** Workspace directories per layer, lowest first. Keep in step with README.md. */
 const LAYERS = [
-  { name: "foundation", paths: ["packages/jsr/[^/]+", "packages/svelte/utils/logger", "packages/svelte/utils/metrics"] },
+  { name: "foundation", paths: ["packages/jsr/[^/]+", "src/platform/logger", "src/platform/metrics"] },
   {
     name: "core",
-    paths: ["packages/svelte/runes", "packages/svelte/course", "packages/svelte/data-api", "packages/svelte/utils/a11y", "packages/svelte/utils/i18n"]
+    paths: ["src/platform/runes", "src/services/course", "src/services/data", "src/ui/accessibility", "src/platform/i18n"]
   },
   {
     name: "feature",
     paths: [
-      "packages/svelte/themes",
-      "packages/svelte/community",
-      "packages/svelte/connect",
-      "packages/svelte/identity-sveltekit",
-      "packages/svelte/realtime-supabase",
-      "packages/svelte/utils/rbac",
-      "packages/svelte/utils/privacy",
-      "packages/svelte/utils/tour"
+      "src/ui/themes",
+      "src/services/community",
+      "src/services/identity/connect",
+      "src/services/identity/sveltekit",
+      "src/services/community/realtime-supabase",
+      "src/platform/rbac",
+      "src/platform/privacy",
+      "src/ui/tours"
     ]
   },
-  { name: "ui-primitives", paths: ["packages/svelte/ui-primitives"] },
-  { name: "ui-navigators", paths: ["packages/svelte/ui-navigators"] },
-  { name: "ui-components", paths: ["packages/svelte/ui-components"] },
+  { name: "ui-primitives", paths: ["src/ui/primitives"] },
+  { name: "ui-navigators", paths: ["src/ui/navigation"] },
+  { name: "ui-components", paths: ["src/ui/components"] },
   { name: "apps", paths: ["apps/[^/]+"] }
 ];
 
@@ -59,35 +59,35 @@ module.exports = {
       name: "identity-provider-only-in-adapter",
       comment: "Better Auth belongs to the identity adapter; consumers depend on identity contracts.",
       severity: "error",
-      from: { path: "^(apps|packages)/", pathNot: "^packages/svelte/identity-sveltekit/" },
+      from: { path: "^(apps|packages)/", pathNot: "^src/services/identity/sveltekit/" },
       to: { path: "(^|/)(@better-auth/|better-auth(/|$))" }
     },
     {
       name: "identity-contracts-self-contained",
       comment: "Identity contracts import no framework, database, provider or other package.",
       severity: "error",
-      from: { path: "^packages/jsr/identity/" },
-      to: { pathNot: "^packages/jsr/identity/" }
+      from: { path: "^src/platform/identity/" },
+      to: { pathNot: "^src/platform/identity/" }
     },
     {
       name: "realtime-contracts-self-contained",
       comment: "The Realtime port imports no framework, broker client or other package; adapters depend on it, not the reverse.",
       severity: "error",
-      from: { path: "^packages/jsr/realtime/" },
-      to: { pathNot: "^packages/jsr/realtime/" }
+      from: { path: "^src/services/community/realtime/" },
+      to: { pathNot: "^src/services/community/realtime/" }
     },
     {
       name: "course-rules-no-file-system",
       comment: "The course validator reads a course only through its FileSystemPort, so the CLI, Studio and the reader's browser wizard run the same rules.",
       severity: "error",
-      from: { path: "^packages/jsr/course-rules/" },
+      from: { path: "^src/course/rules/" },
       to: { dependencyTypes: ["core"] }
     },
     {
       name: "identity-no-server-in-browser",
       comment: "Browser entry points cannot reach server adapters or private environment modules, even through a shared barrel.",
       severity: "error",
-      from: { path: "(\\.svelte$|\\.client\\.[jt]s$|/\\+(page|layout)\\.[jt]s$|^packages/svelte/identity-sveltekit/src/client\\.ts$)" },
+      from: { path: "(\\.svelte$|\\.client\\.[jt]s$|/\\+(page|layout)\\.[jt]s$|^src/services/identity/sveltekit/src/client\\.ts$)" },
       to: { path: "(\\.server\\.[jt]s$|/server/|\\$env/(static|dynamic)/private|\\$app/env/private|(^|/)(?:better-auth/(?:dist/)?(?:auth/|api/|cookies/|integrations/|index\\.)))", reachable: true }
     },
     {
@@ -108,11 +108,11 @@ module.exports = {
     {
       name: "no-database-client-in-browser-code",
       comment:
-        "Browser code reaches data through @tutors/data-api (the reader's /api routes), never through the database client, so the database behind it can change without touching a browser package. Exceptions: the anon client factory for Realtime and public reads (packages/svelte/community/src/utils/supabase-client.ts), server-only code, and type-only imports. See guides/SERVER-WRITES.md.",
+        "Browser code reaches data through @tutors/data-api (the reader's /api routes), never through the database client, so the database behind it can change without touching a browser package. Exceptions: the anon client factory for Realtime and public reads (src/services/community/src/utils/supabase-client.ts), server-only code, and type-only imports. See guides/SERVER-WRITES.md.",
       severity: "error",
       from: {
         path: "^(packages/svelte|apps/[^/]+/src)/",
-        pathNot: "^packages/svelte/community/src/utils/supabase-client\\.ts$|^apps/[^/]+/src/(lib/server/|hooks\\.server\\.ts$)|^apps/[^/]+/src/routes/.*\\+(server|page\\.server|layout\\.server)\\.ts$"
+        pathNot: "^src/services/community/src/utils/supabase-client\\.ts$|^apps/[^/]+/src/(lib/server/|hooks\\.server\\.ts$)|^apps/[^/]+/src/routes/.*\\+(server|page\\.server|layout\\.server)\\.ts$"
       },
       to: { path: "@supabase/supabase-js($|/)", dependencyTypesNot: ["type-only"] }
     },
@@ -121,7 +121,7 @@ module.exports = {
       comment:
         "UI primitives are low-level presentational components: they take users, events and permissions as props or context, and never reach into the data and access packages (community, connect, data-api, rbac) themselves. Theme and tour services stay allowed.",
       severity: "error",
-      from: { path: "^packages/svelte/ui-primitives/" },
+      from: { path: "^src/ui/primitives/" },
       to: { path: "^packages/svelte/(community|connect|data-api|utils/rbac)/" }
     },
     {
@@ -129,8 +129,8 @@ module.exports = {
       comment:
         "@tutors/tutors-types is the vocabulary every layer shares, so it imports nothing outside its own files: no other workspace, no npm package, no Node built-in (Rule 0130).",
       severity: "error",
-      from: { path: "^packages/jsr/types/" },
-      to: { pathNot: "^packages/jsr/types/" }
+      from: { path: "^src/course/types/" },
+      to: { pathNot: "^src/course/types/" }
     },
     {
       name: "no-cross-package-cycle",

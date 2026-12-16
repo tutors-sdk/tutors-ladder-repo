@@ -4,8 +4,8 @@ module.exports = {
       name: "types-imports-nothing",
       comment: "The shared course vocabulary has no runtime or package dependencies.",
       severity: "error",
-      from: { path: "^src/format/types/" },
-      to: { pathNot: "^src/format/types/" }
+      from: { path: "^src/course/types/" },
+      to: { pathNot: "^src/course/types/" }
     },
     {
       name: "no-circular-dependencies",

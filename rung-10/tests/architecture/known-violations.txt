@@ -4,4 +4,4 @@
 
 # course (core) reads the icon library from themeService (feature).
 # Removed by the "break package cycles" move in PR #228.
-layer-core: packages/svelte/course/src/course/services/lo-tree.ts -> packages/svelte/themes/src/index.ts
+layer-core: src/services/course/src/course/services/lo-tree.ts -> src/ui/themes/src/index.ts

@@ -60,8 +60,7 @@ function walk(dir: string, out: string[]): void {
 /** Every finding in the repository's browser code. */
 export function scanBrowserCode(root: string = REPO_ROOT): DataAccessFinding[] {
   const files: string[] = [];
-  walk(join(root, "packages/svelte"), files);
-  for (const app of readdirSync(join(root, "apps"))) walk(join(root, "apps", app, "src"), files);
+  walk(join(root, "src"), files);
   return files
     .map((path) => relative(root, path))
     .filter((file) => !SERVER_ONLY.test(file))

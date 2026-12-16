@@ -43,7 +43,7 @@ Feature: EARS dashboard
       Given the example repository
       When the EARS dashboard is built
       Then Rule "0001" is proved by the steps file "tests/bdd/steps/student/search.steps.ts"
-      And Rule "0003" is proved by the Playwright test "apps/reader/tests/e2e/cards.spec.ts" for "A card shows its title"
+      And Rule "0003" is proved by the Playwright test "src/apps/reader/tests/e2e/cards.spec.ts" for "A card shows its title"
 
   @rule-0513 @ears-event-driven
   Rule: When the EARS dashboard is built since a git ref, tutors shall mark each Rule added or changed after that ref and list each Rule removed after it.

@@ -39,7 +39,7 @@ export const ENV_CONTRACT = {
   PUBLIC_SUPABASE_URL: { public: true, apps: everyApp('signed-in') },
   PUBLIC_SUPABASE_ANON_KEY: { public: true, apps: everyApp('signed-in') },
   PUBLIC_PDF_KEY: { public: true, apps: everyApp('optional') },
-  // Cross-app links; each defaults to the production host (packages/svelte/ui-primitives/src/utils/site-urls.ts).
+  // Cross-app links; each defaults to the production host (src/ui/primitives/src/utils/site-urls.ts).
   PUBLIC_READER_ORIGIN: { public: true, apps: everyApp('optional') },
   PUBLIC_CATALOGUE_ORIGIN: { public: true, apps: everyApp('optional') },
   PUBLIC_LIVE_ORIGIN: { public: true, apps: everyApp('optional') },
@@ -54,7 +54,7 @@ export const ENV_CONTRACT = {
   PRIVATE_API_ALLOWED_ORIGINS: { apps: { reader: 'signed-in' } },
   PRIVATE_COURSE_HOSTS: { apps: { reader: 'optional' } },
   PRIVATE_TUTORS_ADMINS: { apps: { reader: 'optional' } },
-  // Defaults to https://tutors.dev (apps/time/src/lib/time-source.ts).
+  // Defaults to https://tutors.dev (src/apps/time/src/lib/time-source.ts).
   PUBLIC_READER_URL: { public: true, apps: { time: 'optional', validator: 'optional' } },
   // The educator Moodle sync is off without a URL and token.
   MOODLE_WS_URL: { apps: { reader: 'optional' } },

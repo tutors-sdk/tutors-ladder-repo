@@ -9,7 +9,7 @@ import { REPO_ROOT } from "../../../../scripts/checks/lib/repo.ts";
 
 const feature = await loadFeature("tests/bdd/features/developer/shared-types.feature");
 
-const PACKAGE_DIR = join(REPO_ROOT, "packages/jsr/types");
+const PACKAGE_DIR = join(REPO_ROOT, "src/course/types");
 
 function readJson(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(join(PACKAGE_DIR, path), "utf8")) as Record<string, unknown>;

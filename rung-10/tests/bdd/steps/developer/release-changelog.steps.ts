@@ -50,24 +50,24 @@ function exampleHistory(): string {
   git("tag", "v1");
 
   merge("feat/quiz-wall", 10, "feat(reader): quiz wall (dom, screenshot)", () => {
-    write("apps/reader/src/quiz-wall.ts", "export {};\n");
+    write("src/apps/reader/src/quiz-wall.ts", "export {};\n");
     write(
       "tests/bdd/features/student/a.feature",
       featureWith([rule("0001", "The reader shall show a footer.", "the footer is shown"), rule("0002", "The reader shall list quizzes on a wall.", "the quizzes are listed")])
     );
   });
   merge("fix/presence-poll-interval", 11, undefined, () => {
-    write("packages/jsr/model/src/presence.ts", "export {};\n");
-    write("packages/jsr/model/src/presence-poll.ts", "export {};\n");
+    write("src/course/model/src/presence.ts", "export {};\n");
+    write("src/course/model/src/presence-poll.ts", "export {};\n");
     write("tests/presence.test.ts", "export {};\n");
   });
-  write("apps/live/src/menus.ts", "export {};\n");
+  write("src/apps/live/src/menus.ts", "export {};\n");
   write(
     "tests/bdd/features/student/a.feature",
     featureWith([rule("0001", "The reader shall show a footer.", "the footer is shown in bold"), rule("0002", "The reader shall list quizzes on a wall.", "the quizzes are listed")])
   );
   commitAll("Tidy the live menus");
-  merge("release/1.0.1", 12, "Release 1.0.1", () => write("apps/reader/src/version.ts", "export const version = '1.0.1';\n"));
+  merge("release/1.0.1", 12, "Release 1.0.1", () => write("src/apps/reader/src/version.ts", "export const version = '1.0.1';\n"));
   write("package.json", "{}\n");
   commitAll("chore: bump eslint (#13)");
   return dir;

@@ -1,5 +1,6 @@
 packages:
   - "src/**"
+  - "!src/course/types/types"
 
 allowBuilds:
   esbuild: true

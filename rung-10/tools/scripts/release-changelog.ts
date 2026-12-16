@@ -12,8 +12,8 @@
  * back to main and are left out. A first-parent commit with neither is listed as not
  * from a pull request, because nobody reviewed it.
  *
- * The section comes from the paths a pull request changed (apps/reader is the Reader,
- * packages/jsr the Shared Packages, deploy and .github Infrastructure, tests, scripts and
+ * The section comes from the paths a pull request changed (src/apps/reader is the Reader,
+ * src/course, src/ui, src/services and src/platform the shared packages, deploy and .github Infrastructure, tests, scripts and
  * guides Development), and the heading from its Conventional Commits type: feat is a
  * Feature, fix and perf a Fix, `!` or "BREAKING CHANGE" a Breaking Change, anything else
  * a Chore. A trailing parenthesis of harness artefacts in the title, `(axe, dom)`, is

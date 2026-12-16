@@ -38,7 +38,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Fetch reference course
-        run: pnpm exec tsx tests/release/scripts/fetch-reference-course.ts
+        run: pnpm exec tsx tests/release/tools/scripts/fetch-reference-course.ts
 
       - name: Resolve the production release
         env:
@@ -54,14 +54,14 @@ jobs:
           echo "BASELINE_REF=$tag" >> "$GITHUB_ENV"
 
       - name: Generate baseline (production generator)
-        run: pnpm exec tsx tests/release/scripts/generate-baseline.ts "--ref=$BASELINE_REF"
+        run: pnpm exec tsx tests/release/tools/scripts/generate-baseline.ts "--ref=$BASELINE_REF"
 
       - name: Generate candidate (development generator)
-        run: pnpm exec tsx tests/release/scripts/generate-candidate.ts
+        run: pnpm exec tsx tests/release/tools/scripts/generate-candidate.ts
 
       - name: Compare artifacts
         run: >
-          pnpm exec tsx tests/release/scripts/compare-artifacts.ts
+          pnpm exec tsx tests/release/tools/scripts/compare-artifacts.ts
           --report=artifact-diff.json
 
       - name: Upload diff report
@@ -91,10 +91,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Fetch reference course
-        run: pnpm exec tsx tests/release/scripts/fetch-reference-course.ts
+        run: pnpm exec tsx tests/release/tools/scripts/fetch-reference-course.ts
 
       - name: Run benchmarks
-        run: pnpm exec tsx tests/release/scripts/performance-benchmark.ts --mode=all
+        run: pnpm exec tsx tests/release/tools/scripts/performance-benchmark.ts --mode=all
 
   smoke-tests:
     name: "Gate 6c: Smoke Tests"
@@ -120,7 +120,7 @@ jobs:
 
       - name: Run smoke tests against production
         run: >
-          pnpm exec tsx tests/release/scripts/smoke-test-preview.ts
+          pnpm exec tsx tests/release/tools/scripts/smoke-test-preview.ts
           --url=https://tutors.dev/course/deploy-preview-2--reference-course
 
   release-report:

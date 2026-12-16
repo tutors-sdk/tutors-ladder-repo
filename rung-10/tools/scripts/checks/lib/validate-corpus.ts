@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { applyFixes, joinPath, planFixes, validate, type FileSystemPort, type Finding, type Severity } from "../../../packages/jsr/course-rules/src/mod.ts";
+import { applyFixes, joinPath, planFixes, validate, type FileSystemPort, type Finding, type Severity } from "../../../../src/course/rules/src/mod.ts";
 
 /**
  * The pure half of the validate corpus check (scripts/checks/validate-corpus.ts, Rules 0758-0760): what

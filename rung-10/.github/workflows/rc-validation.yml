@@ -158,7 +158,7 @@ jobs:
       - name: Verify build outputs exist
         run: |
           echo "Checking build outputs..."
-          for app in apps/reader apps/catalogue apps/live apps/time; do
+          for app in src/apps/reader src/apps/catalogue src/apps/live src/apps/time; do
             if [ -d "$app/.svelte-kit" ]; then
               echo "OK: $app built successfully"
             else
@@ -272,7 +272,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Fetch reference course
-        run: pnpm exec tsx tests/release/scripts/fetch-reference-course.ts
+        run: pnpm exec tsx tests/release/tools/scripts/fetch-reference-course.ts
 
       - name: Resolve the production release
         env:
@@ -288,13 +288,13 @@ jobs:
           echo "BASELINE_REF=$tag" >> "$GITHUB_ENV"
 
       - name: Generate baseline (production generator)
-        run: pnpm exec tsx tests/release/scripts/generate-baseline.ts "--ref=$BASELINE_REF"
+        run: pnpm exec tsx tests/release/tools/scripts/generate-baseline.ts "--ref=$BASELINE_REF"
 
       - name: Generate candidate (development generator)
-        run: pnpm exec tsx tests/release/scripts/generate-candidate.ts
+        run: pnpm exec tsx tests/release/tools/scripts/generate-candidate.ts
 
       - name: Compare artifacts
-        run: pnpm exec tsx tests/release/scripts/compare-artifacts.ts --report=artifact-diff.json
+        run: pnpm exec tsx tests/release/tools/scripts/compare-artifacts.ts --report=artifact-diff.json
 
       - name: Upload diff report
         if: always()

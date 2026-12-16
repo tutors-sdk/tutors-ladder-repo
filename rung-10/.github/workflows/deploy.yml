@@ -36,8 +36,8 @@ on:
     paths:
       - deploy/k8s/overlays/*/kustomization.yaml
       - release/deployed.json
-      - scripts/checks/deploy-pins.ts
-      - scripts/checks/lib/registry.ts
+      - tools/scripts/checks/deploy-pins.ts
+      - tools/scripts/checks/lib/registry.ts
       - .github/workflows/deploy.yml
   push:
     branches: [main]

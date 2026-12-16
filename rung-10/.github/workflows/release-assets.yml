@@ -82,7 +82,7 @@ jobs:
           mkdir -p sums
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.SHA256SUMS' --dir sums
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' > assets.txt
-          node scripts/release/release-manifest.mjs write sums assets.txt tutors-release.json \
+          node tools/scripts/release/release-manifest.mjs write sums assets.txt tutors-release.json \
             "$TAG" "$(git rev-parse HEAD)" "$GITHUB_REPOSITORY"
           gh release upload "$TAG" tutors-release.json --repo "$GITHUB_REPOSITORY" --clobber
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/tutors-release.json"

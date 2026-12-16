@@ -15,20 +15,20 @@ Feature: CHANGELOG hint check
   Rule: When a pull request changes the production dependencies of an app or a package, changes a Dockerfile instruction, or adds an error or warning log call, tutors shall require the sbom, image-manifest or logs CHANGELOG hint that change moves.
 
     Scenario: A new dependency in the reader requires sbom
-      Given a pull request that adds "@supabase/supabase-js" to the dependencies of "apps/reader/package.json"
+      Given a pull request that adds "@supabase/supabase-js" to the dependencies of "src/apps/reader/package.json"
       When the CHANGELOG hint is checked
       Then the required hints shall be "sbom"
 
     Scenario: A Dockerfile instruction requires image-manifest and a new error log requires logs
       Given a pull request that adds a HEALTHCHECK instruction to "Dockerfile"
-      And a pull request that adds a log.error call to "apps/reader/src/routes/api/locks/+server.ts"
+      And a pull request that adds a log.error call to "src/apps/reader/src/routes/api/locks/+server.ts"
       When the CHANGELOG hint is checked
       Then the required hints shall be "logs, image-manifest"
 
     Scenario: Dev dependencies, Dockerfile comments and tests require nothing
-      Given a pull request that adds "vitest" to the devDependencies of "apps/reader/package.json"
+      Given a pull request that adds "vitest" to the devDependencies of "src/apps/reader/package.json"
       And a pull request that edits a comment in "Dockerfile"
-      And a pull request that adds a log.error call to "apps/reader/src/lib/locks.test.ts"
+      And a pull request that adds a log.error call to "src/apps/reader/src/lib/locks.test.ts"
       When the CHANGELOG hint is checked
       Then no hint shall be required
 
@@ -37,27 +37,27 @@ Feature: CHANGELOG hint check
 
     Scenario: The missing artefact joins the title's hint
       Given a pull request titled "fix(reader): check the educator on the server (persistence)"
-      And a pull request that adds "@supabase/supabase-js" to the dependencies of "apps/reader/package.json"
+      And a pull request that adds "@supabase/supabase-js" to the dependencies of "src/apps/reader/package.json"
       When the CHANGELOG hint is checked
       Then the title shall become "fix(reader): check the educator on the server (persistence, sbom)"
 
     Scenario: A hint in the CHANGELOG line moves to the title with the missing artefact
       Given a pull request titled "fix(reader): check the educator on the server"
       And its body has the CHANGELOG line "- [x] CHANGELOG: `Locks are checked on the server (persistence)`"
-      And a pull request that adds "@supabase/supabase-js" to the dependencies of "apps/reader/package.json"
+      And a pull request that adds "@supabase/supabase-js" to the dependencies of "src/apps/reader/package.json"
       When the CHANGELOG hint is checked
       Then the title shall become "fix(reader): check the educator on the server (persistence, sbom)"
 
     Scenario: A complete hint in the CHANGELOG line moves to the title, where the release changelog reads it
       Given a pull request titled "chore(reader): bump the Supabase client"
       And its body has the CHANGELOG line "- [x] CHANGELOG: `Supabase client 2.118 (sbom)`"
-      And a pull request that adds "@supabase/supabase-js" to the dependencies of "apps/reader/package.json"
+      And a pull request that adds "@supabase/supabase-js" to the dependencies of "src/apps/reader/package.json"
       When the CHANGELOG hint is checked
       Then the title shall become "chore(reader): bump the Supabase client (sbom)"
 
     Scenario: A title that already declares the artefact is left alone
       Given a pull request titled "fix(reader): check the educator on the server (sbom, persistence)"
-      And a pull request that adds "@supabase/supabase-js" to the dependencies of "apps/reader/package.json"
+      And a pull request that adds "@supabase/supabase-js" to the dependencies of "src/apps/reader/package.json"
       When the CHANGELOG hint is checked
       Then the title shall stay as it is
 

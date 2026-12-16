@@ -5,7 +5,7 @@
 -- "relation does not exist". Applied after supabase-baseline.sql and before
 -- version a's migrations, unless --snapshot supplies the real schema.
 --
--- Shapes follow the row types in the monorepo (packages/jsr/types/src/rows.ts)
+-- Shapes follow the row types in the monorepo (src/course/types/src/rows.ts)
 -- and the unique keys follow its upserts' onConflict targets. Tables with no
 -- row type there (tutors-connect-profiles, assignments, ...) are left out until
 -- a migration needs them. When the schema moves into migrations, drop this file.

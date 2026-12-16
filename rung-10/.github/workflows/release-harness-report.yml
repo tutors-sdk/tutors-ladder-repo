@@ -29,7 +29,7 @@ name: Release Harness Report
 # guides/Release-Strategy.md#the-harness-verdict-on-the-release-pr.
 #
 # Everything read from the harness is data. Inputs and the report reach the shell
-# only through env, and the comment text is escaped by scripts/release-report-comment.ts.
+# only through env, and the comment text is escaped by tools/scripts/release-report-comment.ts.
 
 on:
   workflow_dispatch:
@@ -63,7 +63,7 @@ concurrency:
 
 env:
   HARNESS_REPO: tutors-sdk/tutors-release-harness
-  # Minutes to wait for the harness run to finish; WAIT_MINUTES in scripts/release-report-comment.ts.
+  # Minutes to wait for the harness run to finish; WAIT_MINUTES in tools/scripts/release-report-comment.ts.
   WAIT_MINUTES: "45"
 
 jobs:

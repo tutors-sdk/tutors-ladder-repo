@@ -13,8 +13,8 @@ import {
   parseSentiment,
   parseSharing,
   SENTIMENTS
-} from "../../../packages/jsr/types/src/index.ts";
-import { COURSE_SENTIMENT_IDS, loCompositeTypes, simpleTypes } from "../../../packages/jsr/model/src/types/index.ts";
+} from "../../../src/course/types/src/index.ts";
+import { COURSE_SENTIMENT_IDS, loCompositeTypes, simpleTypes } from "../../../src/course/model/src/types/index.ts";
 import { REPO_ROOT } from "../../../scripts/checks/lib/repo.ts";
 
 describe("@tutors/tutors-types vocabularies", () => {
@@ -80,7 +80,7 @@ describe("@tutors/tutors-types presence sharing", () => {
 describe("@tutors/tutors-types type checks", () => {
   it("compiles strictly, without DOM types, and matches the shapes model-lib, time-lib and connect use today", () => {
     const fixture = resolve(REPO_ROOT, "tests/unit/types/fixtures/compat.ts");
-    const program = ts.createProgram([resolve(REPO_ROOT, "packages/jsr/types/src/index.ts"), fixture], {
+    const program = ts.createProgram([resolve(REPO_ROOT, "src/course/types/src/index.ts"), fixture], {
       strict: true,
       noEmit: true,
       target: ts.ScriptTarget.ES2022,
@@ -91,7 +91,7 @@ describe("@tutors/tutors-types type checks", () => {
       types: [],
       skipLibCheck: true,
       // connect's types import model-lib by name; point it at the type files, not the markdown runtime.
-      paths: { "@tutors/tutors-model-lib": [resolve(REPO_ROOT, "packages/jsr/model/src/types/index.ts")] }
+      paths: { "@tutors/tutors-model-lib": [resolve(REPO_ROOT, "src/course/model/src/types/index.ts")] }
     });
     const diagnostics = ts.getPreEmitDiagnostics(program).map((d) => ts.flattenDiagnosticMessageText(d.messageText, "\n"));
     expect(diagnostics).toEqual([]);

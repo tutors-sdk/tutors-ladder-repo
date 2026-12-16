@@ -1,7 +1,7 @@
 /**
- * API Surface Tracker for Tutors JSR Packages
+ * API Surface Tracker for Tutors workspace packages
  *
- * Extracts all public exports from JSR library packages and generates
+ * Extracts all public exports from shared workspace packages and generates
  * deterministic API report files. Inspired by @microsoft/api-extractor
  * but works directly with TypeScript sources that import with `.ts` extensions (no .d.ts needed).
  *
@@ -10,25 +10,25 @@
  *   pnpm api-report:check    # Check that reports are up to date (CI mode)
  *
  * Tracked packages:
- *   - @tutors/tutors-model-lib (packages/jsr/model)
- *   - @tutors/tutors-gen-lib   (packages/jsr/gen)
- *   - @tutors/course-rules     (packages/jsr/course-rules)
- *   - @tutors/tutors-time-lib  (packages/jsr/time)
- *   - @tutors/tutors-types     (packages/jsr/types)
- *   - @tutors/identity         (packages/jsr/identity)
- *   - @tutors/realtime         (packages/jsr/realtime)
+ *   - @tutors/tutors-model-lib (src/course/model)
+ *   - @tutors/tutors-gen-lib   (src/course/generator)
+ *   - @tutors/course-rules     (src/course/rules)
+ *   - @tutors/tutors-time-lib  (src/services/time)
+ *   - @tutors/tutors-types     (src/course/types)
+ *   - @tutors/identity         (src/platform/identity)
+ *   - @tutors/realtime         (src/services/community/realtime)
  */
 
 import * as fs from "fs";
 import * as path from "path";
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "../..");
 const ETC_DIR = path.join(ROOT, "etc");
 
 // ---- Configuration ----
 
 interface PackageConfig {
-  /** JSR package name */
+  /** Workspace package name */
   name: string;
   /** Directory relative to repo root */
   dir: string;
@@ -41,43 +41,43 @@ interface PackageConfig {
 const TRACKED_PACKAGES: PackageConfig[] = [
   {
     name: "@tutors/identity",
-    dir: "packages/jsr/identity",
+    dir: "src/platform/identity",
     entry: "src/index.ts",
     reportFile: "identity.api.md",
   },
   {
     name: "@tutors/realtime",
-    dir: "packages/jsr/realtime",
+    dir: "src/services/community/realtime",
     entry: "src/index.ts",
     reportFile: "realtime.api.md",
   },
   {
     name: "@tutors/tutors-model-lib",
-    dir: "packages/jsr/model",
+    dir: "src/course/model",
     entry: "src/tutors.ts",
     reportFile: "tutors-model-lib.api.md",
   },
   {
     name: "@tutors/tutors-gen-lib",
-    dir: "packages/jsr/gen",
+    dir: "src/course/generator",
     entry: "src/tutors.ts",
     reportFile: "tutors-gen-lib.api.md",
   },
   {
     name: "@tutors/course-rules",
-    dir: "packages/jsr/course-rules",
+    dir: "src/course/rules",
     entry: "src/mod.ts",
     reportFile: "course-rules.api.md",
   },
   {
     name: "@tutors/tutors-time-lib",
-    dir: "packages/jsr/time",
+    dir: "src/services/time",
     entry: "src/index.ts",
     reportFile: "tutors-time-lib.api.md",
   },
   {
     name: "@tutors/tutors-types",
-    dir: "packages/jsr/types",
+    dir: "src/course/types",
     entry: "src/index.ts",
     reportFile: "tutors-types.api.md",
   },

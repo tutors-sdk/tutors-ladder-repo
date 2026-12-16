@@ -2,9 +2,9 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv/dist/2020.js";
 import standalone from "ajv/dist/standalone/index.js";
-import { TUTORS_JSON_SCHEMA } from "../packages/jsr/types/src/tutors-json.ts";
+import { TUTORS_JSON_SCHEMA } from "../../src/course/types/src/tutors-json.ts";
 
-export const validatorSchemaPath = fileURLToPath(new URL("../apps/validator/src/lib/course-schema.js", import.meta.url));
+export const validatorSchemaPath = fileURLToPath(new URL("../../src/apps/validator/src/lib/course-schema.js", import.meta.url));
 
 /** Compile at build time so course validation works under CSP without unsafe-eval. */
 export function validatorSchemaText(): string {

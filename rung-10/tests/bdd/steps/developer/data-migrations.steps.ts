@@ -109,7 +109,7 @@ describeFeature(feature, ({ Rule }) => {
               await supabase.rpc("${fn}", { ${wrong}: c, p_student_id: s, p_lo_id: l, p_lo_type: t, p_day: d });
               await supabase.from("${table}").select("*");`;
             expect(right).toBe("p_course_id");
-            findings = accessFindings(dataAccessIn("apps/reader/src/lib/example.ts", source), catalog, []);
+            findings = accessFindings(dataAccessIn("src/apps/reader/src/lib/example.ts", source), catalog, []);
           }
         );
         Then("the findings name the argument names of {string} and the missing table {string}", (_ctx, fn: string, table: string) => {

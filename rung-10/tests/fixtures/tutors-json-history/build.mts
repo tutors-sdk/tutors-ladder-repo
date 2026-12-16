@@ -33,9 +33,9 @@ for (const [version, ref] of releases) {
   const work = mkdtempSync(join(tmpdir(), "tutors-history-"));
   const tree = join(work, "tree");
   mkdirSync(tree);
-  execFileSync("git", ["archive", "--format=tar", "-o", join(work, "tree.tar"), ref, "packages/jsr"], { cwd: repo });
+  execFileSync("git", ["archive", "--format=tar", "-o", join(work, "tree.tar"), ref, "src/course"], { cwd: repo });
   execFileSync("tar", ["-xf", "../tree.tar"], { cwd: tree });
-  const lib = await bundleTutorsAt(tree, "packages/jsr/gen/src/tutors.ts", join(work, "gen.mjs"));
+  const lib = await bundleTutorsAt(tree, "src/course/generator/src/tutors.ts", join(work, "gen.mjs"));
   const gen = await import(pathToFileURL(lib).href);
   // A dot-free folder: older releases took lab step ids from the first "." in the absolute path.
   const root = join(work, "synthetic-course");

@@ -87,4 +87,4 @@ Feature: tutors validate holds on real courses
 
     Scenario: The template and the package agree
       Given the netlify.toml that tutors writes
-      Then its tutors range shall admit the version in packages/npm/tutors/package.json
+      Then its tutors range shall admit the version in src/apps/cli/npm/tutors/package.json

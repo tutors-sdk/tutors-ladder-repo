@@ -59,12 +59,12 @@ jobs:
 
       - name: Create .env for SvelteKit apps
         run: |
-          for dir in apps/reader apps/catalogue apps/live apps/time; do
+          for dir in src/apps/reader src/apps/catalogue src/apps/live src/apps/time; do
             cp .env.example "$dir/.env"
           done
 
       - name: Sync SvelteKit apps
-        run: pnpm -r --filter "./apps/**" exec svelte-kit sync
+        run: pnpm -r --filter "./src/apps/**" exec svelte-kit sync
 
       - name: Run Vitest with no retries
         run: pnpm exec vitest run --retry=0 --reporter=default --reporter=json --outputFile=reports/vitest-nightly.json
@@ -207,12 +207,12 @@ jobs:
 
       - name: Create .env for SvelteKit apps
         run: |
-          for dir in apps/reader apps/catalogue apps/live apps/time; do
+          for dir in src/apps/reader src/apps/catalogue src/apps/live src/apps/time; do
             cp .env.example "$dir/.env"
           done
 
       - name: Sync SvelteKit apps
-        run: pnpm -r --filter "./apps/**" exec svelte-kit sync
+        run: pnpm -r --filter "./src/apps/**" exec svelte-kit sync
 
       - name: Unit and property suites under UTC, Europe/Dublin, Pacific/Auckland
         run: pnpm test:tz
@@ -453,12 +453,12 @@ jobs:
 
       - name: Create .env for SvelteKit apps
         run: |
-          for dir in apps/reader apps/catalogue apps/live apps/time; do
+          for dir in src/apps/reader src/apps/catalogue src/apps/live src/apps/time; do
             cp .env.example "$dir/.env"
           done
 
       - name: Sync SvelteKit apps
-        run: pnpm -r --filter "./apps/**" exec svelte-kit sync
+        run: pnpm -r --filter "./src/apps/**" exec svelte-kit sync
 
       # Rule 0116: Stryker mutates every package source file in place and runs the unit, BDD and
       # contract suites against each mutant (stryker.nightly.config.json).

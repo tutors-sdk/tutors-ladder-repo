@@ -4,8 +4,8 @@ Feature: The tutors program on npm
   I want the one tutors program from npm, as `npx tutors`
   So that a course builds and validates with the tools that come with Node, as JSR and Deno are retired
 
-  Issue #640, the single-runtime move proposed in #574 (section 7 of its REPO_STRUCTURE_PLAN.md). packages/npm/tutors
-  bundles packages/jsr/tutors-cli, the program Rule 0777 describes, with the Tutors libraries it is made of; every
+  Issue #640, the single-runtime move proposed in #574 (section 7 of its REPO_STRUCTURE_PLAN.md). src/apps/cli/npm/tutors
+  bundles src/apps/cli, the program Rule 0777 describes, with the Tutors libraries it is made of; every
   other package it imports is an npm dependency. The release's single executables (Rule 0778) are the same program,
   and the JSR names forward to it (Rule 0807).
 
@@ -63,16 +63,16 @@ Feature: The tutors program on npm
       And after publishing it installs that version from the registry and runs it
 
   @rule-0806 @ears-ubiquitous
-  Rule: Tutors shall build, test and release its course tools with Node alone, with no Deno configuration, no npm: or jsr: import in their sources, and Deno set up only to publish the JSR forwarding packages.
+  Rule: Tutors shall build, test and release its course tools with Node alone, with no Deno configuration or npm: or jsr: imports.
 
     Scenario: No Deno configuration is left
       Given the repository's tracked files
-      Then none is a deno.json, deno.lock or .dvmrc outside packages/jsr-forward
+      Then none is a deno.json, deno.lock or .dvmrc
 
-    Scenario: The course tools import packages by their npm names
-      Given the sources of the packages in packages/jsr
+    Scenario: Course tools import packages by their npm names
+      Given the repository's tracked source files
       Then none imports an "npm:" or "jsr:" specifier
 
-    Scenario: Only the JSR forwarding job sets up Deno
+    Scenario: No workflow sets up Deno
       Given every workflow and action in the repository
-      Then only the npm publish workflow's JSR job sets up Deno
+      Then none sets up Deno

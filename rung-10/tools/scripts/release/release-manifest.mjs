@@ -92,11 +92,11 @@ if (process.argv[1]?.endsWith("release-manifest.mjs")) {
       tag,
       commit,
       repository,
-      program: versionOf("packages/npm/tutors/package.json"),
+      program: versionOf("src/apps/cli/npm/tutors/package.json"),
       node: readFileSync(".nvmrc", "utf8").trim(),
       sums,
       assets: readFileSync(assetsFile, "utf8").split("\n").filter(Boolean),
-      targets: JSON.parse(readFileSync("packages/jsr/tutors-cli/targets.json", "utf8"))
+      targets: JSON.parse(readFileSync("src/apps/cli/targets.json", "utf8"))
     });
     writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`);
     process.stdout.write(`${out}: ${manifest.parts.length} parts of ${tag}\n`);

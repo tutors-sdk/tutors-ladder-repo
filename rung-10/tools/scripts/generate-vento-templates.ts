@@ -1,5 +1,5 @@
 /**
- * Writes packages/jsr/gen/src/templates/vento-templates.ts from the .vto files beside it, so the
+ * Writes src/course/generator/src/templates/vento-templates.ts from the .vto files beside it, so the
  * static generator (tutors-lite) renders with the templates of its own release. A published JSR or
  * npm package cannot read sibling files by path, which is why they ship as a module.
  *
@@ -12,8 +12,8 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { REPO_ROOT } from "./checks/lib/repo.ts";
 
-export const VENTO_DIR = join(REPO_ROOT, "packages/jsr/gen/src/templates/vento");
-export const VENTO_MODULE = join(REPO_ROOT, "packages/jsr/gen/src/templates/vento-templates.ts");
+export const VENTO_DIR = join(REPO_ROOT, "src/course/generator/src/templates/vento");
+export const VENTO_MODULE = join(REPO_ROOT, "src/course/generator/src/templates/vento-templates.ts");
 
 function vtoFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -77,7 +77,7 @@ describeFeature(feature, ({ Rule }) => {
       CARDS_FEATURE,
       `@ui @reader\nFeature: Cards\n\n${rule("0003", "@ears-ubiquitous", "The reader shall show each resource card with its title.", "A card shows its title", ["When a student opens a topic", "Then each card shows its title"])}`
     );
-    write("apps/reader/tests/e2e/cards.spec.ts", 'test("A card shows its title", { tag: "@rule-0003" }, async () => {});\n');
+    write("src/apps/reader/tests/e2e/cards.spec.ts", 'test("A card shows its title", { tag: "@rule-0003" }, async () => {});\n');
     write("tests/bdd/ears-audit-baseline.txt", "# baseline\n");
   };
   const build = (since?: string) => {
