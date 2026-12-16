@@ -1,0 +1,29 @@
+# Default owners for everything in the repo
+* @tutors-sdk/maintainers
+
+# Applications
+/apps/reader/ @tutors-sdk/maintainers
+/apps/catalogue/ @tutors-sdk/maintainers
+/apps/live/ @tutors-sdk/maintainers
+/apps/time/ @tutors-sdk/maintainers
+
+# Foundation packages
+/packages/jsr/ @tutors-sdk/maintainers
+
+# Svelte packages
+/packages/svelte/ @tutors-sdk/maintainers
+
+# Infrastructure and CI
+/.github/ @tutors-sdk/maintainers
+/netlify.toml @tutors-sdk/maintainers
+
+# Release claims: what a release tells the release harness it meant to change.
+# A claim waives a difference the harness would otherwise fail on.
+/release/claims.yaml @tutors-sdk/maintainers
+/tests/conformance/shipped-contract-migrations.txt @tutors-sdk/maintainers
+
+# The release standard work. A change is a pull request citing the 5 Whys behind it.
+/release/SOP.md @tutors-sdk/maintainers
+
+# Security-sensitive files
+SECURITY.md @tutors-sdk/maintainers

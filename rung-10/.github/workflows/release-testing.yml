@@ -1,0 +1,154 @@
+name: Release Testing
+
+on:
+  push:
+    branches: ["rc/**"]
+  workflow_dispatch:
+    inputs:
+      baseline_version:
+        description: "Release tag whose generator is the baseline (e.g., v17.1.0)"
+        required: false
+        default: "latest"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-testing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  artifact-regression:
+    name: "Gate 6a: Artifact Regression"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch reference course
+        run: pnpm exec tsx tests/release/scripts/fetch-reference-course.ts
+
+      - name: Resolve the production release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ github.event.inputs.baseline_version || 'latest' }}
+        run: |
+          if [ -z "$WANTED" ] || [ "$WANTED" = "latest" ]; then
+            tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          else
+            tag="$WANTED"
+          fi
+          git fetch --no-tags --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          echo "BASELINE_REF=$tag" >> "$GITHUB_ENV"
+
+      - name: Generate baseline (production generator)
+        run: pnpm exec tsx tests/release/scripts/generate-baseline.ts "--ref=$BASELINE_REF"
+
+      - name: Generate candidate (development generator)
+        run: pnpm exec tsx tests/release/scripts/generate-candidate.ts
+
+      - name: Compare artifacts
+        run: >
+          pnpm exec tsx tests/release/scripts/compare-artifacts.ts
+          --report=artifact-diff.json
+
+      - name: Upload diff report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: artifact-diff
+          path: artifact-diff.json
+
+  performance-benchmark:
+    name: "Gate 6b: Performance Benchmark"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch reference course
+        run: pnpm exec tsx tests/release/scripts/fetch-reference-course.ts
+
+      - name: Run benchmarks
+        run: pnpm exec tsx tests/release/scripts/performance-benchmark.ts --mode=all
+
+  smoke-tests:
+    name: "Gate 6c: Smoke Tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run smoke tests against production
+        run: >
+          pnpm exec tsx tests/release/scripts/smoke-test-preview.ts
+          --url=https://tutors.dev/course/deploy-preview-2--reference-course
+
+  release-report:
+    name: "Release Readiness Report"
+    needs: [artifact-regression, performance-benchmark, smoke-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check gate results
+        run: |
+          echo "## Release Testing Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Gate | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Artifact Regression | ${{ needs.artifact-regression.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Performance Benchmark | ${{ needs.performance-benchmark.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Smoke Tests | ${{ needs.smoke-tests.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [[ "${{ needs.artifact-regression.result }}" == "failure" ]] || \
+             [[ "${{ needs.smoke-tests.result }}" == "failure" ]]; then
+            echo "RELEASE BLOCKED: Critical gates failed" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+          if [[ "${{ needs.performance-benchmark.result }}" == "failure" ]]; then
+            echo "WARNING: Performance regression detected — review before release" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "All release gates passed" >> $GITHUB_STEP_SUMMARY

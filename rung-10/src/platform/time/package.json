@@ -1,0 +1,13 @@
+{
+  "name": "@tutors/tutors-time-lib",
+  "version": "5.3.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.118.0"
+  }
+}

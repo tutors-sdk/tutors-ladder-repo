@@ -1,0 +1,12 @@
+node_modules/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+.svelte-kit/
+build/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store

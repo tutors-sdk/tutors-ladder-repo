@@ -1,0 +1,44 @@
+import * as fs from "node:fs";
+import {  getIconType, loBackgroundColour, loBorderColour } from "./styles.ts";
+import vento from "ventojs";
+import autoTrim from "ventojs/plugins/auto_trim.js";
+import type { Environment } from "ventojs/src/environment.js";
+import { generateCrumbLink, generateImg, generateLink, generateRefLink, generateVideoLink, panoptoEmbedUrl, panoptoViewerUrl, tocLink, wallLink } from "./utils.ts";
+
+let env:Environment;
+
+export function initTemplateEngine(folder:string) {
+  env = vento({
+    dataVarname: "it",
+    autoDataVarname: true,
+    includes: `${folder}/vento`,
+    autoescape: false
+  });
+  env.filters.iconType = getIconType;
+  env.filters.loBorderColour = loBorderColour;
+  env.filters.loBackgroundColour = loBackgroundColour;
+
+  env.filters.generateLink = generateLink;
+  env.filters.generateImg = generateImg;
+  env.filters.generateRefLink = generateRefLink;
+  env.filters.generateCrumbLink =  generateCrumbLink;
+  env.filters.wallLink = wallLink;
+  env.filters.generateVideoLink = generateVideoLink;
+  env.filters.panoptoEmbedUrl = panoptoEmbedUrl;
+  env.filters.panoptoViewerUrl = panoptoViewerUrl;
+  env.filters.tocLink = tocLink;
+
+  env.use(autoTrim());
+}
+
+function writeFile(folder: string, filename: string, contents: string): void {
+  if (!fs.existsSync(folder)) {
+    fs.mkdirSync(folder, { recursive: true });
+  }
+  return fs.writeFileSync(folder + "/" + filename, contents);
+}
+
+export async function publishTemplate(path: string, file: string, template: string, lo: any) {
+  const result = await env.run(`${template}.vto`, { lo: lo });
+  writeFile(path, file, result.content);
+}
