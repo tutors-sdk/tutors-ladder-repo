@@ -12,7 +12,7 @@
  * - a Gherkin step is a `test` of its own, so a scenario that renders in `When` and asserts
  *   in `Then` would have its DOM thrown away in between.
  *
- * So `components.test.ts` registers `afterEach(cleanup)` and `reader.steps.ts` registers
+ * So `reader.test.ts` registers `afterEach(cleanup)` and the step files register
  * `AfterEachScenario(cleanup)`. Putting it here would silently break every scenario, and the
  * failure — "unable to find an element" one step after rendering it — points nowhere near
  * the cause.

@@ -23,7 +23,7 @@
  * there are three tests here and not thirty. An end-to-end suite that re-tests what a
  * component test already proved buys nothing and is paid for on every commit.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.ts";
 
 test("the course home page loads and offers its top-level cards", async ({ page }) => {
   await page.goto("/");

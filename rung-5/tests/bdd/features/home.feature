@@ -3,8 +3,8 @@ Feature: Open a course at its home page in a browser
   The second consumer of tutors.json, first step. Rungs 2 and 3 said the format is the
   product and the static site is merely its first reader; this is the claim being cashed,
   one page at a time. Nothing in these Rules mentions a folder, because the reader has
-  never seen one — and nothing here navigates anywhere yet, because there is only the
-  home page. Navigation is rung 5.
+  never seen one. These Rules are about arriving; following the cards from here is
+  navigation.feature's, from rung 5.
 
   @rule-0014 @ears-event-driven
   Rule: When the reader starts, the reader shall fetch the course document once and render the course home page.
@@ -30,7 +30,7 @@ Feature: Open a course at its home page in a browser
     Scenario: the document is not there
       Given a server with no course document
       When a reader opens the reader
-      Then the course route shall reject with "404 Not Found"
+      Then the course route shall reject with "status 404"
       And no course content shall be rendered
 
   @rule-0016 @ears-state-driven
