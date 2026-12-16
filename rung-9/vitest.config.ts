@@ -24,14 +24,14 @@ import coverageFloors from "./reports/coverage-floors.json" with { type: "json" 
  * they run in the `component` project. The split is by what a test *needs*, never by what
  * it is *about*.
  */
-const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+export const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /**
  * `$app/*` only exists inside a SvelteKit build; see tests/support/sveltekit-app.ts. Each name is
  * matched exactly: Vite's string aliases also match a prefix, which would send `$app/env/public` to
  * the stand-in for `$app/env`.
  */
-const appModules = [
+export const appModules = [
   { find: /^\$app\/env$/, replacement: here("tests/support/sveltekit-app.ts") },
   { find: /^\$app\/env\/public$/, replacement: here("tests/support/app-env-public.ts") },
   { find: /^\$app\/env\/private$/, replacement: here("tests/support/app-env-private.ts") },

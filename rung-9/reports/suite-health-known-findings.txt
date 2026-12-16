@@ -9,3 +9,8 @@
 # network ends. It is the one signed-in page where the wait works; it stays listed so that a second
 # one is noticed.
 networkidle: tests/e2e/signed-in/locks.spec.ts :: the sign-in page has no axe violation
+
+# Known bugs, each a property test declared with `.fails` (tools/scripts/checks/ladder-lessons.ts):
+# it states what should happen and fails while src/ (rung 8's, unchanged here) does otherwise.
+known-failure: tests/fuzz/quiz.fuzz.test.ts :: tutors validate names a first question that has options and an answer but no question text
+known-failure: tests/fuzz/notebook.fuzz.test.ts :: builds the rest of the course when a notebook's file is not a notebook

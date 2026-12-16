@@ -18,6 +18,10 @@
  *   crlf            A golden input with Windows line endings fails a byte-for-byte comparison on every
  *                   other checkout. It has bitten twice: rungs 2 to 4 before the root .gitattributes,
  *                   and rung 8's golden tutors.json after it, written by a tool on Windows.
+ *   known-failure   A test declared with `.fails` states what should happen and passes while it does
+ *                   not: a bug a check found in src/, which this rung records and does not fix. Each is
+ *                   listed in the known findings, so the list of known bugs is the baseline's, and it
+ *                   only shrinks.
  *
  * Findings have the suite-health shape, `<kind>: <file> :: <detail>`, and share its baseline,
  * reports/suite-health-known-findings.txt, which may only shrink.
@@ -27,7 +31,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT, readText, toPosix, walk } from "./lib/repo.ts";
 
-export type LessonKind = "networkidle" | "project-order" | "slow-test" | "crlf";
+export type LessonKind = "networkidle" | "project-order" | "slow-test" | "crlf" | "known-failure";
 
 export interface Lesson {
   kind: LessonKind;
@@ -164,6 +168,25 @@ export function lintLineEndings(root: string = REPO_ROOT): Lesson[] {
     .sort((a, b) => a.file.localeCompare(b.file));
 }
 
+/** A test declared with `.fails`: a known bug, stated as it should behave. */
+export function lintKnownFailures(root: string = REPO_ROOT): Lesson[] {
+  const files = walk(join(root, "tests"), (name) => /\.(test|steps|spec)\.ts$/.test(name)).filter((path) => !toPosix(path, root).includes("/fixtures/"));
+  return files.flatMap((path) => {
+    const file = toPosix(path, root);
+    const source = ts.createSourceFile(file, readText(path), ts.ScriptTarget.Latest, true);
+    const found: Lesson[] = [];
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && /^(it|test)\.fails$/.test(node.expression.getText(source))) {
+        const first = node.arguments[0];
+        found.push({ kind: "known-failure", file, detail: first && (ts.isStringLiteral(first) || ts.isNoSubstitutionTemplateLiteral(first)) ? first.text : "(untitled)" });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return found;
+  });
+}
+
 export function lintLessons(root: string = REPO_ROOT): Lesson[] {
-  return [...lintNetworkIdle(root), ...lintProjectOrder(undefined, root), ...lintSlowTests(root), ...lintLineEndings(root)];
+  return [...lintNetworkIdle(root), ...lintProjectOrder(undefined, root), ...lintSlowTests(root), ...lintLineEndings(root), ...lintKnownFailures(root)];
 }
