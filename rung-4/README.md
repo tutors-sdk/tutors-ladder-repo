@@ -2,6 +2,21 @@
 
 Rung 4 is the first browser rung. A SvelteKit reader fetches `tutors.json` over HTTP and renders a course home page using Skeleton, Tailwind and the small set of Tutors UI components that page needs. It can load different courses. Cards do not navigate until rung 5.
 
+## Ladder status
+
+| Rung | Focus | Status |
+|---|---|---|
+| 1 | Course folders become a static website | Completed |
+| 2 | `tutors.json` contract and course validation | Completed |
+| 3 | Workspace packages and dependency boundaries | Completed |
+| 4 | Skeleton reader and course home page | Completed |
+| 5 | Typed routes for learning-object cards | Not completed |
+| 6 | Themes, settings, course tree and calendar | Not completed |
+| 7 | Account, server and database | Not completed |
+| 8 | Live and dynamic learning objects | Not completed |
+| 9 | Quality gates and assurance checks | Not completed |
+| 10 | Complete Tutors system in the target structure | Completed |
+
 ## Run the reader
 
 ```bash

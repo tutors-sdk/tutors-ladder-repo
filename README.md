@@ -7,6 +7,13 @@ folder, `properties.yaml`. This repository is the inside, introduced one rung at
 rung is a complete, working Tutors monorepo in its own right — you can clone it, install it,
 run it, and read all of it. Each rung adds one idea, and the directory it earns.
 
+This ladder focuses on how the `src/` folder is organized and grows toward the rung-10 target.
+QA, deployment and operational structure receive only limited consideration so far; the
+top-level folders shown below are a proposal for those areas, not a fully worked-out plan.
+The target is influenced by the
+[Tutors repository structure proposal](https://github.com/tutors-sdk/tutors-mono-repo/blob/main/docs/REPO-STRUCTURE-PROPOSAL.md),
+but this ladder's revised structure supersedes that document for the organization explored here.
+
 The climb ends where the real repository begins: able to open a pull request against
 [tutors-mono-repo](https://github.com/tutors-sdk/tutors-mono-repo).
 
@@ -14,17 +21,19 @@ The climb ends where the real repository begins: able to open a pull request aga
 
 | | Rung | Theme | Status |
 |---|---|---|---|
-| 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | drafted |
-| 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | drafted |
-| 3 | [`rung-3/`](./rung-3) | **A workspace, and the boundaries that earn it.** Six packages, one door each, and the gates that keep the graph honest | drafted |
-| 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | drafted |
+| 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | Completed |
+| 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | Completed |
+| 3 | [`rung-3/`](./rung-3) | **A workspace, and the boundaries that earn it.** Five packages, one door each, and the gates that keep the graph honest | Completed |
+| 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | Completed |
+| 5 | — | **Every card navigates.** Typed routes for learning-object kinds and the fuller component framework | Not completed |
+| 6 | — | **The reader grows up.** Themes, settings, course tree and calendar | Not completed |
+| 7 | — | **An account, a server and a database.** Platform services and persistence | Not completed |
+| 8 | — | **Live learning objects.** Quizzes, notebooks and other dynamic content | Not completed |
+| 9 | — | **Assurance about the assurance.** Quality gates, mutation and conformance checks | Not completed |
+| 10 | [`rung-10/`](./rung-10) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
 
-Later rungs are not committed to yet. [`docs/the-ladder.md`](./docs/the-ladder.md) proposes all
-ten, with the reasoning for the order and the open questions it has not settled. In outline:
-the JSON contract; a workspace; then the browser in three steps — Skeleton and the home page,
-typed routes and the component framework, theming/settings/tree/calendar until a course renders
-completely (rung 6); platform, a server and a database; live, with the dynamic learning objects;
-the assurance system; shipping.
+Rungs 1–4 and 10 are implemented. Rungs 5–9 remain planned. See
+[`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
 
 ## How a rung is built
 
@@ -39,21 +48,37 @@ rung introduces removed — so what you read here is what you will meet in the m
 
 ## Structure
 
-Each rung follows the layout proposed for the monorepo itself: level 1 names the concerns of
-the project, level 2 names the architecture within each concern.
+Each rung uses the final source-area names, introducing packages as the rung needs them. The
+rung-10 tree shows the proposed source layout and suggested top-level homes for tests, tools,
+reports and operations. Generated files, `node_modules` and package internals are omitted.
 
-```
-rung-N/
-  src/
-    format/      the contract — what a course is
-    authoring/   a folder of markdown → a Course
-    reading/     a Course → a course site
-    …            further concerns as later rungs earn them
-  tests/
-  docs/
+```text
+rung-10/
+├─ src/
+│  ├─ apps/
+│  │  ├─ cli/npm/tutors/            unified CLI npm wrapper
+│  │  └─ reader/ · catalogue/ · validator/ · live/ · time/
+│  ├─ course/
+│  │  ├─ creation/ · model/ · quiz/ · rules/ · types/
+│  │  └─ generator/tutors/ · tutors-lite/
+│  ├─ ui/
+│  │  ├─ accessibility/ · navigation/ · primitives/ · themes/ · tours/
+│  │  └─ components/src/content/ · layout/ · structure/ · time/ · validation/
+│  ├─ services/
+│  │  ├─ community/realtime/ · realtime-supabase/
+│  │  ├─ course/ · data/ · time/
+│  │  └─ identity/connect/ · sveltekit/
+│  └─ platform/
+│     ├─ app-config/ · identity/ · i18n/ · logger/ · metrics/
+│     └─ privacy/ · rbac/ · runes/ · runtime/
+├─ tests/                            verification and quality checks
+├─ tools/                            generators and developer scripts
+├─ reports/                          generated reports and baselines
+├─ operate/                          deployment and operations (proposed)
+└─ docs/                             ladder and architecture documentation
 ```
 
-A directory appears on the rung that earns it, and the converse is the rule that keeps the tree
-honest: **a directory no rung earns probably should not exist.** By rung 1 there are three
-concerns under `src/` and no `operate/`, no `tools/`, no workspace — because nothing yet needs
-them.
+Earlier rungs add folders beneath the same source areas as they become useful; they do not teach
+a temporary structure that must be replaced at rung 10.
+
+For the full rung-by-rung proposal and rationale, see [docs/the-ladder.md](./docs/the-ladder.md).
