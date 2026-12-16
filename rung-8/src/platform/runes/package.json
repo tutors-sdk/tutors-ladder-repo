@@ -1,0 +1,17 @@
+{
+  "name": "@tutors/runes",
+  "version": "8.0.0",
+  "description": "The reader's shared page state: which course, which learning object, which lab step, who is reading, and the course's locks.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.svelte.ts"
+  },
+  "dependencies": {
+    "@tutors/model": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "5.57.2"
+  }
+}

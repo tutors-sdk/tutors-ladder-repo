@@ -1,8 +1,8 @@
 # The Tutors Ladder — a proposal for review
 
-> **Status.** Rungs 1–6 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
+> **Status.** Rungs 1–8 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rungs 7–9 remain a plan; rung 10
+> that same shape, adding areas and packages only when needed. Rung 9 remains a plan; rung 10
 > records the implementation now in the repository.
 
 
@@ -287,23 +287,36 @@ student only when their reader next reads the course.
 
 ## Rung 8 — Live and dynamic learning objects
 
+Implemented. The three kinds deferred since rung 1 render, and the reader learns who else is
+here. The requirements are Rules 0044 to 0063; `rung-8/docs/the-ports.md` follows the port, its
+adapters and the optimistic updates through the code.
+
 ```text
 rung-8/src/
 ├─ apps/
-│  └─ live/                         live activity dashboard
+│  ├─ live/                         Tutors Live: who is reading what, now
+│  └─ reader/…                      quiz · notebook · whiteboard pages, api/presence ·
+│                                   api/live/activity · api/whiteboard
 ├─ course/
-│  └─ quiz/                         quiz parsing and scoring
+│  └─ quiz/                         quiz scoring (the format itself is in course/rules/quiz)
 ├─ services/
-│  └─ community/
-│     ├─ realtime/                  realtime port and presence
-│     └─ realtime-supabase/         Supabase channel adapter
-└─ ui/components/src/content/
-   ├─ quiz/ · notebook/ · whiteboard/
+│  └─ community/                    presence and Live's feed
+│     ├─ realtime/                  the Realtime port and its budgeted gateway
+│     └─ realtime-supabase/         the Supabase adapter
+└─ ui/components/src/
+   ├─ content/quiz/ · notebook/ · whiteboard/
+   └─ time/                         only the cards Tutors Live shows
 ```
 
-Quiz, notebook and whiteboard now render with their needed state and services. Presence and
-shared activity add ordering, optimistic updates and conflict handling; the Live dashboard is
-the first second application. The folder placement remains under the same five source areas.
+Every lower layer now knows the three kinds: folder typing, the builder, `tutors.json` and its
+schema, the course rules (V013 and V014 for quizzes) and the static site, which, as upstream,
+writes no page for them. Realtime is a port: pages reach it only through a gateway that holds a
+rate budget, a channel ceiling and jittered rejoin, in front of a Supabase adapter, an offline
+adapter for when nothing is configured, and an in-memory adapter the tests drive. There is no
+local broker, upstream or here; two browsers interact over Realtime only with a Supabase project,
+and the browser tests follow the stored path instead. A failed lock change rolls back and says so;
+a failed whiteboard save keeps the drawing and says so. Tutors Live is built from the same
+packages as the reader and imports none of it, which a layer rule enforces.
 
 **Leaves open:** the product works, but the growing assurance system needs its own review.
 

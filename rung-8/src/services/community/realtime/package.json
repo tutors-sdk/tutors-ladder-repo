@@ -1,0 +1,11 @@
+{
+  "name": "@tutors/realtime",
+  "version": "8.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The Realtime port: topics, the adapter contract, a budgeted gateway and the offline adapter. Framework-free, broker-free.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
