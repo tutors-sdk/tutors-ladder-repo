@@ -22,7 +22,7 @@ Feature: Open a course at its home page in a browser
         | demo-course    | Layout Demo Course | Unit at the Course Root |
 
   @rule-0015 @ears-unwanted
-  Rule: If the course document cannot be fetched, then the course route shall reject the load and render no course content.
+  Rule: If the course document cannot be fetched, then the reader shall reject the course route's load and render no course content.
 
     Rationale: the course is one file on a network the reader does not control. A blank page
     is the easiest thing to ship and the hardest thing to diagnose.
@@ -34,7 +34,7 @@ Feature: Open a course at its home page in a browser
       And no course content shall be rendered
 
   @rule-0016 @ears-state-driven
-  Rule: While a card is offered on the home page, the card shall carry its picture from the course's own origin.
+  Rule: While a card is offered on the home page, the reader shall draw the card with its picture from the course's own origin.
 
     Rationale: every asset URL in tutors.json is absolute with the course host left as a
     `{{COURSEURL}}` hole. CourseService decorates the course with the host address so the

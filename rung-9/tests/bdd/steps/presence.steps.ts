@@ -157,7 +157,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario, AfterEachScenario }) => {
   };
 
   Rule(
-    "When a student who shares presence has opened a page of a course in the last five minutes, the reader shall list them in that course's online list, and shall take them off once five minutes pass with no page opened.",
+    "When a student who shares presence has opened a page of a course in the last five minutes, the reader shall list them in that course's online list, and take them off once five minutes pass with no page opened.",
     ({ RuleScenario }) => {
       RuleScenario("a student joins and then leaves the reader's online list", ({ Given, When, And, Then }) => {
         Given("{string} is reading {string} in the reader, sharing presence", async (_ctx, login: string, courseId: string) => {
@@ -245,7 +245,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario, AfterEachScenario }) => {
   });
 
   Rule(
-    "When a learning event arrives over Realtime, Tutors Live shall show the student and their course on its landing page, and shall take them off once five minutes pass with no event from them.",
+    "When a learning event arrives over Realtime, Tutors Live shall show the student and their course on its landing page, and take them off once five minutes pass with no event from them.",
     ({ RuleScenario }) => {
       const tabs = () => screen.getAllByRole("tab").map((tab) => tab.textContent?.replace(/\s+/g, " ").trim());
       RuleScenario("a student joins and leaves Tutors Live's landing page", ({ Given, When, Then, And }) => {
@@ -276,7 +276,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario, AfterEachScenario }) => {
   );
 
   Rule(
-    "When a learning event for a course arrives over Realtime, Tutors Live's page for that course shall list the student as online now, and shall take them off once five minutes pass with no event from them.",
+    "When a learning event for a course arrives over Realtime, Tutors Live shall list the student as online now on that course's page, and take them off once five minutes pass with no event from them.",
     ({ RuleScenario }) => {
       const onlineNow = () => screen.getByRole("heading", { level: 2, name: /online/i }).closest("section")!;
       RuleScenario("a student joins and leaves a course's page in Tutors Live", ({ Given, When, And, Then }) => {

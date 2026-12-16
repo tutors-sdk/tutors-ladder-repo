@@ -13,7 +13,7 @@ Feature: Who is reading
   GitHub answering the server's calls to github.com. A browser signing in, the session surviving a
   reload and signing out are in tests/e2e/signed-in.spec.ts.
 
-  @rule-0030 @ears-optional-feature
+  @rule-0030 @ears-optional
   Rule: Where anonymous mode is on, which it is unless PUBLIC_ANON_MODE says otherwise, the reader shall ask no server who is reading and send nothing to one to save.
 
     Rationale: the ladder's promise is that `pnpm dev` needs nothing. Upstream an unset
@@ -39,7 +39,7 @@ Feature: Who is reading
       Then the server shall treat it as nobody's
 
   @rule-0031 @ears-event-driven
-  Rule: When a reader signs in with GitHub, the reader's server shall keep a session that names their GitHub login, and shall name only that reader to the browser.
+  Rule: When a reader signs in with GitHub, the reader's server shall keep a session that names their GitHub login, and name only that reader to the browser.
 
     Rationale: every decision the server makes starts from `locals.actor`, which only the identity
     handle sets, from a cookie only the server's secret can decrypt. A cookie changed in the
@@ -78,7 +78,7 @@ Feature: Who is reading
       And GET /actor with the browser's remaining cookies shall answer nobody
 
   @rule-0042 @ears-unwanted
-  Rule: If the signed-in development server or the stand-in GitHub is started outside test mode, then it shall refuse to start.
+  Rule: If the signed-in development server or the stand-in GitHub is started outside test mode, then tutors shall refuse to start it.
 
     Rationale: the stand-in GitHub signs anybody in as the lecturer. It must never be what a
     deployed reader talks to, so both the tool and the preload refuse rather than warn.

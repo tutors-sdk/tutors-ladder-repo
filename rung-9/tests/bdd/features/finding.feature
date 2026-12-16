@@ -14,6 +14,8 @@ Feature: Find your way around a course
     Rationale: upstream's calendar once came from a time service; here it is only what the
     author wrote in calendar.yaml, read by course/model when the course loads.
 
+    @active
+
     Scenario: the demo course's calendar, in its second week
       Given today is "2026-09-16"
       And a published "demo-course" course
@@ -22,6 +24,8 @@ Feature: Find your way around a course
       And the calendar shall list 4 weeks, the first "Topics with units, and units with topics"
       And only the week starting "2026-09-14" shall be marked as the current week
       And that week shall show the assessment "First assignment" at "20%"
+
+    @inactive
 
     Scenario: a course with no calendar
       Given today is "2026-09-16"
@@ -44,7 +48,7 @@ Feature: Find your way around a course
       And the course navigation shall link the companion "The Tutors site"
 
   @rule-0028 @ears-event-driven
-  Rule: When a reader searches for words, the reader shall list each learning object that contains them, and each result shall open that object in the same course with the words to highlight.
+  Rule: When a reader searches for words, the reader shall list each learning object that contains them, each result opening that object in the same course with the words to highlight.
 
     Rationale: the search page is where `?course=` meets a URL the reader builds itself rather
     than one the course carries, so the result links are followed back through the route loads.

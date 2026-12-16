@@ -69,11 +69,15 @@ Feature: Realtime, through one gateway
   @rule-0046 @ears-state-driven
   Rule: While a Realtime channel is waiting to rejoin, tutors shall report its subscription as degraded and send nothing on it.
 
+    @active
+
     Scenario: A failed channel is degraded
       Given the gateway has joined "web-dev-101"
       When the channel reports an error
       Then the subscription is "degraded"
       And a send on it is not delivered
+
+    @inactive
 
     Scenario: A rejoined channel is live again
       Given the gateway has joined "web-dev-101"

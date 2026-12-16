@@ -54,7 +54,7 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
     });
   });
 
-  Rule("If the course document cannot be fetched, then the course route shall reject the load and render no course content.", ({ RuleScenario }) => {
+  Rule("If the course document cannot be fetched, then the reader shall reject the course route's load and render no course content.", ({ RuleScenario }) => {
     RuleScenario("the document is not there", ({ Given, When, Then, And }) => {
       Given("a server with no course document", givenMissing);
       When("a reader opens the reader", () => openReader());
@@ -64,7 +64,7 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
     });
   });
 
-  Rule("While a card is offered on the home page, the card shall carry its picture from the course's own origin.", ({ RuleScenarioOutline }) => {
+  Rule("While a card is offered on the home page, the reader shall draw the card with its picture from the course's own origin.", ({ RuleScenarioOutline }) => {
     RuleScenarioOutline("the cards of <course> point at this origin", ({ Given, When, Then }, variables) => {
       Given('a published "<course>" course', () => givenPublished(variables.course));
       When("a reader opens the reader", () => openReader());

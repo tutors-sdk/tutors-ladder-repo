@@ -107,7 +107,7 @@ describeFeature(feature, ({ Rule, AfterEachScenario }) => {
     });
   });
 
-  Rule("When a reader signs in with GitHub, the reader's server shall keep a session that names their GitHub login, and shall name only that reader to the browser.", ({ RuleScenario, RuleScenarioOutline }) => {
+  Rule("When a reader signs in with GitHub, the reader's server shall keep a session that names their GitHub login, and name only that reader to the browser.", ({ RuleScenario, RuleScenarioOutline }) => {
     RuleScenarioOutline("<login> signs in", ({ Given, When, Then, And }, variables) => {
       let sessionActor: { login: string; subject: string } | null = null;
       Given("the reader's server with the stand-in GitHub", theServerWithStandInGithub);
@@ -177,7 +177,7 @@ describeFeature(feature, ({ Rule, AfterEachScenario }) => {
     });
   });
 
-  Rule("If the signed-in development server or the stand-in GitHub is started outside test mode, then it shall refuse to start.", ({ RuleScenario }) => {
+  Rule("If the signed-in development server or the stand-in GitHub is started outside test mode, then tutors shall refuse to start it.", ({ RuleScenario }) => {
     RuleScenario("pnpm dev:signed-in in production mode", ({ When, Then, And }) => {
       When("`pnpm dev:signed-in` starts with NODE_ENV {string}", (_ctx, mode: string) => {
         child = spawnSync(process.execPath, ["tools/dev-signed-in.ts"], { env: { ...process.env, NODE_ENV: mode }, encoding: "utf8", timeout: 20_000 });

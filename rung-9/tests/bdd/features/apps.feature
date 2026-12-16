@@ -11,7 +11,7 @@ Feature: A second application, and one way to Realtime
   files written to a scratch folder, as data.feature asks them.
 
   @rule-0062 @ears-ubiquitous
-  Rule: Tutors Live shall be built from the shared packages and import nothing of the reader, and nothing a browser loads in it shall reach a module only a server runs.
+  Rule: Tutors Live shall be built from the shared packages, import nothing of the reader, and keep everything a browser loads in it from reaching a module only a server runs.
 
     Scenario: the layer rules, and a Live page that breaks each
       Given the layer rules
@@ -21,7 +21,7 @@ Feature: A second application, and one way to Realtime
       And a reader page that imports one of Tutors Live's modules shall break "apps-import-no-other-app"
 
   @rule-0063 @ears-ubiquitous
-  Rule: Tutors shall drive Realtime channels only in its Supabase adapter and in the whiteboard editor's shared board, and every page shall reach Realtime only through the gateway.
+  Rule: Tutors shall drive Realtime channels only in its Supabase adapter and in the whiteboard editor's shared board, and reach Realtime from every page only through the gateway.
 
     Rationale: the gateway is where the budget, the jittered rejoin, the refusals and the counts
     live (realtime.feature). A module that opened a channel of its own would have none of them.

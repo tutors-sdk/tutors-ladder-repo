@@ -62,7 +62,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario }) => {
   };
 
   Rule(
-    "If a request to the data API carries no verified session, then the reader's server shall answer 401 and change nothing, and what a signed-in request changes shall be keyed by the session's login, never by a login in the request.",
+    "If a request to the data API carries no verified session, then the reader's server shall answer 401 and change nothing, and key what a signed-in request changes by the session's login, never by a login in the request.",
     ({ RuleScenario, RuleScenarioOutline }) => {
       RuleScenarioOutline("nobody asks <method> <route>", ({ Given, When, Then, And }, variables) => {
         Given("the reader's server with a database", () => {});
@@ -218,7 +218,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario }) => {
     }
   );
 
-  Rule("If a request that would change something comes from a page on another origin, then the reader's server shall refuse it.", ({ RuleScenario, RuleScenarioOutline }) => {
+  Rule("If a request to change something comes from a page on another origin, then the reader's server shall refuse it.", ({ RuleScenario, RuleScenarioOutline }) => {
     const CROSS_SITE: Record<string, { body: string; contentType: string }> = {
       "a form": { body: "loRoute=%2Ftopic%2Fx%2Ftopic-01&locked=true", contentType: "application/x-www-form-urlencoded" },
       "plain text": { body: '{"loRoute":"/topic/x/topic-01","locked":true}', contentType: "text/plain" },
@@ -293,7 +293,7 @@ describeFeature(feature, ({ Rule, BeforeEachScenario }) => {
   });
 
   Rule(
-    "When a browser reports a visit to a course, the reader's server shall count it only for a course it finds published on a host it may read, with the course's title taken from the course itself.",
+    "When a browser reports a visit to a course, the reader's server shall count it only for a course it finds published on a host the operator allows, with the course's title taken from the course itself.",
     ({ RuleScenario }) => {
       RuleScenario("a visit with a made-up title", ({ Given, When, Then, And }) => {
         Given("the reader's server with a database", () => {});

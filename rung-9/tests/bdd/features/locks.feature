@@ -15,7 +15,7 @@ Feature: A locked topic, as the reader shows it
   browser, a lecturer and a student side by side, is tests/e2e/signed-in.spec.ts.
 
   @rule-0035 @ears-state-driven
-  Rule: While a topic is locked, the reader shall leave it out of a student's cards, course tree and search, and shall count any page inside it as locked.
+  Rule: While a topic is locked, the reader shall leave it out of a student's cards, course tree and search, and count any page inside it as locked.
 
     Scenario: a student, with "Simple Units" locked
       Given the "minimal-course" course, opened by "student", with "Simple Units" locked
@@ -30,12 +30,16 @@ Feature: A locked topic, as the reader shows it
       Then the course home shall offer no cards yet
 
   @rule-0036 @ears-state-driven
-  Rule: While a topic is locked, the reader shall show it to an educator of the course greyed out with an Unlock button, and if the server does not save a lock change, the reader shall say so and put the lock back as it was.
+  Rule: While a topic is locked, the reader shall show it to an educator of the course greyed out with an Unlock button, and put the lock back as it was, saying so, if the server does not save a lock change.
+
+    @active
 
     Scenario: the lecturer, with "Simple Units" locked
       Given the "minimal-course" course, opened by "lecturer", with "Simple Units" locked
       Then the course home shall offer a greyed card for "Simple Units" with an Unlock button
       And the course navigation shall offer Educator Control
+
+    @inactive
 
     Scenario: the lecturer unlocks it
       Given the "minimal-course" course, opened by "lecturer", with "Simple Units" locked

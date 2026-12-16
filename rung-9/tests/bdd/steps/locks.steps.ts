@@ -94,7 +94,7 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
   const cards = () => [...container.querySelectorAll<HTMLElement>('[data-testid="card"]')];
   const cardFor = (title: string) => cards().find((card) => card.textContent?.includes(title));
 
-  Rule("While a topic is locked, the reader shall leave it out of a student's cards, course tree and search, and shall count any page inside it as locked.", ({ RuleScenario }) => {
+  Rule("While a topic is locked, the reader shall leave it out of a student's cards, course tree and search, and count any page inside it as locked.", ({ RuleScenario }) => {
     RuleScenario('a student, with "Simple Units" locked', ({ Given, Then, And }) => {
       Given('the "minimal-course" course, opened by "student", with "Simple Units" locked', async () => {
         await openAs("student", "Simple Units");
@@ -151,7 +151,7 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
   });
 
   Rule(
-    "While a topic is locked, the reader shall show it to an educator of the course greyed out with an Unlock button, and if the server does not save a lock change, the reader shall say so and put the lock back as it was.",
+    "While a topic is locked, the reader shall show it to an educator of the course greyed out with an Unlock button, and put the lock back as it was, saying so, if the server does not save a lock change.",
     ({ RuleScenario }) => {
       const greyedWithUnlock = (title: string) => {
         const card = cardFor(title);

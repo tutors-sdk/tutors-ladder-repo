@@ -1,0 +1,11 @@
+# Suite-health findings that predate rung 9 (tools/scripts/checks/suite-health.ts and
+# ladder-lessons.ts). This file may only shrink: `pnpm check:ratchets` refuses a line added, and the
+# suite-health test fails on a line whose finding is gone. `.only` is never allowed here.
+#
+# New skips need a dated quarantine on the line above instead of an entry here:
+#   // quarantine: #123 until 2027-01-31
+#
+# The sign-in page sends no keepalive request (nobody is signed in yet), so its wait for an idle
+# network ends. It is the one signed-in page where the wait works; it stays listed so that a second
+# one is noticed.
+networkidle: tests/e2e/signed-in/locks.spec.ts :: the sign-in page has no axe violation

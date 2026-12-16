@@ -150,7 +150,7 @@ async function violations(paths: string[], baseDir: string): Promise<{ rule: str
 
 describeFeature(feature, ({ Rule }) => {
   Rule(
-    "The database shall let the public key read only content locks, the course catalogue and the latest activity students share, and write nothing but a Tutors Live tab's report that it is watching; shall let a signed-in Supabase session do nothing; and shall let only the service role write.",
+    "The database shall let the public key read only content locks, the course catalogue and the latest activity students share, and write nothing but a Tutors Live tab's report that it is watching; let a signed-in Supabase session do nothing; and let only the service role write.",
     ({ RuleScenario, RuleScenarioOutline }) => {
       RuleScenario("every migration applies to a fresh project", ({ Given, When, Then, And }) => {
         let fresh: PGlite;
@@ -338,7 +338,7 @@ describeFeature(feature, ({ Rule }) => {
   });
 
   Rule(
-    "The reader shall name, in its privacy inventory, every table the migrations create, and every personal column it names shall exist; and every table and database function the code uses shall be one a migration creates.",
+    "The reader shall name, in its privacy inventory, every table the migrations create and only personal columns that exist, and use only tables and database functions a migration creates.",
     ({ RuleScenario }) => {
       RuleScenario("the inventory and the code against the migrated schema", ({ Given, Then, And }) => {
         let catalog: Catalog;

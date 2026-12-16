@@ -35,7 +35,7 @@ function sources(dir: string): string[] {
 
 describeFeature(feature, ({ Rule }) => {
   Rule(
-    "Tutors Live shall be built from the shared packages and import nothing of the reader, and nothing a browser loads in it shall reach a module only a server runs.",
+    "Tutors Live shall be built from the shared packages, import nothing of the reader, and keep everything a browser loads in it from reaching a module only a server runs.",
     ({ RuleScenario }) => {
       RuleScenario("the layer rules, and a Live page that breaks each", ({ Given, Then, And }) => {
         let scratch = "";
@@ -78,7 +78,7 @@ describeFeature(feature, ({ Rule }) => {
     }
   );
 
-  Rule("Tutors shall drive Realtime channels only in its Supabase adapter and in the whiteboard editor's shared board, and every page shall reach Realtime only through the gateway.", ({ RuleScenario }) => {
+  Rule("Tutors shall drive Realtime channels only in its Supabase adapter and in the whiteboard editor's shared board, and reach Realtime from every page only through the gateway.", ({ RuleScenario }) => {
     RuleScenario("the source", ({ Given, Then, And }) => {
       let files: { file: string; text: string }[] = [];
       Given("every source file under src", () => {

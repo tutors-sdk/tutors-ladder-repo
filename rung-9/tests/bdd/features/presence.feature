@@ -13,7 +13,7 @@ Feature: Who else is here
   of its own: two real browsers see each other only through a Supabase project.
 
   @rule-0051 @ears-event-driven
-  Rule: When a student who shares presence has opened a page of a course in the last five minutes, the reader shall list them in that course's online list, and shall take them off once five minutes pass with no page opened.
+  Rule: When a student who shares presence has opened a page of a course in the last five minutes, the reader shall list them in that course's online list, and take them off once five minutes pass with no page opened.
 
     Scenario: a student joins and then leaves the reader's online list
       Given "student" is reading "web-dev-101" in the reader, sharing presence
@@ -31,11 +31,15 @@ Feature: Who else is here
     course, and the student's login, name, picture and mood: nothing else reaches the table or the
     channel (docs/the-ports.md, "Who appears").
 
+    @inactive
+
     Scenario: sharing on
       Given "student" is signed in, sharing presence
       When they open a page of "web-dev-101"
       Then the reader shall report the page to presence and to Tutors Live
       And the report shall carry only the learning object, the course and the student's login, name, picture and mood
+
+    @active
 
     Scenario: sharing off
       Given "student" is signed in, not sharing presence
@@ -47,13 +51,15 @@ Feature: Who else is here
       When they sign in and the reader reports the page before their stored status has been read
       Then the reader shall report nothing
 
+    @active
+
     Scenario: a private course
       Given "student" is signed in, sharing presence
       When they open a page of a private course
       Then the reader shall report nothing
 
   @rule-0053 @ears-event-driven
-  Rule: When a learning event arrives over Realtime, Tutors Live shall show the student and their course on its landing page, and shall take them off once five minutes pass with no event from them.
+  Rule: When a learning event arrives over Realtime, Tutors Live shall show the student and their course on its landing page, and take them off once five minutes pass with no event from them.
 
     Rationale: upstream Live adds a student and never takes one off; the window is a ladder change,
     the reader's own five minutes, so "online now" means the same in both applications.
@@ -67,7 +73,7 @@ Feature: Who else is here
       Then the landing page shall count 0 courses and 0 students
 
   @rule-0054 @ears-event-driven
-  Rule: When a learning event for a course arrives over Realtime, Tutors Live's page for that course shall list the student as online now, and shall take them off once five minutes pass with no event from them.
+  Rule: When a learning event for a course arrives over Realtime, Tutors Live shall list the student as online now on that course's page, and take them off once five minutes pass with no event from them.
 
     Scenario: a student joins and leaves a course's page in Tutors Live
       Given Tutors Live's page for "web-dev-101" is open

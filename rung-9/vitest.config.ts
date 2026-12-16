@@ -1,6 +1,7 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import coverageFloors from "./reports/coverage-floors.json" with { type: "json" };
 
 // No SvelteKit config file to point the plugin at: Kit 3 moved configuration into the
 // `sveltekit(...)` Vite plugin's options (see the reader's vite.config.ts), and the
@@ -40,12 +41,31 @@ const appModules = [
 
 export default defineConfig({
   test: {
+    /**
+     * Rung 9: coverage floors. `pnpm test:coverage` measures every source file, not only the ones a
+     * test happens to import, so an untested module counts as 0% rather than being invisible. The
+     * floors are in reports/coverage-floors.json; vitest fails a run below one, and
+     * `pnpm check:coverage-floors` fails once coverage rises two points above one, so a floor is raised
+     * in the change that earns it and never lowered (`pnpm check:ratchets`).
+     */
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "json-summary"],
+      reportsDirectory: "./coverage",
+      include: ["src/**/*.{ts,svelte}"],
+      exclude: ["**/node_modules/**", "**/.svelte-kit/**", "**/build/**", "**/*.d.ts", "src/apps/*/static/**"],
+      thresholds: { ...coverageFloors.global, ...coverageFloors.packages }
+    },
     projects: [
       {
         test: {
           name: "node",
-          include: ["tests/{unit,bdd,contract,architecture,security}/**/*.{test,steps}.ts"],
-          exclude: ["tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          // Rung 9 adds the suites that test the tests (suite-health), prove src/ is rung 8's (conformance),
+          // compare the generator's output for a corpus course (generator) and unit-test the bundle budget
+          // (performance). Fixtures hold deliberate violations and are never run. The property tests in
+          // tests/fuzz run in pnpm check:deep, under vitest.config.fuzz.ts.
+          include: ["tests/{unit,bdd,contract,architecture,security,suite-health,conformance,generator,performance}/**/*.{test,steps}.ts"],
+          exclude: ["tests/**/fixtures/**", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
           environment: "node"
         },
         // Rung 7: the server's code reads its configuration from `$app/env/public` and `$app/env/private`;

@@ -16,7 +16,7 @@ Feature: Who may change what
   state what it is for.
 
   @rule-0033 @ears-unwanted
-  Rule: If a request to the data API carries no verified session, then the reader's server shall answer 401 and change nothing, and what a signed-in request changes shall be keyed by the session's login, never by a login in the request.
+  Rule: If a request to the data API carries no verified session, then the reader's server shall answer 401 and change nothing, and key what a signed-in request changes by the session's login, never by a login in the request.
 
     Scenario Outline: nobody asks <method> <route>
       Given the reader's server with a database
@@ -116,7 +116,7 @@ Feature: Who may change what
         | a course visit with no course id        |
 
   @rule-0038 @ears-unwanted
-  Rule: If a request that would change something comes from a page on another origin, then the reader's server shall refuse it.
+  Rule: If a request to change something comes from a page on another origin, then the reader's server shall refuse it.
 
     Rationale: a page on another site can make a browser send the reader's cookie with a form, a
     plain-text body or a link, without asking first; it cannot send JSON without the browser
@@ -155,7 +155,7 @@ Feature: Who may change what
       And GET /actor shall answer "student"
 
   @rule-0043 @ears-event-driven
-  Rule: When a browser reports a visit to a course, the reader's server shall count it only for a course it finds published on a host it may read, with the course's title taken from the course itself.
+  Rule: When a browser reports a visit to a course, the reader's server shall count it only for a course it finds published on a host the operator allows, with the course's title taken from the course itself.
 
     Rationale: the catalogue is public, so what it says must come from the course, not from
     whoever reported the visit. Anyone may report a visit; that is all a report can do.

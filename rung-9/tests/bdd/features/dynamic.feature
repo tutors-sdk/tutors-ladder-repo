@@ -43,7 +43,7 @@ Feature: Quizzes, notebooks and whiteboards
       Then every option of the question shown shall be a radio button in one group named by the question
 
   @rule-0057 @ears-ubiquitous
-  Rule: The reader shall show a notebook's cells in order: prose rendered, code highlighted with the output saved when it was last run, an exercise as its code, and a solution only when asked, and shall run none of it.
+  Rule: The reader shall show a notebook's cells in order: prose rendered, code highlighted with the output saved when it was last run, an exercise as its code, and a solution only when asked, and run none of it.
 
     Rationale: upstream runs an exercise's Python in the page, with Pyodide loaded from a CDN. The
     ladder shows notebooks and runs nothing (docs/the-ports.md).
@@ -66,7 +66,7 @@ Feature: Quizzes, notebooks and whiteboards
       And the text around them shall still be shown
 
   @rule-0059 @ears-event-driven
-  Rule: When a signed-in student edits a whiteboard, the reader shall save the drawing two seconds after the last change and say so, and shall open it again as saved.
+  Rule: When a signed-in student edits a whiteboard, the reader shall save the drawing's elements two seconds after the last change, say so, and open them again as saved.
 
     Rationale: the drawing is saved as its elements alone, as upstream. An image placed on the board
     is one of Excalidraw's files, which the editor does not send and the server stores as none, so

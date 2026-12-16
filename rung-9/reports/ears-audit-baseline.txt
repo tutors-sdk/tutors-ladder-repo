@@ -1,0 +1,12 @@
+# EARS audit findings that predate rung 9 (tools/scripts/checks/ears-audit.ts).
+# This file may only shrink: a new finding is never added here, and a line whose finding is fixed is
+# deleted (`pnpm check:ears --update-baseline` does it). `pnpm check:ratchets` refuses a line added.
+#
+# Each is a state-driven or optional Rule proved only while its state holds: the scenario that shows
+# what happens when it does not is still to be written.
+dual-scenarios: tests/bdd/features/dynamic.feature :: @rule-0061
+dual-scenarios: tests/bdd/features/home.feature :: @rule-0016
+dual-scenarios: tests/bdd/features/identity.feature :: @rule-0030
+dual-scenarios: tests/bdd/features/locks.feature :: @rule-0035
+dual-scenarios: tests/bdd/features/navigation.feature :: @rule-0018
+dual-scenarios: tests/bdd/features/realtime.feature :: @rule-0050

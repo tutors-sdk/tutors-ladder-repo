@@ -151,7 +151,7 @@ describeFeature(feature, ({ Rule, AfterEachScenario }) => {
   });
 
   Rule(
-    "The reader shall show a notebook's cells in order: prose rendered, code highlighted with the output saved when it was last run, an exercise as its code, and a solution only when asked, and shall run none of it.",
+    "The reader shall show a notebook's cells in order: prose rendered, code highlighted with the output saved when it was last run, an exercise as its code, and a solution only when asked, and run none of it.",
     ({ RuleScenario }) => {
       RuleScenario("the minimal course's notebook", ({ Given, Then, And }) => {
         Given("the reader has opened {string}", async (_ctx, folder: string) => {
@@ -326,7 +326,7 @@ describeFeature(feature, ({ Rule, AfterEachScenario }) => {
   };
 
   Rule(
-    "When a signed-in student edits a whiteboard, the reader shall save the drawing two seconds after the last change and say so, and shall open it again as saved.",
+    "When a signed-in student edits a whiteboard, the reader shall save the drawing's elements two seconds after the last change, say so, and open them again as saved.",
     ({ RuleScenario }) => {
       RuleScenario("save and reload a personal whiteboard", ({ Given, When, Then, And }) => {
         Given("{string} has opened {string}", (_ctx, login: string, folder: string) => openWhiteboard(login, folder));

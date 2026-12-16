@@ -10,7 +10,7 @@ Feature: What the database allows
   then ask it as each role Supabase gives a request.
 
   @rule-0039 @ears-ubiquitous
-  Rule: The database shall let the public key read only content locks, the course catalogue and the latest activity students share, and write nothing but a Tutors Live tab's report that it is watching; shall let a signed-in Supabase session do nothing; and shall let only the service role write.
+  Rule: The database shall let the public key read only content locks, the course catalogue and the latest activity students share, and write nothing but a Tutors Live tab's report that it is watching; let a signed-in Supabase session do nothing; and let only the service role write.
 
     Rationale: upstream arrives at this by expand and contract, moving writes from the browser to
     the server while earlier browsers were still in use; the ladder has no earlier browser and
@@ -117,7 +117,7 @@ Feature: What the database allows
       And a page that imports Better Auth shall break "identity-provider-only-in-its-adapter"
 
   @rule-0041 @ears-ubiquitous
-  Rule: The reader shall name, in its privacy inventory, every table the migrations create, and every personal column it names shall exist; and every table and database function the code uses shall be one a migration creates.
+  Rule: The reader shall name, in its privacy inventory, every table the migrations create and only personal columns that exist, and use only tables and database functions a migration creates.
 
     Rationale: upstream's inventory names tables that do not exist and columns they do not have,
     so nothing could check it, and nothing did. Here the schema checks it.

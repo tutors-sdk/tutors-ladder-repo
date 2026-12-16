@@ -140,7 +140,7 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
     });
   });
 
-  Rule("When a reader searches for words, the reader shall list each learning object that contains them, and each result shall open that object in the same course with the words to highlight.", ({ RuleScenario }) => {
+  Rule("When a reader searches for words, the reader shall list each learning object that contains them, each result opening that object in the same course with the words to highlight.", ({ RuleScenario }) => {
     RuleScenario('searching the demo course for "lecture"', ({ Given, When, Then, And }) => {
       Given('a published "demo-course" course below a path', () => givenPublished("demo-course", BELOW_A_PATH));
       When('a reader searches it for "lecture"', () => search("lecture"));
