@@ -1,13 +1,25 @@
 {
   "name": "@tutors/course",
-  "version": "4.0.0",
-  "description": "Loads and decorates Tutors courses for browser readers.",
+  "version": "5.0.0",
+  "description": "Loads, decorates and looks up Tutors courses for the browser reader, and renders their markdown.",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./src/course.ts",
-    "./course/services/course.svelte": "./src/course/services/course.svelte.ts",
-    "./course/types": "./src/course/types.ts"
+    ".": "./src/index.ts",
+    "./course": "./src/course/index.ts",
+    "./markdown": "./src/markdown/index.ts"
   },
-  "dependencies": { "@tutors/model": "workspace:*", "@tutors/types": "workspace:*" }
+  "dependencies": {
+    "@marp-team/marp-core": "^4.3.1",
+    "@shikijs/transformers": "~4.5.0",
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*",
+    "@tutors/types": "workspace:*",
+    "mermaid": "^12.2.0",
+    "shiki": "^4.5.0"
+  },
+  "peerDependencies": {
+    "svelte": "5.57.2"
+  }
 }
