@@ -2,11 +2,11 @@
  * Reading: a `Course` → a website.
  *
  * This is the half of the program that knows about HTML — Vento templates, Marp slides, icons
- * and colours. It depends on `format/` and on nothing else. It has never heard of your folder
- * layout, and it cannot read a `.md` file.
+ * and colours. It depends on the course model and types, never on the authoring parser. It has
+ * never heard of your folder layout, and it cannot read a `.md` file.
  *
- * Rung 1 has one reader. The format still earns its own folder, because two things already
- * depend on it from opposite sides.
+ * Rung 1 has one reader. Keeping this module separate from authoring lets both operate on the
+ * shared Course model without coupling site rendering to input files.
  */
 import { decorateCourseTree, type Course } from "@tutors/model";
 import { emitStaticCourse } from "./course-emitter.ts";

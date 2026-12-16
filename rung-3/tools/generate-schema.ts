@@ -23,7 +23,7 @@ import { schemaText } from "@tutors/types";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const SCHEMA_FILE = path.join(here, "..", "src", "format", "types", "tutors-json.schema.json");
+export const SCHEMA_FILE = path.join(here, "..", "src", "course", "types", "tutors-json.schema.json");
 
 if (process.argv[1]?.endsWith("generate-schema.ts")) {
   fs.writeFileSync(SCHEMA_FILE, schemaText());

@@ -1,12 +1,11 @@
 /**
  * The rules: what makes a course folder a *good* course folder.
  *
- * `model/` says what a course is. `schema/` says what the file we publish looks like. This
- * says what we will tell an author about theirs. All three are the format — they are opinions
- * about courses, not about rendering — which is why they live together under `format/` and
- * why neither `authoring/` nor `reading/` is allowed to import any of them in reverse.
+ * `model/` says what a course is. `types/` says what the published file looks like. This
+ * says what we will tell an author about theirs. These are course concerns rather than app
+ * concerns, so they live under `course/`; the dependency rules keep their directions clear.
  *
- * Notably, `rules/` does not import `authoring/` either, and `.dependency-cruiser.cjs`
+ * Notably, `rules/` does not import `generator/` either, and `.dependency-cruiser.cjs`
  * enforces that. See the comment at the top of `tree.ts` for why: the validator must be able
  * to talk about folders the generator has already thrown away.
  */
