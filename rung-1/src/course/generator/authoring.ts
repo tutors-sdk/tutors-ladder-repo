@@ -5,7 +5,7 @@
  * is a topic because of the first segment of its name, that `course.md` holds the course title,
  * that a `.pdf` beside a `talk-` folder is that talk's slides.
  *
- * It depends on `format/` and on nothing else. It has never heard of HTML.
+ * It depends on `course/model/` and on nothing else. It has never heard of HTML.
  */
 import { buildCourse } from "./authoring/course-builder.ts";
 import { buildTree, copyAssetFiles } from "./authoring/resource-builder.ts";
