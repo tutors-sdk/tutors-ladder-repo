@@ -6,8 +6,8 @@
 </script>
 <SecondaryNavigator {lo} parentCourse={lo?.parentCourse?.properties?.parent} />
 <div class="reader-content">
-  <!-- No heading here: upstream the course navigation's card names the resource, pictures it and
-       summarises it (#399). Until that arrives (rung 6) the breadcrumbs above end in its name. -->
+  <!-- No heading here: the side menu's card names the resource, pictures it and summarises it (#399),
+       so repeating the title at the top of the canvas only pushed the content down. -->
   {@render children()}
 </div>
 <style>

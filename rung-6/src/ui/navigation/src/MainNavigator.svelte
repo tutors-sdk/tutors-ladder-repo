@@ -2,29 +2,49 @@
   import { page } from "$app/state";
   import Image from "@tutors/ui-primitives/components/Image.svelte";
   import { currentCourse } from "@tutors/runes";
+  import { t } from "@tutors/i18n";
   import TutorsIcon from "@tutors/ui-primitives/components/TutorsIcon.svelte";
+  import Icon from "@tutors/ui-primitives/components/Icon.svelte";
+  import Sidebar from "@tutors/ui-primitives/components/Sidebar.svelte";
+  import CourseNavigation from "./CourseNavigation.svelte";
+  import LayoutMenu from "./LayoutMenu.svelte";
+  import TocButton from "./buttons/TocButton.svelte";
+  import SearchButton from "./buttons/SearchButton.svelte";
 
   /**
-   * The top bar: the course's picture, title and credits, or the Tutors brand before a course loads.
+   * The top bar: the phone menu, the course's picture, title and credits (or the Tutors brand before a
+   * course loads), the course tree on a narrow screen, search and Preferences.
    *
-   * Lifted from the mono-repo's `MainNavigator.svelte`, trimmed of the controls whose rungs have not
-   * arrived: the phone menu and contents button (the course tree, rung 6), search and the layout menu
-   * (rung 6) and the sign-in profile (rung 7). Labels are plain English until `@tutors/i18n`.
+   * Lifted from the mono-repo's `MainNavigator.svelte`, less the sign-in profile (rung 7) and the
+   * props other apps use to title the bar (rung 10). Upstream the phone menu's open state lives in
+   * the guided tour's service, so a tour step can open it; the tour is rung 10's, so it is local here.
    */
+  let navigationOpen = $state(false);
   const isCourseHome = $derived(!!currentCourse.value && page.url.pathname.replace(/\/$/, "") === currentCourse.value.route);
+  // Cmd/Ctrl+K and "/" open the search dialog (SearchButton).
 </script>
-<nav class="main-navigation" aria-label="Main navigation">
+{#snippet menuSelector()}<span class="menu-toggle"><Icon icon="lucide:menu" height="22" /></span>{/snippet}
+{#snippet sidebarContent()}<div class="mobile-course-navigation"><CourseNavigation mobile /></div>{/snippet}
+<nav class="main-navigation" aria-label={t("a11y.mainNavigation")}>
+  <div class="mobile-menu"><Sidebar bind:open={navigationOpen} position="left" {menuSelector} {sidebarContent} ariaLabel={t("shell.navigation")} /></div>
   {#if !currentCourse.value}
-    <a data-tour="brand" class="brand" href="/" aria-label="Tutors home"><TutorsIcon widthPlease="38px" /><span>tutors</span></a>
+    <a data-tour="brand" class="brand" href="/" aria-label={t("shell.tutorsHome")}><TutorsIcon widthPlease="38px" /><span>tutors</span></a>
   {/if}
   <div class="course-heading" class:without-course={!currentCourse.value}>
     {#if currentCourse.value}<span class="course-artwork"><Image lo={currentCourse.value} miniImage /></span>{/if}
     <div class="course-title-row">
       <svelte:element this={isCourseHome ? "h1" : "div"} class="course-title" data-testid="title">
-        <a data-tour="course-title" title={currentCourse.value?.title} href={currentCourse.value?.route ?? "/"}>{currentCourse.value?.title ?? "My courses"}</a>
+        <a data-tour="course-title" title={currentCourse.value?.title} href={currentCourse.value?.route ?? "/"}>{currentCourse.value?.title ?? t("shell.myCourses")}</a>
       </svelte:element>
       {#if currentCourse.value?.properties?.credits}<span class="course-credits" data-testid="credits" title={currentCourse.value.properties.credits}>{currentCourse.value.properties.credits}</span>{/if}
     </div>
+    {#if currentCourse.value}
+      {#if !currentCourse.value.isPortfolio}<div class="mobile-tree"><TocButton /></div>{/if}
+    {/if}
+  </div>
+  <div class="header-actions">
+    {#if currentCourse.value && !currentCourse.value.isPortfolio}<SearchButton />{/if}
+    <LayoutMenu />
   </div>
 </nav>
 <style>
@@ -37,21 +57,37 @@
   /* The course's credits line from properties.yaml: free text of any length, so it gives way to the
      title and is cut off rather than pushing the header's actions off the end. */
   .course-credits { min-width: 0; font-size: var(--font-meta); color: var(--ui-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-tree { display: none; }
+  .header-actions { display: flex; align-self: stretch; align-items: center; gap: var(--space-2); margin-left: auto; }
+  .header-actions :global([data-tour="profile"]) { display: flex; align-self: stretch; }
+  .mobile-menu { display: none; }
+  .menu-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
   @media (max-width: 1023px) {
+    .mobile-menu { display: block; flex-shrink: 0; }
     .brand { width: auto; }
     .main-navigation { min-height: 64px; gap: var(--space-2); padding-inline: var(--space-4); }
     .course-heading { gap: var(--space-1); }
     .course-title { flex: 1; font-size: var(--font-section); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; }
     .course-artwork, .course-credits, .without-course { display: none; }
     .brand + .course-heading { margin-left: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--ui-border); }
+    .mobile-tree { display: block; flex-shrink: 0; }
+    .mobile-tree :global(button) { width: 44px; height: 44px; border-radius: var(--radius-control); color: var(--ui-ink); }
+    .mobile-tree :global(button:hover) { background: var(--ui-selected); }
+    .mobile-tree :global(.nav-row) { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+    .mobile-tree :global(svg) { width: 24px; height: 24px; }
+    .header-actions { min-height: 64px; flex-shrink: 0; gap: 0; }
+    .header-actions :global(.header-action) { width: 44px; padding: var(--space-2); }
+    .header-actions :global(.header-action > span) { display: none; }
   }
   /* A single mobile toolbar; long titles keep their full accessible name and wrap to at most two lines. */
   @media (max-width: 767px) {
     .brand { font-size: var(--font-section); gap: var(--space-2); }
     .main-navigation { min-height: 56px; padding-inline: var(--space-2); gap: var(--space-1); }
+    .header-actions { min-height: 56px; }
     .course-title { font-size: var(--font-body); }
   }
   @media (max-width: 400px) {
     .course-title { font-size: var(--font-label); }
   }
+  .mobile-course-navigation { height: 100%; }
 </style>

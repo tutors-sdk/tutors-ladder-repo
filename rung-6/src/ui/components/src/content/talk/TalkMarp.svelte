@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Progress } from "@skeletonlabs/skeleton-svelte";
   import type { Talk } from "@tutors/model";
+  import { t } from "@tutors/i18n";
   import { renderMarpSlides, buildMarpMarkdown } from "@tutors/course/markdown";
   import { mermaidify } from "@tutors/course/markdown";
   import { marpSlideElements } from "./marp-slides";
@@ -86,13 +87,13 @@
       {/if}
     </div>
     <div class="ui-actions">
-      <button class="ui-button" disabled={slideIndex === 0 || loading} onclick={prevSlide} aria-label="Back 1 slide">
-        <Icon type="left" tip="Back 1 slide" />
+      <button class="ui-button" disabled={slideIndex === 0 || loading} onclick={prevSlide} aria-label={t("content.slideBack")}>
+        <Icon type="left" tip={t("content.slideBack")} />
       </button>
-      <button class="ui-button" disabled={slideIndex >= totalSlides - 1 || loading} onclick={nextSlide} aria-label="Forward 1 slide">
-        <Icon type="right" tip="Forward 1 slide" />
+      <button class="ui-button" disabled={slideIndex >= totalSlides - 1 || loading} onclick={nextSlide} aria-label={t("content.slideForward")}>
+        <Icon type="right" tip={t("content.slideForward")} />
       </button>
-      <button class="ui-button" onclick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "View Full Screen"}>
+      <button class="ui-button" onclick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : t("content.slideFullScreen")}>
         <Icon icon={fullscreen ? "lucide:minimize" : "lucide:maximize"} />
       </button>
     </div>

@@ -3,8 +3,7 @@
  * Handles course loading, caching, and content transformation.
  *
  * Lifted from the mono-repo and trimmed of what later rungs bring: notebooks (rung 8), the
- * educator flag (rung 7), refreshing every page after a change of code style (rung 6), and the
- * fetch timeout and structured logging, which come with `@tutors/logger`.
+ * educator flag (rung 7), and the fetch timeout and structured logging, which come with `@tutors/logger`.
  */
 
 import { loadMath, mayContainMath, type Lo, type Course, type Lab, type Note } from "@tutors/model";
@@ -197,5 +196,19 @@ export const courseService: CourseService = {
       }
     }
     return lo ?? course;
+  },
+
+  /**
+   * Refreshes all cached labs and notes, forcing markdown to HTML reconversion
+   */
+  refreshAllLabs() {
+    for (const liveLab of this.labs.values()) {
+      markdownService.convertLabToHtml(liveLab.course, liveLab.lab, true);
+      liveLab.convertMdToHtml();
+      liveLab.refreshStep();
+    }
+    for (const note of this.notes.values()) {
+      markdownService.convertNoteToHtml(currentCourse.value!, note, true);
+    }
   }
 };

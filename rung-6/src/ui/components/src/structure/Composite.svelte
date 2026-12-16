@@ -5,6 +5,7 @@
   import Units, { hasVisibleLos } from "../layout/Units.svelte";
   import Cards from "../layout/Cards.svelte";
   import SecondaryNavigator from "@tutors/ui-navigators/SecondaryNavigator.svelte";
+  import { t } from "@tutors/i18n";
   let { composite }: { composite: Composite } = $props();
   // Side units the viewer can see: when none has anything visible, no side column is reserved.
   const sides = $derived((composite?.units?.sides ?? []).filter(hasVisibleLos));
@@ -49,18 +50,16 @@
 <SecondaryNavigator lo={composite} parentCourse={composite?.parentCourse?.properties?.parent} />
 {#if composite}
   <div class="ui-page composite-page" data-testid="deck">
-    <!-- No visible heading here: upstream the course navigation's card names the topic, pictures it and
-         summarises it (#399), so repeating all three above the cards only pushed them down. That card
-         arrives with the course navigation on rung 6; until then the breadcrumbs above end in the
-         topic's name. The page still needs a level-1 heading for screen readers and heading navigation
-         (Rule 0262), so it keeps one, visually hidden. -->
+    <!-- No visible heading here: the side menu's card names the topic, pictures it and summarises it (#399),
+         so repeating all three above the cards only pushed them down. The page still needs a level-1 heading
+         for screen readers and heading navigation (Rule 0262), so it keeps one, visually hidden. -->
     {#if composite.type !== "course"}<h1 class="sr-only">{composite.title}</h1>{/if}
     <div class="composite-columns" class:with-sides={sides.length > 0} use:layoutCards>
       <div class="main-group">
         <Panels panels={composite.panels} />
         <div class:ui-panel={composite.type === "course" && !composite.units.units.length} class:unit-panel={composite.type === "course" && !composite.units.units.length}>
           {#if visible.length}
-            <div class="ui-section-heading"><h2>{composite.type === "course" ? "Course topics" : "Resources"}</h2></div>
+            <div class="ui-section-heading"><h2>{composite.type === "course" ? t("shell.topics") : t("shell.resources")}</h2></div>
           {/if}
           <Units units={composite.units.units} />
           <Cards los={composite.units.standardLos} />

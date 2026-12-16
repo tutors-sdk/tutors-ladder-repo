@@ -2,12 +2,12 @@
  * The reader's styling entry point, lifted from apps/reader/src/app.css in tutors-mono-repo.
  *
  * Tailwind CSS 4 with the typography and forms plugins, Skeleton 5's stylesheet and its three
- * themes (cerberus, terminus, rose). The themes are imported here and become switchable on rung
- * 6; `app.html` carries `data-theme="cerberus"` as the fixed default until then.
+ * themes (cerberus, terminus, rose), and every Tutors theme from `@tutors/themes`: tutors, classic,
+ * dyslexia and high contrast, with the rules for reduced motion and Shiki's code blocks. The theme
+ * service picks one by setting `data-theme` on the page, and dark mode by the `dark` class.
  *
- * The Tutors styles are the mono-repo's Paper tokens and UI rules, plus the code-block rules for
- * Shiki's output. Upstream they come from the `@tutors/themes` package, which also carries the
- * classic, dyslexia, high-contrast and seasonal themes; those are rung 6's.
+ * The Paper tokens and UI rules come last, so they win over the app's own rules, as upstream. The
+ * seasonal themes are rung 10's.
  *
  * `@source` names every folder whose files use a Tailwind class, so the classes they use are
  * generated. Forget one and the markup is right and the page is unstyled; only the browser tests,
@@ -21,14 +21,14 @@
 @import "@skeletonlabs/skeleton/themes/cerberus";
 @import "@skeletonlabs/skeleton/themes/terminus";
 @import "@skeletonlabs/skeleton/themes/rose";
-@import "../../../ui/themes/mono/code-blocks.css";
-@import "../../../ui/themes/mono/ui-components.css";
+@import "@tutors/themes/styles/index.css";
+@import "@tutors/ui-components/styles.css";
 
 @source "./**/*.{html,svelte,ts}";
-@source "../../../ui/themes/mono/**/*.css";
-@source "../../../ui/navigation/src/**/*.svelte";
+@source "../../../ui/navigation/src/**/*.{svelte,ts}";
 @source "../../../ui/primitives/src/**/*.svelte";
 @source "../../../ui/components/src/**/*.{svelte,ts}";
+@source "../../../ui/themes/src/**/*.{ts,css}";
 @source "../../../services/course/src/**/*.ts";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -100,8 +100,8 @@ pre button.copy.copied .ready {
   display: none;
 }
 
-@import "../../../ui/themes/mono/paper-tokens.css";
-@import "../../../ui/themes/mono/paper-ui.css";
+@import "@tutors/themes/styles/paper-tokens.css";
+@import "@tutors/themes/styles/paper-ui.css";
 
 pre button.copy { width: 44px; height: 44px; min-height: 44px; right: 8px; top: 8px; align-items: center; justify-content: center; border-radius: var(--radius-control); background: var(--ui-surface); border: 1px solid var(--ui-border); opacity: 1; }
 pre button.copy span { width: 20px; height: 20px; background-size: contain; }

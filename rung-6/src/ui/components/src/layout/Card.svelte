@@ -1,64 +1,20 @@
-<script lang="ts" module>
-  /**
-   * The colour a learning object's type is drawn in: a saturated accent for its border and type icon,
-   * and a pastel for its fill. These are the colours Tutors has used for its cards since the start.
-   *
-   * Upstream this table lives in `@tutors/themes` (lo-colours.ts), because two packages draw cards
-   * there: this one, and the course navigation's card for whatever is open. On this rung only this
-   * component draws a card, so the table sits beside it; it moves to the themes package when the
-   * second card arrives with the course navigation (rung 6).
-   */
-  const loTypeColours: Record<string, { border: string; background: string }> = {
-    course: { border: "#37919b", background: "#d3ecee" },
-    topic: { border: "#53a878", background: "#d9eee0" },
-    talk: { border: "#cb9d00", background: "#f4ecce" },
-    paneltalk: { border: "#cb9d00", background: "#f4ecce" },
-    reference: { border: "#37919b", background: "#d3ecee" },
-    lab: { border: "#d00034", background: "#fcd6d8" },
-    archive: { border: "#d00034", background: "#fcd6d8" },
-    panelvideo: { border: "#ff0032", background: "#ffd6dd" },
-    video: { border: "#ff0032", background: "#ffd6dd" },
-    github: { border: "#cb9d00", background: "#f4ecce" },
-    web: { border: "#008c8f", background: "#d6e9e9" },
-    note: { border: "#53a878", background: "#d9eee0" },
-    tutorial: { border: "#008c8f", background: "#d6e9e9" },
-    podcast: { border: "#008c8f", background: "#d6e9e9" },
-    notebook: { border: "#557927", background: "#d9eee0" },
-    quiz: { border: "#6366f1", background: "#e0e7ff" }
-  };
-
-  /** A type with no colour of its own is drawn in the course's, which is what has always happened. */
-  function loTypeColour(type: string | undefined): { border: string; background: string } {
-    const colour = loTypeColours[type ?? ""] ?? loTypeColours.course;
-    // Pastel backgrounds would wash out on a dark surface, so dark mode darkens them first.
-    return { border: colour.border, background: `light-dark(${colour.background}, color-mix(in srgb, ${colour.background} 35%, black))` };
-  }
-
-  /** What a card shows. Upstream this type is `CardDetails` in `@tutors/themes`. */
-  export interface CardDetails {
-    route: string;
-    title?: string;
-    type: string;
-    summary?: string;
-    icon?: { type: string; color: string };
-    img?: string;
-    video?: string;
-  }
-</script>
-
 <script lang="ts">
-  import Icon, { getIcon } from "@tutors/ui-primitives/components/Icon.svelte";
+  import { loTypeColour, themeService, type CardDetails } from "@tutors/themes";
+  import Icon from "@tutors/ui-primitives/components/Icon.svelte";
   import { currentCourse } from "@tutors/runes";
   import { sanitizeHtml } from "@tutors/ui-primitives/utils/sanitize";
   import Image from "@tutors/ui-primitives/components/Image.svelte";
+  import { t } from "@tutors/i18n";
+  import type { Snippet } from "svelte";
 
   /**
    * One learning object as a card on the canvas, linking to its own page.
    *
    * Lifted from the mono-repo and trimmed of what needs an account: the locked state and its
-   * Unlock button (rung 7), and the student card the live views draw (rung 8).
+   * Unlock button (rung 7), and the student card the live views draw (rung 8), whose `cardLayout`
+   * prop goes with it. `children` is drawn under the summary: the search page puts the matching line there.
    */
-  let { cardDetails }: { cardDetails: CardDetails } = $props();
+  let { cardDetails, children }: { cardDetails: CardDetails; children?: Snippet } = $props();
 
   function plainFromSummary(html: string | undefined): string {
     if (!html) return "";
@@ -79,7 +35,7 @@
     <div class="resource-heading">
       <h3>{cardDetails.title}</h3>
       <span class="resource-type" title={cardDetails.type}>
-        <Icon icon={getIcon(cardDetails.type).type} color="var(--resource-accent)" height="30" />
+        <Icon icon={themeService.getIcon(cardDetails.type).type} color="var(--resource-accent)" height="30" />
         <span class="visually-hidden">{cardDetails.type}</span>
       </span>
     </div>
@@ -88,8 +44,9 @@
   {#if cardDetails.summary}
     <div class="resource-summary" title={plainFromSummary(cardDetails.summary)}>{@html sanitizeHtml(cardDetails.summary ?? "")}</div>
   {/if}
+  {@render children?.()}
   {#if cardDetails.video && cardDetails.type !== "video" && !hideVideoIcon}
-    <a class="companion-video" href={cardDetails.video} aria-label={`Video: ${cardDetails.title}`}><Icon type="video" height="18" />Video</a>
+    <a class="companion-video" href={cardDetails.video} aria-label={`${t("shell.video")}: ${cardDetails.title}`}><Icon type="video" height="18" />{t("shell.video")}</a>
   {/if}
   </div>
 </article>

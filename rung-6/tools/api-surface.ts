@@ -34,7 +34,9 @@ export const REPORT_FILE = path.join(root, "reports", "api-surface.md");
  * files instead: its `exports` map has wildcards (`./components/*`), so every file under one is
  * importable, and the report lists each of them. A `.svelte` file is not TypeScript and
  * `ts.createProgram` cannot read one, so a component is listed by name, with whatever its
- * module script exports; its props stay in the source, as an interface's members do.
+ * module script exports; its props stay in the source, as an interface's members do. A stylesheet
+ * an `exports` map offers is a file too, and is listed by name: its rules are not names anybody
+ * imports. `@tutors/themes` offers both, its entry point and its stylesheets.
  */
 const PACKAGES: { name: string; dir: string; entry?: string; files?: true }[] = [
   { name: "@tutors/types", dir: "src/course/types" },
@@ -42,7 +44,10 @@ const PACKAGES: { name: string; dir: string; entry?: string; files?: true }[] = 
   { name: "@tutors/rules", dir: "src/course/rules" },
   { name: "@tutors/gen", dir: "src/course/generator" },
   { name: "@tutors/runes", dir: "src/platform/runes", entry: "src/index.svelte.ts" },
+  { name: "@tutors/i18n", dir: "src/platform/i18n", entry: "src/index.ts" },
   { name: "@tutors/course", dir: "src/services/course", entry: "src/index.ts" },
+  { name: "@tutors/a11y", dir: "src/ui/accessibility", entry: "src/index.ts" },
+  { name: "@tutors/themes", dir: "src/ui/themes", files: true },
   { name: "@tutors/ui-primitives", dir: "src/ui/primitives", files: true },
   { name: "@tutors/ui-navigators", dir: "src/ui/navigation", files: true },
   { name: "@tutors/ui-components", dir: "src/ui/components", files: true },
@@ -123,13 +128,17 @@ function exportedFiles(dir: string): { specifier: string; file: string }[] {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, dir, "package.json"), "utf8")) as { exports: Record<string, string> };
   const found: { specifier: string; file: string }[] = [];
   for (const [key, target] of Object.entries(manifest.exports)) {
+    if (!key.includes("*")) {
+      found.push({ specifier: key, file: path.join(root, dir, target) });
+      continue;
+    }
     const [keyBefore, keyAfter = ""] = key.split("*");
     const [targetBefore, targetAfter = ""] = target.split("*");
     const base = path.join(root, dir, targetBefore!);
     for (const entry of fs.readdirSync(base, { withFileTypes: true, recursive: true })) {
       if (!entry.isFile()) continue;
       const relative = path.relative(base, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
-      if (!relative.endsWith(targetAfter) || !/\.(ts|svelte)$/.test(relative)) continue;
+      if (!relative.endsWith(targetAfter) || !/\.(ts|svelte|css)$/.test(relative)) continue;
       const match = relative.slice(0, relative.length - targetAfter.length);
       found.push({ specifier: `${keyBefore}${match}${keyAfter}`, file: path.join(base, relative) });
     }
@@ -147,6 +156,7 @@ function moduleExportsOf(file: string): string[] {
 function filesSurface(dir: string): string[] {
   return exportedFiles(dir).flatMap(({ specifier, file }) => {
     if (file.endsWith(".svelte")) return [`// ${specifier}`, `export component ${path.basename(file, ".svelte")}`, ...moduleExportsOf(file)];
+    if (file.endsWith(".css")) return [`// ${specifier}`, `stylesheet ${path.basename(file)}`];
     return [`// ${specifier}`, ...surfaceOf(file).map(line)];
   });
 }

@@ -1,7 +1,7 @@
 {
   "name": "@tutors/ui-primitives",
-  "version": "5.0.0",
-  "description": "Leaf visual components used by the Tutors reader, and the sanitiser every page of course HTML goes through.",
+  "version": "6.0.0",
+  "description": "Leaf visual components used by the Tutors reader (icons, images, menus, drawers and the course tree view), and the sanitiser every page of course HTML goes through.",
   "type": "module",
   "private": true,
   "exports": {
@@ -11,7 +11,9 @@
   "dependencies": {
     "@iconify/svelte": "^5.2.1",
     "@skeletonlabs/skeleton-svelte": "^5.0.1",
+    "@tutors/i18n": "workspace:*",
     "@tutors/model": "workspace:*",
+    "@tutors/themes": "workspace:*",
     "isomorphic-dompurify": "^4.6.0",
     "svelte": "5.57.2"
   }

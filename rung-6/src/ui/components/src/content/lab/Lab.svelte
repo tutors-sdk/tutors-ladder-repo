@@ -3,6 +3,8 @@
   import type { LiveLab } from "@tutors/course/course";
   import { currentCodeTheme, mermaidify, copyCode } from "@tutors/course/markdown";
   import { sanitizeHtml } from "@tutors/ui-primitives/utils/sanitize";
+  import { t } from "@tutors/i18n";
+  import WidthToggle from "../WidthToggle.svelte";
   let { lab }: { lab: LiveLab } = $props();
   const previous = $derived(lab.prevStep());
   const next = $derived(lab.nextStep());
@@ -20,21 +22,19 @@
 </script>
 <svelte:window onkeydown={navigateStep} />
 <svelte:head><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.1/dist/katex.min.css" /></svelte:head>
-<!-- Upstream, wide screens list the steps in the shell's course navigation (rung 6) and only narrow
-     screens use the disclosure below. Until that column exists it is the step list at every width. -->
 <div class="lab-content">
   <details class="mobile-steps ui-panel ui-disclosure">
-    <summary>Steps · {lab.index + 1} / {lab.steps.length}</summary>
-    <nav aria-label="Steps"><ul>{@html sanitizeHtml(lab.navbarHtml ?? "")}</ul></nav>
+    <summary>{t("shell.steps")} · {lab.index + 1} / {lab.steps.length}</summary>
+    <nav aria-label={t("shell.steps")}><ul>{@html sanitizeHtml(lab.navbarHtml ?? "")}</ul></nav>
   </details>
   <div class="reading-panel">
-    <div class="reading-meta"><span class="ui-eyebrow">{lab.lab.title}</span><span class="reading-tools">Steps {lab.index + 1} / {lab.steps.length}</span></div>
+    <div class="reading-meta"><span class="ui-eyebrow">{lab.lab.title}</span><span class="reading-tools">{t("shell.steps")} {lab.index + 1} / {lab.steps.length}<WidthToggle /></span></div>
     <article class="prose dark:prose-invert prose-pre:overflow-x-auto" use:mermaidify={lab.content} use:copyCode>
       {#key currentCodeTheme.value}<div id="lab-panel">{@html sanitizeHtml(lab.content ?? "")}</div>{/key}
     </article>
-    <nav class="step-pager" aria-label="Previous and next step">
-      {#if previous}<a class="ui-button" href={`${lab.url}/${previous}`}>← Previous<span>{lab.chaptersTitles.get(decodeURI(previous))}</span></a>{/if}
-      {#if next}<a class="ui-button ui-button-primary next" href={`${lab.url}/${next}`}>Next →<span>{lab.chaptersTitles.get(decodeURI(next))}</span></a>{/if}
+    <nav class="step-pager" aria-label={t("shell.stepPager")}>
+      {#if previous}<a class="ui-button" href={`${lab.url}/${previous}`}>← {t("shell.previous")}<span>{lab.chaptersTitles.get(decodeURI(previous))}</span></a>{/if}
+      {#if next}<a class="ui-button ui-button-primary next" href={`${lab.url}/${next}`}>{t("shell.next")} →<span>{lab.chaptersTitles.get(decodeURI(next))}</span></a>{/if}
     </nav>
   </div>
 </div>
@@ -46,7 +46,8 @@
   .step-pager a { flex-direction: column; align-items: flex-start; gap: 2px; max-width: 48%; text-align: start; }
   .step-pager span { font-size: var(--font-caption); font-weight: var(--weight-regular); opacity: 0.85; overflow-wrap: anywhere; }
   .step-pager .next { margin-left: auto; align-items: flex-end; text-align: end; }
-  .mobile-steps { margin-bottom: var(--space-4); padding: var(--space-1) var(--space-4); }
+  .mobile-steps { display: none; margin-bottom: var(--space-4); padding: var(--space-1) var(--space-4); }
   .mobile-steps summary { font-weight: var(--weight-semibold); }
   .mobile-steps nav { padding-bottom: var(--space-3); }
+  @media (max-width: 1023px) { .mobile-steps { display: block; } }
 </style>

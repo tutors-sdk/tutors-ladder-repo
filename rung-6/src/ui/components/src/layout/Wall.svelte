@@ -5,6 +5,7 @@
   import { currentCourse } from "@tutors/runes";
   import SecondaryNavigator from "@tutors/ui-navigators/SecondaryNavigator.svelte";
   import Podcast from "../content/Podcast.svelte";
+  import { t } from "@tutors/i18n";
 
   // Every learning object of one type in the course. Lifted from the mono-repo, less content locks
   // (rung 7): there a student waits for the course's locks before videos and podcasts are shown.
@@ -23,7 +24,7 @@
 
 <SecondaryNavigator lo={currentCourse.value} parentCourse={currentCourse.value?.properties?.parent} />
 <div class="ui-page">
-  <p class="ui-eyebrow">Resources</p>
+  <p class="ui-eyebrow">{t("shell.resources")}</p>
   <h1 class="ui-title wall-title capitalize">{type}</h1>
   {#key los}
     {#if type !== "video" && type !== "podcast"}

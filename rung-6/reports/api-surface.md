@@ -168,6 +168,20 @@ export const currentLo: { value: Lo | null; }
 export const rune: <T>(initialValue: T) => { value: T; }
 ```
 
+## @tutors/i18n
+
+`src/platform/i18n` — 7 exports
+
+```ts
+export const locale: { value: "en" | "fr" | "de" | "it" | "es" | "ga"; }
+export const SUPPORTED_LOCALES: readonly ["en", "fr", "de", "it", "es", "ga"]
+export function initLocaleFromCookie: (cookieHeader?: string | undefined) => "en" | "fr" | "de" | "it" | "es" | "ga"
+export function setLocale: (newLocale: "en" | "fr" | "de" | "it" | "es" | "ga") => void
+export function t: (key: "home.validator" | "lecturer.enrollment.export" | "lecturer.enrollment.exporting" | "lecturer.enrollmen…
+export type MessageKey = keyof typeof en
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
+```
+
 ## @tutors/course
 
 `src/services/course` — 14 exports
@@ -189,18 +203,76 @@ export function setCourseNotFoundHandler: (handler: (error: CourseNotFoundError)
 export function setCourseUnreachableHandler: (handler: (cause: TypeError) => never) => void
 ```
 
+## @tutors/a11y
+
+`src/ui/accessibility` — 6 exports
+
+```ts
+export const prefersReducedMotion: { value: boolean; }
+export function announce: (message: string, politeness?: Politeness) => void
+export function focusableElements: (container: HTMLElement) => HTMLElement[]
+export function liveRegion: (politeness?: Politeness) => HTMLElement
+export function trapFocus: (container: HTMLElement) => () => void
+export type Politeness = "polite" | "assertive"
+```
+
+## @tutors/themes
+
+`src/ui/themes` — 13 files, 18 exports
+
+```ts
+// .
+export const themeService: ThemeService
+export function loTypeColour: (type: string | undefined) => LoColour
+export function registerCompanionIcons: (course: Course) => void
+export interface CardDetails
+export interface LoColour
+// ./styles/classic.css
+stylesheet classic.css
+// ./styles/code-blocks.css
+stylesheet code-blocks.css
+// ./styles/dyslexia.css
+stylesheet dyslexia.css
+// ./styles/high-contrast.css
+stylesheet high-contrast.css
+// ./styles/index.css
+stylesheet index.css
+// ./styles/lo-colours.ts
+export function loTypeColour: (type: string | undefined) => LoColour
+export interface LoColour
+// ./styles/paper-tokens.css
+stylesheet paper-tokens.css
+// ./styles/paper-ui.css
+stylesheet paper-ui.css
+// ./styles/prose-headings.css
+stylesheet prose-headings.css
+// ./styles/reduced-motion.css
+stylesheet reduced-motion.css
+// ./styles/theme-overrides.css
+stylesheet theme-overrides.css
+// ./styles/tutors.css
+stylesheet tutors.css
+```
+
 ## @tutors/ui-primitives
 
-`src/ui/primitives` — 5 files, 7 exports
+`src/ui/primitives` — 9 files, 10 exports
 
 ```ts
 // ./components/ErrorPage.svelte
 export component ErrorPage
 // ./components/Icon.svelte
 export component Icon
-export function getIcon
 // ./components/Image.svelte
 export component Image
+// ./components/LoContextTreeView.svelte
+export component LoContextTreeView
+// ./components/LoReference.svelte
+export component LoReference
+// ./components/Menu.svelte
+export component Menu
+// ./components/Sidebar.svelte
+export component Sidebar
 // ./components/TutorsIcon.svelte
 export component TutorsIcon
 // ./utils/sanitize
@@ -210,17 +282,63 @@ export function sanitizeMarpSectionHtml: (html: string) => string
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 6 files, 6 exports
+`src/ui/navigation` — 22 files, 36 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
 export component Breadcrumbs
+// ./buttons/CalendarButton.svelte
+export component CalendarButton
+// ./buttons/EditCoursButton.svelte
+export component EditCoursButton
+// ./buttons/InfoButton.svelte
+export component InfoButton
+// ./buttons/SearchButton.svelte
+export component SearchButton
+// ./buttons/TocButton.svelte
+export component TocButton
+// ./Calendar.svelte
+export component Calendar
+// ./CourseContext.svelte
+export component CourseContext
+// ./CourseNavigation.svelte
+export component CourseNavigation
 // ./footers/Footer.svelte
 export component Footer
 // ./footers/TutorsMessage.svelte
 export component TutorsMessage
+// ./layout/AppearanceSwitcher.svelte
+export component AppearanceSwitcher
+// ./layout/CodeThemeSwitcher.svelte
+export component CodeThemeSwitcher
+// ./layout/LanguageSwitcher.svelte
+export component LanguageSwitcher
+// ./layout/ThemeSwitcher.svelte
+export component ThemeSwitcher
+// ./LayoutMenu.svelte
+export component LayoutMenu
+// ./LoContextTree.svelte
+export component LoContextTree
 // ./MainNavigator.svelte
 export component MainNavigator
+// ./search/resource-search
+export function findResources: (los: Lo[], query: string, type: string, visible: (lo: Lo) => boolean) => ResourceResult[]
+export function highlightMatches: (root: HTMLElement, query: string, behavior?: ScrollBehavior, onlyIfOffscreen?: boolean) => boolean
+export function highlightParts: (text: string, query: string) => { text: string; match: boolean; }[]
+export function revealMatches: (root: HTMLElement, query: string, behavior?: ScrollBehavior) => void
+export function searchTerms: (query: string) => string[]
+export function termsPattern: (terms: string[]) => RegExp | null
+export function withHighlight: (href: string, query: string) => string
+export type ResourceResult = { lo: Lo; href: string; excerpt: string; score: number }
+// ./search/resource-search.ts
+export function findResources: (los: Lo[], query: string, type: string, visible: (lo: Lo) => boolean) => ResourceResult[]
+export function highlightMatches: (root: HTMLElement, query: string, behavior?: ScrollBehavior, onlyIfOffscreen?: boolean) => boolean
+export function highlightParts: (text: string, query: string) => { text: string; match: boolean; }[]
+export function revealMatches: (root: HTMLElement, query: string, behavior?: ScrollBehavior) => void
+export function searchTerms: (query: string) => string[]
+export function termsPattern: (terms: string[]) => RegExp | null
+export function withHighlight: (href: string, query: string) => string
+export type ResourceResult = { lo: Lo; href: string; excerpt: string; score: number }
 // ./SecondaryNavigator.svelte
 export component SecondaryNavigator
 // ./TutorsShell.svelte
@@ -229,7 +347,7 @@ export component TutorsShell
 
 ## @tutors/ui-components
 
-`src/ui/components` — 15 files, 17 exports
+`src/ui/components` — 17 files, 18 exports
 
 ```ts
 // ./content/lab/Lab.svelte
@@ -248,9 +366,10 @@ export component TalkMarp
 export component TalkMozilla
 // ./content/Video.svelte
 export component Video
+// ./content/WidthToggle.svelte
+export component WidthToggle
 // ./layout/Card.svelte
 export component Card
-export interface CardDetails
 // ./layout/Cards.svelte
 export component Cards
 // ./layout/Panels.svelte
@@ -264,6 +383,8 @@ export component Wall
 export component Composite
 // ./structure/Context.svelte
 export component Context
+// ./styles.css
+stylesheet styles.css
 ```
 
 ## @tutors/reader

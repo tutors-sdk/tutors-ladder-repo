@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Lo } from "@tutors/model";
+  import { t } from "@tutors/i18n";
   import { courseService } from "@tutors/course/course";
   let { lo, parentCourse = null, home = null } = $props();
   const crumbs: Lo[] = $derived(lo?.breadCrumbs ?? []);
@@ -15,10 +16,10 @@
     return () => { current = false; };
   });
 </script>
-<nav aria-label="Breadcrumbs">
+<nav aria-label={t("a11y.breadcrumbs")}>
   <ol class="breadcrumbs">
-    <li><a href={home?.route ?? "/"}>{home?.title ?? "My courses"}</a></li>
-    {#if parentCourse}<li aria-hidden="true">/</li><li><a href={`/${parentCourse}`}>{parentTitle || "Parent course"}</a></li>{/if}
+    <li><a href={home?.route ?? "/"}>{home?.title ?? t("shell.myCourses")}</a></li>
+    {#if parentCourse}<li aria-hidden="true">/</li><li><a href={`/${parentCourse}`}>{parentTitle || t("shell.parentCourse")}</a></li>{/if}
     {#each crumbs as crumb, i}
       <li aria-hidden="true">/</li>
       <li>{#if i === crumbs.length - 1}<span aria-current="page">{crumb.title}</span>{:else}<a href={crumb.route}>{crumb.title}</a>{/if}</li>

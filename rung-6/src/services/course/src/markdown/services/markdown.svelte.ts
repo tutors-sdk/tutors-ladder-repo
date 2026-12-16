@@ -3,14 +3,15 @@
  * Code is highlighted by Shiki, which loads on demand (code-highlighter.ts).
  * Handles markdown conversion for labs and notes.
  *
- * Trimmed from the mono-repo: choosing a code style (rung 6) and converting notebooks (rung 8).
+ * Trimmed from the mono-repo: converting notebooks (rung 8).
  */
 
 import type { Course, Lab, Note } from "@tutors/model";
 import { convertMdToHtml, filter, markdownIt } from "@tutors/model";
 import type { MarkdownService } from "../types.ts";
 import { courseProtocolOf } from "../../course/services/lo-tree.ts";
-import { currentCodeTheme } from "./code-themes.ts";
+import { codeThemes, currentCodeTheme, isCodeTheme, AUTO_CODE_THEME } from "./code-themes.ts";
+import { prepareCodeTheme } from "./code-highlighter.ts";
 
 export { currentCodeTheme };
 
@@ -32,6 +33,24 @@ markdownIt.renderer.rules.fence = (tokens: any, idx: any, options: any, env: any
 };
 
 export const markdownService: MarkdownService = {
+  /** Available syntax highlighting themes */
+  codeThemes: codeThemes,
+
+  /**
+   * Sets and persists the code style, after downloading its colours (Rule 0832). A name the
+   * reader does not offer falls back to Match light/dark.
+   * @param theme - Code style to set
+   * @param reconvert - Converts cached pages again; it runs in the same task as the change of
+   *   style, so pages keyed on the style re-render with the new HTML rather than the old.
+   */
+  async setCodeTheme(theme: string, reconvert?: () => void): Promise<void> {
+    const chosen = isCodeTheme(theme) ? theme : AUTO_CODE_THEME;
+    await prepareCodeTheme(chosen);
+    currentCodeTheme.value = chosen;
+    localStorage.codeTheme = chosen;
+    reconvert?.();
+  },
+
   /**
    * Converts lab markdown content to HTML
    * Processes the individual steps; the summary is converted once when the Lo tree is built

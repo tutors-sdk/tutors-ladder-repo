@@ -88,13 +88,16 @@ const all = packages();
 describe("every level-2 folder under src/ is a package", () => {
   it("found the workspace packages", () => {
     expect(all.map((pkg) => pkg.name).sort()).toEqual([
+      "@tutors/a11y",
       "@tutors/cli",
       "@tutors/course",
       "@tutors/gen",
+      "@tutors/i18n",
       "@tutors/model",
       "@tutors/reader",
       "@tutors/rules",
       "@tutors/runes",
+      "@tutors/themes",
       "@tutors/types",
       "@tutors/ui-components",
       "@tutors/ui-navigators",
@@ -190,7 +193,7 @@ describe("the reader can run in a browser", () => {
    * the test that makes the other half mean something — the claim is about a boundary, so
    * both sides of it have to be stated.
    */
-  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/course", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/reader"];
+  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/i18n", "@tutors/course", "@tutors/a11y", "@tutors/themes", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/reader"];
 
   const nodeImports = (pkg: Package) =>
     pkg.sources.flatMap((file) =>
@@ -204,7 +207,7 @@ describe("the reader can run in a browser", () => {
 
   it("the reader depends on nothing else of ours", () => {
     const reader = all.find((pkg) => pkg.name === "@tutors/reader")!;
-    expect(Object.keys(reader.manifest.dependencies ?? {}).sort()).toEqual(["@tutors/course", "@tutors/model", "@tutors/runes", "@tutors/ui-components", "@tutors/ui-navigators", "@tutors/ui-primitives"]);
+    expect(Object.keys(reader.manifest.dependencies ?? {}).sort()).toEqual(["@tutors/course", "@tutors/i18n", "@tutors/model", "@tutors/runes", "@tutors/themes", "@tutors/ui-components", "@tutors/ui-navigators", "@tutors/ui-primitives"]);
   });
 
   it("and the packages it is kept away from are the ones that read folders", () => {

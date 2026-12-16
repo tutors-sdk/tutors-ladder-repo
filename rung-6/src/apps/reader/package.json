@@ -1,7 +1,7 @@
 {
   "name": "@tutors/reader",
-  "version": "5.0.0",
-  "description": "A browser reads tutors.json and renders every page of the course.",
+  "version": "6.0.0",
+  "description": "A browser reads tutors.json and renders every page of the course, in the reader's own theme and language.",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -20,8 +20,10 @@
   },
   "dependencies": {
     "@tutors/course": "workspace:*",
+    "@tutors/i18n": "workspace:*",
     "@tutors/model": "workspace:*",
     "@tutors/runes": "workspace:*",
+    "@tutors/themes": "workspace:*",
     "@tutors/ui-components": "workspace:*",
     "@tutors/ui-navigators": "workspace:*",
     "@tutors/ui-primitives": "workspace:*"

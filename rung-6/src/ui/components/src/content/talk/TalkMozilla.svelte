@@ -6,6 +6,7 @@
   import { Progress } from "@skeletonlabs/skeleton-svelte";
   import { PDFWorker, getDocument, type PDFDocumentLoadingTask } from "pdfjs-dist";
   import type { Talk } from "@tutors/model";
+  import { t } from "@tutors/i18n";
   import Icon from "@tutors/ui-primitives/components/Icon.svelte";
 
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -139,19 +140,19 @@
       {#if pdfDoc}{pageNum} of {pdfDoc.numPages}{/if}
     </div>
     <div class="ui-actions">
-      <button class="ui-button" disabled={pageNum <= 1 || loading || !!loadError} onclick={onPrevPage} aria-label="Back 1 slide">
-        <Icon type="left" tip="Back 1 slide" />
+      <button class="ui-button" disabled={pageNum <= 1 || loading || !!loadError} onclick={onPrevPage} aria-label={t("content.slideBack")}>
+        <Icon type="left" tip={t("content.slideBack")} />
       </button>
-      <button class="ui-button" disabled={pageNum >= (pdfDoc?.numPages ?? 0) || loading || !!loadError} onclick={onNextPage} aria-label="Forward 1 slide">
-        <Icon type="right" tip="Forward 1 slide" />
+      <button class="ui-button" disabled={pageNum >= (pdfDoc?.numPages ?? 0) || loading || !!loadError} onclick={onNextPage} aria-label={t("content.slideForward")}>
+        <Icon type="right" tip={t("content.slideForward")} />
       </button>
-      <button class="ui-button" disabled={loading || !!loadError} onclick={clockwiseRotate} aria-label="Rotate Slide 90 degrees">
-        <Icon type="rotate" tip="Rotate Slide 90 degrees" />
+      <button class="ui-button" disabled={loading || !!loadError} onclick={clockwiseRotate} aria-label={t("content.slideRotate")}>
+        <Icon type="rotate" tip={t("content.slideRotate")} />
       </button>
-      <button class="ui-button" onclick={downloadPdf} aria-label="Download">
-        <Icon type="download" tip="Download" />
+      <button class="ui-button" onclick={downloadPdf} aria-label={t("content.slideDownload")}>
+        <Icon type="download" tip={t("content.slideDownload")} />
       </button>
-      <button class="ui-button" onclick={() => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : "View Full Screen"}>
+      <button class="ui-button" onclick={() => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : t("content.slideFullScreen")}>
         <Icon icon={fullscreen ? "lucide:minimize" : "lucide:maximize"} />
       </button>
     </div>

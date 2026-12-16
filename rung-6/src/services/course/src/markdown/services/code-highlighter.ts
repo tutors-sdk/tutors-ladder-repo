@@ -21,6 +21,16 @@ export async function loadCodeHighlighter(): Promise<void> {
   await loading;
 }
 
+/**
+ * Downloads a code style's colours before the reader draws code in it (Rule 0832). Before a page
+ * has asked for the highlighter there is nothing to do: it downloads the current style when it loads.
+ */
+export async function prepareCodeTheme(name: string): Promise<void> {
+  if (!loading) return;
+  const highlighter = await loading;
+  await highlighter.loadThemes(themesFor(name));
+}
+
 /** A line that opens or closes a fence, after any blockquote or list markers in front of it. */
 const FENCE = /^[ \t>*+\-\d.)]*(`{3,}|~{3,})(.*)/;
 

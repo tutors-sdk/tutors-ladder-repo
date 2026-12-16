@@ -1,14 +1,20 @@
 {
   "name": "@tutors/ui-navigators",
-  "version": "5.0.0",
-  "description": "The reader's shell, its top bar, the breadcrumbs and the footer.",
+  "version": "6.0.0",
+  "description": "The reader's shell, its top bar and course navigation, Preferences, the course tree, the calendar, search, the breadcrumbs and the footer.",
   "type": "module",
   "private": true,
-  "exports": { "./*": "./src/*" },
+  "exports": {
+    "./search/*": "./src/search/*.ts",
+    "./*": "./src/*"
+  },
   "dependencies": {
+    "@tutors/a11y": "workspace:*",
     "@tutors/course": "workspace:*",
+    "@tutors/i18n": "workspace:*",
     "@tutors/model": "workspace:*",
     "@tutors/runes": "workspace:*",
+    "@tutors/themes": "workspace:*",
     "@tutors/ui-primitives": "workspace:*",
     "svelte": "5.57.2"
   }

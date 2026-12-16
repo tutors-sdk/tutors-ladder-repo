@@ -11,6 +11,9 @@ importers:
       '@amiceli/vitest-cucumber':
         specifier: ^7.0.0
         version: 7.0.0(vitest@3.2.7(@types/node@24.19.5)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(lightningcss@1.33.0)(yaml@2.9.1))
+      '@axe-core/playwright':
+        specifier: ^4.14.1
+        version: 4.14.1(playwright-core@1.66.0)
       '@playwright/test':
         specifier: ^1.56.0
         version: 1.66.0
@@ -23,6 +26,9 @@ importers:
       '@testing-library/svelte':
         specifier: ^5.2.8
         version: 5.4.2(svelte@5.57.2)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@3.2.7(@types/node@24.19.5)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(lightningcss@1.33.0)(yaml@2.9.1))
+      '@tutors/a11y':
+        specifier: workspace:*
+        version: link:src/ui/accessibility
       '@tutors/cli':
         specifier: workspace:*
         version: link:src/apps/cli
@@ -32,6 +38,9 @@ importers:
       '@tutors/gen':
         specifier: workspace:*
         version: link:src/course/generator
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:src/platform/i18n
       '@tutors/model':
         specifier: workspace:*
         version: link:src/course/model
@@ -41,12 +50,24 @@ importers:
       '@tutors/rules':
         specifier: workspace:*
         version: link:src/course/rules
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:src/platform/runes
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:src/ui/themes
       '@tutors/types':
         specifier: workspace:*
         version: link:src/course/types
       '@tutors/ui-components':
         specifier: workspace:*
         version: link:src/ui/components
+      '@tutors/ui-navigators':
+        specifier: workspace:*
+        version: link:src/ui/navigation
+      '@tutors/ui-primitives':
+        specifier: workspace:*
+        version: link:src/ui/primitives
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -95,12 +116,18 @@ importers:
       '@tutors/course':
         specifier: workspace:*
         version: link:../../services/course
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
       '@tutors/runes':
         specifier: workspace:*
         version: link:../../platform/runes
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:../../ui/themes
       '@tutors/ui-components':
         specifier: workspace:*
         version: link:../../ui/components
@@ -216,6 +243,15 @@ importers:
 
   src/course/types: {}
 
+  src/platform/i18n:
+    dependencies:
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:../runes
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
   src/platform/runes:
     dependencies:
       '@tutors/model':
@@ -252,6 +288,15 @@ importers:
         specifier: 5.57.2
         version: 5.57.2
 
+  src/ui/accessibility:
+    dependencies:
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:../../platform/runes
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
   src/ui/components:
     dependencies:
       '@skeletonlabs/skeleton-svelte':
@@ -260,12 +305,18 @@ importers:
       '@tutors/course':
         specifier: workspace:*
         version: link:../../services/course
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
       '@tutors/runes':
         specifier: workspace:*
         version: link:../../platform/runes
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:../themes
       '@tutors/ui-navigators':
         specifier: workspace:*
         version: link:../navigation
@@ -284,15 +335,24 @@ importers:
 
   src/ui/navigation:
     dependencies:
+      '@tutors/a11y':
+        specifier: workspace:*
+        version: link:../accessibility
       '@tutors/course':
         specifier: workspace:*
         version: link:../../services/course
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
       '@tutors/runes':
         specifier: workspace:*
         version: link:../../platform/runes
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:../themes
       '@tutors/ui-primitives':
         specifier: workspace:*
         version: link:../primitives
@@ -308,12 +368,30 @@ importers:
       '@skeletonlabs/skeleton-svelte':
         specifier: ^5.0.1
         version: 5.0.7(svelte@5.57.2)
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:../themes
       isomorphic-dompurify:
         specifier: ^4.6.0
         version: 4.10.0(@napi-rs/canvas@1.2.1)
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
+  src/ui/themes:
+    dependencies:
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:../../platform/runes
       svelte:
         specifier: 5.57.2
         version: 5.57.2
@@ -331,6 +409,12 @@ packages:
 
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
+
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -1763,6 +1847,10 @@ packages:
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -3285,6 +3373,11 @@ snapshots:
       package-manager-detector: 1.10.0
       tinyexec: 1.5.1
 
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.0)':
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.0
+
   '@babel/code-frame@7.29.17':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.17
@@ -4692,6 +4785,8 @@ snapshots:
   aria-query@5.3.2: {}
 
   assertion-error@2.0.1: {}
+
+  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 

@@ -2,6 +2,7 @@
   import { currentCourse } from "@tutors/runes";
   import TutorsIcon from "@tutors/ui-primitives/components/TutorsIcon.svelte";
   import TutorsMessage from "./TutorsMessage.svelte";
+  import { t } from "@tutors/i18n";
 
   // Lifted from the mono-repo, less the build's version number (it comes from the shared Vite
   // configuration, `@tutors/app-config`) and the sponsor's logo, which is fetched from its own site.
@@ -9,7 +10,7 @@
 
 {#if currentCourse?.value?.footer}
   <div class="w-full">
-    <img src="https://{currentCourse?.value?.courseUrl}/{currentCourse?.value?.footer}" alt="Course sponsors" class="w-full" />
+    <img src="https://{currentCourse?.value?.courseUrl}/{currentCourse?.value?.footer}" alt={t("footer.sponsorsAlt")} class="w-full" />
   </div>
 {:else}
   <div class="footer-content">
