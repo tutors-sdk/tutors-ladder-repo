@@ -129,7 +129,10 @@ describe("package.json describes the graph, rather than hoping", () => {
 });
 
 describe("the api surface report", () => {
+  // `reportText()` builds a TypeScript program per package, five of them on this rung. That
+  // takes a few seconds on a quiet machine and more while the rest of the suite runs beside
+  // it, so this one test is given longer than vitest's five-second default.
   it("is what the packages currently offer", () => {
     expect(fs.readFileSync(REPORT_FILE, "utf8"), "reports/api-surface.md is out of date — run `pnpm generate:api-surface` and read the diff").toBe(reportText());
-  });
+  }, 30_000);
 });
