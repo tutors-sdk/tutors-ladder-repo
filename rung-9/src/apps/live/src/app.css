@@ -1,0 +1,29 @@
+/*
+ * Tutors Live's styling entry point, lifted from apps/live/src/app.css in tutors-mono-repo: the same
+ * Tailwind, Skeleton and Tutors themes as the reader, so the two apps look like one product. Ladder
+ * change: upstream links the Inter font from Google Fonts in app.html; the ladder's pages ask no
+ * other host for anything, as the reader's do not.
+ *
+ * `@source` names every folder whose files use a Tailwind class, as in the reader's app.css.
+ */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+@import "@skeletonlabs/skeleton-svelte";
+@import "@skeletonlabs/skeleton";
+@import "@skeletonlabs/skeleton/themes/cerberus";
+@import "@skeletonlabs/skeleton/themes/terminus";
+@import "@skeletonlabs/skeleton/themes/rose";
+@import "@tutors/themes/styles/index.css";
+@import "@tutors/ui-components/styles.css";
+
+@source "./**/*.{html,svelte,ts}";
+@source "../../../ui/navigation/src/**/*.{svelte,ts}";
+@source "../../../ui/primitives/src/**/*.svelte";
+@source "../../../ui/components/src/**/*.{svelte,ts}";
+@source "../../../ui/themes/src/**/*.ts";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "@tutors/themes/styles/paper-tokens.css";
+@import "@tutors/themes/styles/paper-ui.css";

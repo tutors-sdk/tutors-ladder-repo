@@ -1,0 +1,30 @@
+node_modules/
+.pnpm-store/
+html/
+*.log
+.DS_Store
+json/
+
+# A build step arrives on this rung, and with it the first output under src/ that is not
+# source. Saying so here is the same decision .dependency-cruiser.cjs and knip.json make.
+.svelte-kit/
+src/apps/reader/build/
+src/apps/live/build/
+# The courses `pnpm generate:reader-course` builds for the reader to serve: derived from
+# tests/fixtures/, so committing them would be committing the same courses twice. The same
+# script copies in pdf.js's worker. Only the reader's own icons and, from rung 8, the two Excalidraw
+# pages a whiteboard draws in are source.
+src/apps/reader/static/*
+!src/apps/reader/static/icons/
+!src/apps/reader/static/excalidraw-editor.html
+!src/apps/reader/static/excalidraw-viewer.html
+
+# Playwright's own output.
+test-results/
+playwright-report/
+
+# Rung 7: the reader's configuration. A real deployment's secrets never belong in the repository;
+# .env.example names every variable, with no values.
+.env
+.env.*
+!.env.example

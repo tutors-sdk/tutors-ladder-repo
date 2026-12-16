@@ -1,0 +1,17 @@
+{
+  "name": "@tutors/realtime-supabase",
+  "version": "8.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The Supabase Realtime adapter for the @tutors/realtime port",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tutors/realtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.118.0"
+  }
+}
