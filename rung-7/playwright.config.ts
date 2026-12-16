@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * The first end-to-end test on the ladder.
+ * The browser tests, against the build.
  *
  * Everything below this builds the site, starts it, drives a real browser and asserts on what
  * a person would see. It is the slowest and least precise kind of test here, and it is the
@@ -10,16 +10,33 @@ import { defineConfig } from "@playwright/test";
  *
  * `webServer` builds first, so the suite tests the thing that ships rather than the dev
  * server, which is a different program with different failure modes.
+ *
+ * Rung 7 runs the same build twice. `anonymous` is the reader as `pnpm dev` and an unconfigured
+ * deployment run it, and every browser test of rung 6 runs against it unchanged. `signed-in` is the
+ * reader with sign-in on (`node tools/dev-signed-in.ts --built`): the stand-in GitHub, the persistence
+ * stub, and two accounts, `student` and `lecturer`.
  */
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   reporter: process.env.CI ? "line" : "list",
-  use: { baseURL: "http://localhost:4173" },
-  webServer: {
-    command: "pnpm build:reader && pnpm preview --port 4173",
-    url: "http://localhost:4173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000
-  }
+  projects: [
+    { name: "anonymous", testIgnore: "signed-in/**", use: { baseURL: "http://localhost:4173" } },
+    { name: "signed-in", testMatch: "signed-in/**/*.spec.ts", use: { baseURL: "http://localhost:4174" } }
+  ],
+  webServer: [
+    {
+      command: "pnpm build:reader && pnpm preview --port 4173",
+      url: "http://localhost:4173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000
+    },
+    {
+      // Started after the first is up, so the build it serves is there.
+      command: "node tools/dev-signed-in.ts --built --port 4174",
+      url: "http://localhost:4174/actor",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000
+    }
+  ]
 });

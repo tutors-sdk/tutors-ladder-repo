@@ -6,6 +6,7 @@
   import MainNavigator from "./MainNavigator.svelte";
   import CourseNavigation from "./CourseNavigation.svelte";
   import { t } from "@tutors/i18n";
+  import ToastProvider from "@tutors/ui-primitives/components/ToastProvider.svelte";
 
   /**
    * The frame every course page sits in: header, the course navigation in a 248px column, a scrolling
@@ -14,8 +15,8 @@
    *
    * Lifted from the mono-repo's `TutorsShell.svelte`, less what other apps and later rungs bring: the
    * props by which the catalogue, Live and Time put their own title and navigation in the shell, or
-   * hide it (rung 10); `showConnect`, which offers sign-in (rung 7); the guided tour's overlay (rung
-   * 10); and the toast host, whose only messages are about locks (rung 7).
+   * hide it, or leave out sign-in (rung 10); and the guided tour's overlay (rung 10). The toast host
+   * carries one message on this rung: a lock change the server did not save.
    */
   let { children }: { children: Snippet } = $props();
 
@@ -41,6 +42,7 @@
   });
 </script>
 
+<ToastProvider />
 <div class="tutors-shell" style:--header-height={`${headerHeight}px`}>
   <a href="#main-content" class="skip-link">{t("a11y.skipToContent")}</a>
   <header class="shell-header" class:tucked bind:this={header} bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator /></header>

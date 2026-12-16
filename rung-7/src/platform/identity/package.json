@@ -1,0 +1,11 @@
+{
+  "name": "@tutors/identity",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Who is signed in: the verified actor, and the ports an identity adapter fills",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

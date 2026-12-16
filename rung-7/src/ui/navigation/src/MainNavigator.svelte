@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import Image from "@tutors/ui-primitives/components/Image.svelte";
-  import { currentCourse } from "@tutors/runes";
+  import { currentCourse, tutorsId } from "@tutors/runes";
   import { t } from "@tutors/i18n";
   import TutorsIcon from "@tutors/ui-primitives/components/TutorsIcon.svelte";
   import Icon from "@tutors/ui-primitives/components/Icon.svelte";
@@ -10,13 +10,16 @@
   import LayoutMenu from "./LayoutMenu.svelte";
   import TocButton from "./buttons/TocButton.svelte";
   import SearchButton from "./buttons/SearchButton.svelte";
+  import ConnectedProfile from "./tutors-connect/ConnectedProfile.svelte";
+  import AnonProfile from "./tutors-connect/AnonProfile.svelte";
 
   /**
    * The top bar: the phone menu, the course's picture, title and credits (or the Tutors brand before a
-   * course loads), the course tree on a narrow screen, search and Preferences.
+   * course loads), the course tree on a narrow screen, search, Preferences and the profile menu: the
+   * signed-in reader's picture, or a way to sign in.
    *
-   * Lifted from the mono-repo's `MainNavigator.svelte`, less the sign-in profile (rung 7) and the
-   * props other apps use to title the bar (rung 10). Upstream the phone menu's open state lives in
+   * Lifted from the mono-repo's `MainNavigator.svelte`, less the props other apps use to title the
+   * bar or leave out the profile (rung 10). Upstream the phone menu's open state lives in
    * the guided tour's service, so a tour step can open it; the tour is rung 10's, so it is local here.
    */
   let navigationOpen = $state(false);
@@ -45,6 +48,9 @@
   <div class="header-actions">
     {#if currentCourse.value && !currentCourse.value.isPortfolio}<SearchButton />{/if}
     <LayoutMenu />
+    {#if !currentCourse.value?.isPrivate}
+      {#if tutorsId.value?.login}<ConnectedProfile />{:else}<AnonProfile redirect={currentCourse.value ? `/${currentCourse.value.courseId}` : ""} />{/if}
+    {/if}
   </div>
 </nav>
 <style>

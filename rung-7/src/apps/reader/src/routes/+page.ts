@@ -3,8 +3,9 @@ import { courseService } from "@tutors/course/course";
 import type { PageLoad } from "./$types.js";
 
 /**
- * The reader's front door. Upstream `/` lists the courses a signed-in student has visited (rung 7);
- * here it opens one course and hands over to that course's own URL.
+ * The reader's front door. Upstream `/` lists the courses a signed-in student has visited. The
+ * server keeps that list from rung 7 (`/api/profile`), but the ladder keeps the simpler door: it opens
+ * one course and hands over to that course's own URL.
  *
  * `?course=` names the course by the URL of its tutors.json, as on rung 4. The default is the course
  * served beside the reader, which is what `pnpm dev` builds. From here on the course travels in the

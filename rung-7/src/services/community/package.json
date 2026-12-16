@@ -1,0 +1,18 @@
+{
+  "name": "@tutors/community",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The anonymous database client the browser reads public tables with",
+  "type": "module",
+  "exports": {
+    "./utils/supabase-client": "./src/utils/supabase-client.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.118.0",
+    "@tutors/logger": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sveltejs/kit": "3.1.1"
+  }
+}

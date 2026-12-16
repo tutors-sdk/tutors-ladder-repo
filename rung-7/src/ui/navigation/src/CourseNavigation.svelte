@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { currentCourse, currentLo } from "@tutors/runes";
+  import { currentCourse, currentLo, isEducator } from "@tutors/runes";
   import { t } from "@tutors/i18n";
   import LoContextTree from "./LoContextTree.svelte";
   import type { LiveLab } from "@tutors/course/course";
@@ -10,6 +10,7 @@
   import { loTypeColour, themeService } from "@tutors/themes";
   import CalendarButton from "./buttons/CalendarButton.svelte";
   import InfoButton from "./buttons/InfoButton.svelte";
+  import EducatorControlButton from "./buttons/EducatorControlButton.svelte";
   import TocButton from "./buttons/TocButton.svelte";
   import EditCoursButton from "./buttons/EditCoursButton.svelte";
 
@@ -19,8 +20,8 @@
    * (the companions).
    *
    * Lifted from the mono-repo and trimmed of what later rungs bring: a notebook's outline and the
-   * whiteboard (rung 8), the educator's controls, the activity group (Tutors Time, Live, who is online)
-   * and anything gated on a signed-in reader (rungs 7 and 10), the LLM page (rung 10), and the list of
+   * whiteboard (rung 8), the activity group (Tutors Time, Live, who is online), which needs presence
+   * and the time dashboard (rungs 8 and 10), the LLM page (rung 10), and the list of
    * Tutors apps shown before a course is open, which links to apps that arrive at rung 10. The walls
    * are reached from the Resources page (`/search/<course id>`), as upstream.
    */
@@ -114,6 +115,9 @@
     {/if}
     <CalendarButton labelled />
     {#if course.properties?.github}<EditCoursButton labelled />{/if}
+    <!-- An educator's administration of the course they are reading, so it closes the Learn list rather
+         than opening a group of its own. Gated here, not inside: it reads the course's locks. -->
+    {#if isEducator.value}<EducatorControlButton labelled />{/if}
     <!-- Companions lead out of the course, to Moodle, a playlist, a chat. Everything above leads further
          into it, so they close the list rather than splitting Learn from Activity (#372). -->
     {#if course.companions?.show && course.companions.bar.length > 0}

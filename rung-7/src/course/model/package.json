@@ -1,6 +1,6 @@
 {
   "name": "@tutors/model",
-  "version": "3.0.0",
+  "version": "7.0.0",
   "description": "What a Tutors course is in memory: the Course object and the markdown that fills it.",
   "license": "MIT",
   "type": "module",
@@ -9,8 +9,8 @@
     ".": "./index.ts"
   },
   "dependencies": {
-    "@tutors/types": "workspace:*",
     "@mdit/plugin-katex": "^1.1.0",
+    "@tutors/types": "workspace:*",
     "markdown-it": "^15.0.3",
     "markdown-it-anchor": "^10.0.0",
     "markdown-it-deflist": "^4.0.0",

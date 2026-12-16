@@ -23,6 +23,15 @@
     // `./$types.js`, which SvelteKit generates under .svelte-kit/types. rootDirs lays the two
     // folders over each other, as SvelteKit's own tsconfig does, so the import resolves here
     // too. `pnpm check:types` runs the reader's check first, which generates those types.
+    // The same stand-ins vitest.config.ts gives the tests, so the browser and server code outside the
+    // reader typechecks here too. The reader's own check (svelte-check) uses SvelteKit's real modules.
+    "paths": {
+      "$app/env": ["./tests/support/sveltekit-app.ts"],
+      "$app/env/public": ["./tests/support/app-env-public.ts"],
+      "$app/env/private": ["./tests/support/app-env-private.ts"],
+      "$app/navigation": ["./tests/support/sveltekit-app.ts"],
+      "$app/state": ["./tests/support/sveltekit-app.ts"]
+    },
     "rootDirs": [
       "src/apps/reader",
       "src/apps/reader/.svelte-kit/types"

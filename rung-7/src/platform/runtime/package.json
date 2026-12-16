@@ -1,0 +1,11 @@
+{
+  "name": "@tutors/runtime",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The server's clock: the one place a stored record's time comes from",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

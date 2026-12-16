@@ -4,13 +4,15 @@
   import type { Lo } from "@tutors/model";
 
   import Card from "./Card.svelte";
-  import { currentCourse } from "@tutors/runes";
+  import { currentCourse, isEducator, contentLocks, locksLoaded } from "@tutors/runes";
   import { setShowHide } from "@tutors/model";
+  import { rbacService } from "@tutors/rbac";
+  import { reportLockChange } from "@tutors/ui-navigators/buttons/lock-change.ts";
 
   /**
-   * A grid of cards. Lifted from the mono-repo, less content locks (rung 7): there a card can also
-   * be greyed out, or hidden from a student, by a lecturer's lock. Here a card is shown unless the
-   * author hid it.
+   * A grid of cards. A card is left out if the author hid it; a lecturer's lock greys it out for the
+   * lecturer, with an Unlock button, and leaves it out for a student (`@rule-0035`, `@rule-0036`). In a course
+   * with locks, a student's grid waits until the locks have loaded, so a locked card never flashes up.
    */
   interface Props {
     los?: Lo[];
@@ -52,12 +54,12 @@
   });
 </script>
 
-{#if los.length > 0 && isLoaded}
+{#if los.length > 0 && isLoaded && (isEducator.value || !currentCourse.value?.hasEnrollment || locksLoaded.value)}
   <div class="w-full">
     <div class="ui-grid card-grid">
       {#key refresh}
         {#each los as lo}
-          {#if !lo.hide}
+          {#if rbacService.isLoCardVisible(lo)}
             <div class="min-w-0">
               <Card
                 cardDetails={{
@@ -69,6 +71,11 @@
                   icon: lo.icon,
                   video: lo.video
                 }}
+                locked={rbacService.isLoLocked(lo)}
+                lecturer={isEducator.value}
+                onUnlock={isEducator.value && contentLocks.value.get(lo.route) && !rbacService.isLockPending(lo.route)
+                  ? () => reportLockChange(rbacService.toggleContentLock(lo.route, false))
+                  : undefined}
               />
             </div>
           {/if}

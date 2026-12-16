@@ -89,14 +89,24 @@ describe("every level-2 folder under src/ is a package", () => {
   it("found the workspace packages", () => {
     expect(all.map((pkg) => pkg.name).sort()).toEqual([
       "@tutors/a11y",
+      "@tutors/app-config",
       "@tutors/cli",
+      "@tutors/community",
+      "@tutors/connect",
       "@tutors/course",
+      "@tutors/data-api",
       "@tutors/gen",
       "@tutors/i18n",
+      "@tutors/identity",
+      "@tutors/identity-sveltekit",
+      "@tutors/logger",
       "@tutors/model",
+      "@tutors/privacy",
+      "@tutors/rbac",
       "@tutors/reader",
       "@tutors/rules",
       "@tutors/runes",
+      "@tutors/runtime",
       "@tutors/themes",
       "@tutors/types",
       "@tutors/ui-components",
@@ -193,7 +203,10 @@ describe("the reader can run in a browser", () => {
    * the test that makes the other half mean something — the claim is about a boundary, so
    * both sides of it have to be stated.
    */
-  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/i18n", "@tutors/course", "@tutors/a11y", "@tutors/themes", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/reader"];
+  // Rung 7 adds a server to the reader, but no package the browser loads reads a folder: the server
+  // half (`@tutors/identity-sveltekit`, the reader's lib/server) speaks HTTP, and the logger finds
+  // Node's request context only when it is running in Node (logger/src/context.ts).
+  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/i18n", "@tutors/course", "@tutors/a11y", "@tutors/themes", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/rbac", "@tutors/identity", "@tutors/logger", "@tutors/runtime", "@tutors/privacy", "@tutors/data-api", "@tutors/community", "@tutors/connect", "@tutors/identity-sveltekit", "@tutors/app-config", "@tutors/reader"];
 
   const nodeImports = (pkg: Package) =>
     pkg.sources.flatMap((file) =>
@@ -207,7 +220,28 @@ describe("the reader can run in a browser", () => {
 
   it("the reader depends on nothing else of ours", () => {
     const reader = all.find((pkg) => pkg.name === "@tutors/reader")!;
-    expect(Object.keys(reader.manifest.dependencies ?? {}).sort()).toEqual(["@tutors/course", "@tutors/i18n", "@tutors/model", "@tutors/runes", "@tutors/themes", "@tutors/ui-components", "@tutors/ui-navigators", "@tutors/ui-primitives"]);
+    // Rung 7 adds the packages of the account and the server: who is signed in, the data API, the
+    // anonymous database client, roles and locks, the logger and the clock. Still no package that
+    // reads a course folder.
+    expect(Object.keys(reader.manifest.dependencies ?? {}).filter((name) => name.startsWith("@tutors/")).sort()).toEqual([
+      "@tutors/app-config",
+      "@tutors/community",
+      "@tutors/connect",
+      "@tutors/course",
+      "@tutors/data-api",
+      "@tutors/i18n",
+      "@tutors/identity",
+      "@tutors/identity-sveltekit",
+      "@tutors/logger",
+      "@tutors/model",
+      "@tutors/rbac",
+      "@tutors/runes",
+      "@tutors/runtime",
+      "@tutors/themes",
+      "@tutors/ui-components",
+      "@tutors/ui-navigators",
+      "@tutors/ui-primitives"
+    ]);
   });
 
   it("and the packages it is kept away from are the ones that read folders", () => {

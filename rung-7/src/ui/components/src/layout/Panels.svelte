@@ -1,17 +1,18 @@
 <script lang="ts">
+  import { rbacService } from "@tutors/rbac";
   import type { Lo, Panels } from "@tutors/model";
   import Note from "../content/Note.svelte";
   import TalkClient from "../content/talk/TalkClient.svelte";
   import Video from "../content/Video.svelte";
   import Podcast from "../content/Podcast.svelte";
 
-  // Panels are learning objects drawn in place on their topic rather than as cards. Upstream a
-  // lecturer's lock can also withhold one (rung 7); here only the author's `hide` does.
+  // Panels are learning objects drawn in place on their topic rather than as cards. What the author
+  // hid, and what a lecturer locked, is withheld from a student; a lecturer sees every panel not hidden.
   interface Props {
     panels: Panels;
   }
   let { panels }: Props = $props();
-  const visible = (lo: Lo) => !lo.hide;
+  const visible = (lo: Lo) => rbacService.isLoVisibleToStudent(lo);
 </script>
 
 <div class="panel-stack">

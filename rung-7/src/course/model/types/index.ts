@@ -14,3 +14,5 @@
 export * from "./icon-types.ts";
 export * from "./calendar-types.ts";
 export * from "./learning-objects.ts";
+// Rung 7: who is reading, as the account knows them.
+export * from "./tutors-id-types.ts";

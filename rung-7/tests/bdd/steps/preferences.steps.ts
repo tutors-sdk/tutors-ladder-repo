@@ -29,7 +29,10 @@ async function startAgain() {
   const { currentCodeTheme } = await import("@tutors/course/markdown");
   const { load } = await import("../../../src/apps/reader/src/routes/+layout.ts");
   themeService.initDisplay();
-  const { locale } = (load as unknown as () => { locale: string })();
+  // Rung 7: the root load also asks the server who is signed in, so it takes SvelteKit's fetch. An
+  // anonymous reader, as this one is, asks nothing; a fetch that fails the test says so.
+  const fetch = (() => Promise.reject(new Error("an anonymous reader asked a server"))) as typeof globalThis.fetch;
+  const { locale } = await (load as unknown as (event: { fetch: typeof fetch }) => Promise<{ locale: string }>)({ fetch });
   return { themeService, codeTheme: currentCodeTheme.value, locale };
 }
 

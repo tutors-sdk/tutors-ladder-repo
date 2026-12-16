@@ -10,7 +10,9 @@
  * The course is "published" by a fetch that answers one URL with the built tutors.json, so the
  * course service decorates and caches it exactly as it would in a browser.
  */
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
+import { tutorsConnectService } from "@tutors/connect";
+import { locksLoaded } from "@tutors/runes";
 import type { Course, Lo } from "@tutors/model";
 import { courseService } from "@tutors/course/course";
 import type { LiveLab } from "@tutors/course/course";
@@ -68,6 +70,26 @@ export async function openFrontDoor(href: string, publication: Publication): Pro
 
 /** Follow an in-reader href the way SvelteKit would: route by its first segment, then load. */
 export async function open(href: string, publication: Publication): Promise<Opened> {
+  const opened = await load(href, publication);
+  await visit(opened.lo);
+  return opened;
+}
+
+/**
+ * What the (course-reader) layout does as a course becomes current: a course visit. On rung 7 that
+ * loads the course's content locks, and in a course with locks a student's cards, tree and walls
+ * wait for them, so a page drawn without the visit would stay empty. Anonymous, as these tests are,
+ * the visit records nothing; the locks come from the lock store the app installs, none here.
+ */
+async function visit(lo: Lo): Promise<void> {
+  const course = (lo.type === "course" ? lo : lo.parentCourse) as Course | undefined;
+  if (!course?.courseId) return;
+  tutorsConnectService.courseVisit(course);
+  if (course.hasEnrollment) await vi.waitFor(() => expect(locksLoaded.value).toBe(true));
+}
+
+/** Load an href without the course visit `open` makes: the page as it stands before its locks arrive. */
+export async function load(href: string, publication: Publication): Promise<Opened> {
   const url = new URL(href, READER);
   const [kind, first, second] = url.pathname.split("/").filter(Boolean);
   const fetch = publication.fetch;

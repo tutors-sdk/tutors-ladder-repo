@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-components",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Learning objects drawn as pages, panels and cards: content renderers, card layouts and the page structures that hold them.",
   "type": "module",
   "private": true,
@@ -15,6 +15,7 @@
     "@tutors/course": "workspace:*",
     "@tutors/i18n": "workspace:*",
     "@tutors/model": "workspace:*",
+    "@tutors/rbac": "workspace:*",
     "@tutors/runes": "workspace:*",
     "@tutors/themes": "workspace:*",
     "@tutors/ui-navigators": "workspace:*",

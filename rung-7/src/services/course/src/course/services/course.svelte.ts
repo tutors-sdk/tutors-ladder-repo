@@ -2,8 +2,9 @@
  * Core service for managing course content and navigation.
  * Handles course loading, caching, and content transformation.
  *
- * Lifted from the mono-repo and trimmed of what later rungs bring: notebooks (rung 8), the
- * educator flag (rung 7), and the fetch timeout and structured logging, which come with `@tutors/logger`.
+ * Lifted from the mono-repo and trimmed of what later rungs bring: notebooks (rung 8), and the fetch
+ * timeout with its logging, which serve the resilience checks of rung 10. Upstream also imports the
+ * educator flag and never reads it.
  */
 
 import { loadMath, mayContainMath, type Lo, type Course, type Lab, type Note } from "@tutors/model";

@@ -5,32 +5,44 @@
       "entry": [
         "tools/*.ts",
         "tests/**/*.test.ts",
-        "tests/bdd/steps/**/*.steps.ts"
+        "tests/bdd/steps/**/*.steps.ts",
+        "tests/e2e-stack/fixtures/**/*.mjs",
+        "tests/e2e/**/*.spec.ts"
       ],
       "project": [
         "tools/**/*.ts",
-        "tests/**/*.ts"
+        "tests/**/*.{ts,mjs}"
       ]
     },
     "src/*/*": {
       "project": [
-        "**/*.{ts,svelte}"
+        "**/*.{ts,svelte,js}"
       ]
     },
     "src/apps/reader": {
       "entry": [
         "src/routes/**/+*.{ts,svelte}",
-        "src/hooks.client.ts"
+        "src/hooks.client.ts",
+        "src/hooks.server.ts",
+        "src/env.js",
+        "tests/e2e/oauth-preload.mjs"
       ],
       "ignoreDependencies": [
         "tailwindcss",
         "@tailwindcss/forms",
         "@tailwindcss/typography",
-        "@skeletonlabs/skeleton",
-        "@skeletonlabs/skeleton-svelte"
+        "@skeletonlabs/skeleton"
       ],
       "project": [
         "src/**/*.{ts,svelte}"
+      ],
+      "ignoreUnresolved": [
+        "^\\$app/"
+      ]
+    },
+    "src/*/*/*": {
+      "project": [
+        "**/*.{ts,svelte,js}"
       ]
     }
   },

@@ -1,0 +1,21 @@
+{
+  "name": "@tutors/rbac",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Roles, permissions and content locks: what a reader is shown, decided in the browser",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./permissions": "./src/permissions.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@tutors/logger": "workspace:*",
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "5.57.2"
+  }
+}

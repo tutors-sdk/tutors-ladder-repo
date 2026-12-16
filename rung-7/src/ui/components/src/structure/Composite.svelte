@@ -6,11 +6,12 @@
   import Cards from "../layout/Cards.svelte";
   import SecondaryNavigator from "@tutors/ui-navigators/SecondaryNavigator.svelte";
   import { t } from "@tutors/i18n";
+  import { rbacService } from "@tutors/rbac";
   let { composite }: { composite: Composite } = $props();
-  // Side units the viewer can see: when none has anything visible, no side column is reserved.
+  // Side units the viewer can see: when a student can see none (all hidden or locked), no side column is reserved.
   const sides = $derived((composite?.units?.sides ?? []).filter(hasVisibleLos));
   // Only show the section heading when the viewer has visible cards.
-  const visible = $derived((composite.type === "course" ? filterByType(composite.los, "topic") : (composite?.units?.standardLos ?? [])).filter(lo => !lo.hide));
+  const visible = $derived((composite.type === "course" ? filterByType(composite.los, "topic") : (composite?.units?.standardLos ?? [])).filter(lo => rbacService.isLoCardVisible(lo)));
 
   /**
    * Sizes the two regions of a topic with side units. The side column holds a single column of cards and

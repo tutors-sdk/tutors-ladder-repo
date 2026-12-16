@@ -35,9 +35,10 @@ export type VideoIdentifiers = { videoid: string; videoIds: VideoIdentifier[]; }
 
 ## @tutors/model
 
-`src/course/model` — 65 exports
+`src/course/model` — 68 exports
 
 ```ts
+export const COURSE_SENTIMENT_IDS: readonly ["neutral", "fine", "delighted", "confident", "overwhelmed", "confused", "drained"]
 export const markdownIt: MarkdownIt
 export function allVideoLos: (los: Lo[]) => Lo[]
 export function convertLabToHtml: (course: Course, lab: Lab, protocol?: string) => void
@@ -76,6 +77,7 @@ export type Assessment = { name: string; due: string; percentage: number; submis
 export type Calendar = { title: string; year?: number; weeks: WeekType[]; currentWeek?: WeekType; }
 export type Composite = Lo & { toc: Lo[]; los: Lo[]; panels: Panels; units: Units; }
 export type Course = Composite & { type: "course"; courseId: string; courseUrl: string; topicIndex: Map<string, Topic>; loIndex: M…
+export type CourseSentimentId = (typeof COURSE_SENTIMENT_IDS)[number]
 export type Enrollment = { educators?: string[]; whitelist: string[]; students: Student[]; }
 export type Github = Lo & { type: "github"; }
 export type IconNav = { link: string; type: string; tip: string; target: string; }
@@ -98,6 +100,7 @@ export type Student = { name:string, id:string }
 export type Talk = Lo & { type: "talk"; pdf: string; pdfFile: string; }
 export type Topic = Composite & { type: "topic"; }
 export type Tutorial = Lo & { type: "tutorial"; pdf: string; pdfFile: string; }
+export type TutorsId = { name: string; login: string; email: string; image: string; share: string; sentiment: string; }
 export type Unit = Composite & { type: "unit"; }
 export type Units = { units: Unit[]; sides: Side[]; standardLos: Lo[]; }
 export type Web = Lo & { type: "web"; }
@@ -158,14 +161,18 @@ export type LearningResource = { courseRoot: string; route: string; id: string; 
 
 ## @tutors/runes
 
-`src/platform/runes` — 5 exports
+`src/platform/runes` — 9 exports
 
 ```ts
+export const contentLocks: { value: Map<string, boolean>; }
 export const courseProtocol: { value: string; }
 export const currentCourse: { value: Course | null; }
 export const currentLabStepIndex: { value: number; }
 export const currentLo: { value: Lo | null; }
+export const isEducator: { value: boolean; }
+export const locksLoaded: { value: boolean; }
 export const rune: <T>(initialValue: T) => { value: T; }
+export const tutorsId: { value: TutorsId | null; }
 ```
 
 ## @tutors/i18n
@@ -180,6 +187,135 @@ export function setLocale: (newLocale: "en" | "fr" | "de" | "it" | "es" | "ga") 
 export function t: (key: "home.validator" | "lecturer.enrollment.export" | "lecturer.enrollment.exporting" | "lecturer.enrollmen…
 export type MessageKey = keyof typeof en
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
+```
+
+## @tutors/identity
+
+`src/platform/identity` — 3 exports
+
+```ts
+export interface Actor
+export interface IdentityClient
+export interface SessionPort
+```
+
+## @tutors/runtime
+
+`src/platform/runtime` — 6 exports
+
+```ts
+export const CLOCK_ENV: "HARNESS_NOW"
+export function announceClock: (logger: { warn(message: string, data?: unknown): void; }, env?: Env) => ClockStatus
+export function clockStatus: (env?: Env) => ClockStatus
+export function now: (env?: Env) => Date
+export function nowMs: (env?: Env) => number
+export type ClockStatus = | { mode: "system" } | { mode: "frozen"; instant: string } /** `HARNESS_NOW` was set but is not an ISO instan…
+```
+
+## @tutors/logger
+
+`src/platform/logger` — 38 exports
+
+```ts
+export const CORE_LOG_KEYS: readonly ["timestamp", "level", "event", "message", "app", "environment", "hostname", "pid", "requestId"]
+export const default: Logger
+export const DEFAULT_LOG_EVENT: "log"
+export const LOG_LEVELS: readonly LogLevel[]
+export const OUTBOUND_TIMEOUT_MS: 10000
+export const REQUEST_ID_HEADER: "x-request-id"
+export function addTransport: (fn: Transport) => void
+export function clearGlobalContext: () => void
+export function createLogger: (options?: LoggerOptions | undefined) => Logger
+export function createRequestLogger: (options?: RequestLoggerOptions) => <E extends RequestLikeEvent>({ event, resolve, }: { event: E; resolve: (e…
+export function currentRequestId: () => string | undefined
+export function getGlobalContext: () => Record<string, unknown>
+export function isLogLevel: (value: unknown) => value is LogLevel
+export function levelForStatus: (status: number, slow?: boolean) => LogLevel
+export function logRequestError: (input: RequestErrorInput, logger?: Logger) => string | undefined
+export function logServiceStart: (fields?: Record<string, unknown>, logger?: Logger) => void
+export function removeTransport: (fn: Transport) => void
+export function requestIdFrom: (headers: { get(name: string): string | null; }, headerName?: string) => string
+export function resolveLogLevel: (options?: RuntimeOptions) => LogLevel
+export function runtimeContext: (options?: RuntimeOptions) => Record<string, unknown>
+export function runWithRequestContext: <R>(context: RequestContext, fn: () => R) => R
+export function safeStringify: (value: unknown) => string
+export function serializeError: (thrown: unknown) => SerializedError
+export function setAppName: (name: string) => void
+export function setGlobalContext: (context: Record<string, unknown>) => void
+export function withRequestId: (fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string …
+export function withTimeout: (fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string …
+export interface LogEntry
+export interface Logger
+export interface LoggerOptions
+export interface RequestContext
+export interface RequestErrorInput
+export interface RequestLikeEvent
+export interface RequestLoggerOptions
+export interface RuntimeOptions
+export interface SerializedError
+export type LogLevel = "debug" | "info" | "warn" | "error"
+export type Transport = (entry: LogEntry) => void
+```
+
+## @tutors/privacy
+
+`src/platform/privacy` — 5 exports
+
+```ts
+export const dataInventory: DataInventoryEntry[]
+export interface ConsentPreferences
+export interface ConsentState
+export interface DataInventoryEntry
+export type ConsentCategory = { readonly Essential: "essential"; readonly Analytics: "analytics"; readonly Presence: "presence"; }
+```
+
+## @tutors/rbac
+
+`src/platform/rbac` — 3 files, 18 exports
+
+```ts
+// .
+export const rbacService: { currentRole: { value: Role; }; readonly role: Role; readonly isEducator: boolean; readonly locksSavedLocall…
+export function getPermissionsForRole: (role: Role) => readonly Permission[]
+export function isLoRouteLocked: (loRoute: string, locks: Map<string, boolean>) => boolean
+export function roleHasPermission: (role: Role, permission: Permission) => boolean
+export function setLockStore: (store: LockStore) => void
+export interface ContentLock
+export interface LockStore
+export type LockChangeResult = "saved" | "local" | "unsaved"
+export type LockWriteResult = "saved" | "refused" | "unavailable" | "unreachable"
+export type Permission = | "broadcast" | "quiz:manage" | "analytics:view" | "content:lock"
+export type Role = "student" | "educator"
+// ./permissions
+export function getPermissionsForRole: (role: Role) => readonly Permission[]
+export function roleHasPermission: (role: Role, permission: Permission) => boolean
+// ./types
+export interface ContentLock
+export interface LockStore
+export type LockWriteResult = "saved" | "refused" | "unavailable" | "unreachable"
+export type Permission = | "broadcast" | "quiz:manage" | "analytics:view" | "content:lock"
+export type Role = "student" | "educator"
+```
+
+## @tutors/app-config
+
+`src/platform/app-config` — 4 files, 10 exports
+
+```ts
+// ./env
+export const variables: DefinedEnvVars<{ [k: string]: { schema: (value: string | undefined) => string | undefined; } | { public: true…
+// ./env-contract
+export const ENV_CONTRACT: Readonly<Record<string, Variable>>
+export function isAnonymous: (values: Record<string, string | undefined>) => boolean
+export function missingVariables: (app: "reader", values: Record<string, string | undefined>) => string[]
+export function requiredVariables: (app: "reader", values: Record<string, string | undefined>) => string[]
+export type App = any
+export type Level = any
+export type Variable = any
+// ./svelte
+export function createSvelteKitOptions: (overrides?: Config | undefined) => Config
+// ./vite
+export function createViteConfig: (appUrl: string, overrides?: UserConfig | undefined, svelteOptions?: Config | undefined) => UserConfig
 ```
 
 ## @tutors/course
@@ -201,6 +337,48 @@ export function mermaidify: (node: HTMLElement, _content?: unknown) => ActionRet
 export function renderMarpSlides: (markdown: string) => Promise<{ html: string; css: string; }>
 export function setCourseNotFoundHandler: (handler: (error: CourseNotFoundError) => never) => void
 export function setCourseUnreachableHandler: (handler: (cause: TypeError) => never) => void
+```
+
+## @tutors/data-api
+
+`src/services/data` — 6 exports
+
+```ts
+export const dataApi: { getMyStatus: () => Promise<MyStatus | null>; saveMe: (change: MyStatusChange) => Promise<Response | null>; …
+export interface CourseVisitReport
+export interface LockChange
+export interface MyStatus
+export interface MyStatusChange
+export interface Profile
+```
+
+## @tutors/community
+
+`src/services/community` — 1 files, 1 exports
+
+```ts
+// ./utils/supabase-client
+export const supabase: SupabaseClient<any, "public", "public", any, any>
+```
+
+## @tutors/connect
+
+`src/services/identity/connect` — 2 exports
+
+```ts
+export const tutorsConnectService: TutorsConnectService
+export type CourseVisit = { id: string; title: string; img?: string; icon?: IconType; lastVisit: string; credits: string; visits?: numb…
+```
+
+## @tutors/identity-sveltekit
+
+`src/services/identity/sveltekit` — 2 files, 2 exports
+
+```ts
+// ./client
+export function createIdentityClient: () => IdentityClient
+// ./server
+export function createIdentityHandle: (options: IdentityOptions) => Handle
 ```
 
 ## @tutors/a11y
@@ -256,7 +434,7 @@ stylesheet tutors.css
 
 ## @tutors/ui-primitives
 
-`src/ui/primitives` — 9 files, 10 exports
+`src/ui/primitives` — 12 files, 13 exports
 
 ```ts
 // ./components/ErrorPage.svelte
@@ -271,18 +449,24 @@ export component LoContextTreeView
 export component LoReference
 // ./components/Menu.svelte
 export component Menu
+// ./components/MenuItem.svelte
+export component MenuItem
 // ./components/Sidebar.svelte
 export component Sidebar
+// ./components/ToastProvider.svelte
+export component ToastProvider
 // ./components/TutorsIcon.svelte
 export component TutorsIcon
 // ./utils/sanitize
 export function sanitizeHtml: (html: string) => string
 export function sanitizeMarpSectionHtml: (html: string) => string
+// ./utils/toaster
+export const toaster: ToastStore<any>
 ```
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 22 files, 36 exports
+`src/ui/navigation` — 26 files, 40 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
@@ -291,8 +475,12 @@ export component Breadcrumbs
 export component CalendarButton
 // ./buttons/EditCoursButton.svelte
 export component EditCoursButton
+// ./buttons/EducatorControlButton.svelte
+export component EducatorControlButton
 // ./buttons/InfoButton.svelte
 export component InfoButton
+// ./buttons/lock-change.ts
+export function reportLockChange: (change: Promise<LockChangeResult>) => Promise<LockChangeResult>
 // ./buttons/SearchButton.svelte
 export component SearchButton
 // ./buttons/TocButton.svelte
@@ -341,6 +529,10 @@ export function withHighlight: (href: string, query: string) => string
 export type ResourceResult = { lo: Lo; href: string; excerpt: string; score: number }
 // ./SecondaryNavigator.svelte
 export component SecondaryNavigator
+// ./tutors-connect/AnonProfile.svelte
+export component AnonProfile
+// ./tutors-connect/ConnectedProfile.svelte
+export component ConnectedProfile
 // ./TutorsShell.svelte
 export component TutorsShell
 ```

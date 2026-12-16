@@ -3,13 +3,13 @@
   import { goto } from "$app/navigation";
   import type { Lo } from "@tutors/model";
   import { currentCourse } from "@tutors/runes";
+  import { rbacService } from "@tutors/rbac";
   import Icon from "@tutors/ui-primitives/components/Icon.svelte";
   import { t } from "@tutors/i18n";
   import { findResources, highlightParts, withHighlight } from "../search/resource-search";
 
   /** A command-palette search: opens over the page (button, Cmd/Ctrl+K or "/"), results update as you type. */
-  // Lifted from the mono-repo, less content locks (rung 7): upstream a student cannot find what a
-  // lecturer locked. Here only the author's `hide` keeps a learning object out of the results.
+  // A student cannot find what the author hid or a lecturer locked; a lecturer finds everything not hidden.
   let dialog: HTMLDialogElement;
   let input = $state<HTMLInputElement>();
   let open = $state(false);
@@ -18,7 +18,7 @@
   let active = $state(0);
   let shortcut = $state("Ctrl K");
 
-  const visible = (lo: Lo) => !lo.hide;
+  const visible = (lo: Lo) => rbacService.isLoVisibleToStudent(lo);
   const course = $derived(currentCourse.value);
   // Only search while the palette is open; an empty query lists the course's topics to jump to.
   const everything = $derived(open && course ? findResources(course.los, "", "", visible) : []);

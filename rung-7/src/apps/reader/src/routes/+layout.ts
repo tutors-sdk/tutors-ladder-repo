@@ -1,14 +1,21 @@
-import { initLocaleFromCookie } from "@tutors/i18n";
+import * as publicEnv from "$app/env/public";
+import { rootData } from "../lib/root-data.ts";
 import type { LayoutLoad } from "./$types.js";
 
-// No server, no prerender: the reader fetches its course in the browser and works out the
-// rest. `ssr = false` is what makes this a single-page app rather than a SvelteKit site.
+// Every reader page renders in the browser, as on rung 6: the course arrives at runtime as tutors.json,
+// so there is nothing for the server to draw. The server this rung adds answers the sign-in routes,
+// GET /actor and /api, and serves the built pages; it renders none of them.
 export const prerender = false;
 export const ssr = false;
 
 /**
- * The language the reader chose, from its cookie. Upstream the root load also asks the server who is
- * signed in (`rootData`, rung 7); the locale is the part that needs no server, and it is worked out
- * the same way, in the browser.
+ * The root layout's data: the language from its cookie, as on rung 6, and now who is signed in, from
+ * GET /actor. Lifted from the mono-repo's root load, which hands both to `rootData`. The load is
+ * universal, not a server load: it runs in the browser, so an anonymous reader asks no server at all.
  */
-export const load: LayoutLoad = () => ({ locale: initLocaleFromCookie(typeof document === "undefined" ? "" : document.cookie) });
+export const load: LayoutLoad = ({ fetch }) =>
+  rootData({
+    anonymous: publicEnv.PUBLIC_ANON_MODE?.trim().toUpperCase() === "TRUE",
+    cookie: typeof document === "undefined" ? "" : document.cookie,
+    fetch
+  });

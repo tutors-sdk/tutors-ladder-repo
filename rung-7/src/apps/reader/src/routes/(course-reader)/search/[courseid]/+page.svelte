@@ -3,8 +3,8 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { PageData } from "./$types";
-  import type { Lo } from "@tutors/model";
   import { currentLo } from "@tutors/runes";
+  import { rbacService } from "@tutors/rbac";
   import { findResources, highlightParts, withHighlight } from "@tutors/ui-navigators/search/resource-search";
   import Card from "@tutors/ui-components/layout/Card.svelte";
   import SecondaryNavigator from "@tutors/ui-navigators/SecondaryNavigator.svelte";
@@ -12,19 +12,18 @@
   import { t } from "@tutors/i18n";
   /**
    * The Resources page: every learning object in the course, searched by words and filtered by type,
-   * with the walls one step away. Lifted from the mono-repo, less content locks (rung 7), which
-   * also keep a locked object out of a student's results; here only the author's `hide` does. The
-   * result card drops `cardLayout`, which only the student card reads (rung 8).
+   * with the walls one step away. Lifted from the mono-repo: what the author hid, and what a lecturer
+   * locked, stays out of a student's results; a lecturer finds everything not hidden. The result card
+   * drops `cardLayout`, which only the student card reads (rung 8).
    */
   let { data }: { data: PageData } = $props();
-  const visible = (lo: Lo) => !lo.hide;
   let searchTerm = $state("");
   let searchInputElement: HTMLInputElement;
   const query = $derived(page.url.searchParams.get("q") ?? "");
   const type = $derived(page.url.searchParams.get("type") ?? "");
-  const all = $derived(findResources(data.course.los, "", "", visible));
+  const all = $derived(findResources(data.course.los, "", "", lo => rbacService.isLoVisibleToStudent(lo)));
   const types = $derived([...new Set(all.map(result => result.lo.type))]);
-  const results = $derived(findResources(data.course.los, query, type, visible));
+  const results = $derived(findResources(data.course.los, query, type, lo => rbacService.isLoVisibleToStudent(lo)));
   $effect(() => { searchTerm = query; currentLo.value = data.course; });
   onMount(() => searchInputElement?.focus());
   function search(filter = type, term = searchTerm) {

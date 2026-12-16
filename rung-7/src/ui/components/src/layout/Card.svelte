@@ -10,11 +10,13 @@
   /**
    * One learning object as a card on the canvas, linking to its own page.
    *
-   * Lifted from the mono-repo and trimmed of what needs an account: the locked state and its
-   * Unlock button (rung 7), and the student card the live views draw (rung 8), whose `cardLayout`
+   * `locked` greys the card out. A student gets no link and a "Locked" label; a `lecturer` keeps the link and,
+   * when `onUnlock` is given (the lock is on this resource, not inherited), an Unlock button.
+   *
+   * Lifted from the mono-repo, less the student card the live views draw (rung 8), whose `cardLayout`
    * prop goes with it. `children` is drawn under the summary: the search page puts the matching line there.
    */
-  let { cardDetails, children }: { cardDetails: CardDetails; children?: Snippet } = $props();
+  let { cardDetails, children, locked = false, lecturer = false, onUnlock }: { cardDetails: CardDetails; children?: Snippet; locked?: boolean; lecturer?: boolean; onUnlock?: () => void } = $props();
 
   function plainFromSummary(html: string | undefined): string {
     if (!html) return "";
@@ -25,13 +27,14 @@
   const route = $derived(cardDetails.type === "video" ? (cardDetails.video || cardDetails.route) : cardDetails.route);
   const hideVideoIcon = $derived(currentCourse.value?.areVideosHidden);
   const cardColour = $derived(loTypeColour(cardDetails.type));
+  const openable = $derived(!locked || lecturer);
 </script>
 
 <!-- data-lo-type is what the guided tour reads: it walks the distinct types on the canvas and explains
      each one, so the type has to be in the DOM and not only in the icon it picks. -->
-<article data-testid="card" data-lo-type={cardDetails.type} style:--resource-accent={cardColour.border} style:--resource-background={cardColour.background} class="resource-card ui-lift">
+<article data-testid="card" data-lo-type={cardDetails.type} style:--resource-accent={cardColour.border} style:--resource-background={cardColour.background} class="resource-card" class:ui-lift={openable} class:locked data-locked={locked ? "true" : undefined}>
   <div class="resource-body">
-  <a class="resource-link" href={route} target={target || undefined} rel={target === "_blank" ? "noopener noreferrer" : undefined}>
+  <svelte:element this={openable ? "a" : "div"} class="resource-link" href={openable ? route : undefined} target={openable && target ? target : undefined} rel={openable && target === "_blank" ? "noopener noreferrer" : undefined}>
     <div class="resource-heading">
       <h3>{cardDetails.title}</h3>
       <span class="resource-type" title={cardDetails.type}>
@@ -40,15 +43,22 @@
       </span>
     </div>
     <Image lo={cardDetails as never} />
-  </a>
+  </svelte:element>
   {#if cardDetails.summary}
     <div class="resource-summary" title={plainFromSummary(cardDetails.summary)}>{@html sanitizeHtml(cardDetails.summary ?? "")}</div>
   {/if}
   {@render children?.()}
-  {#if cardDetails.video && cardDetails.type !== "video" && !hideVideoIcon}
+  {#if openable && cardDetails.video && cardDetails.type !== "video" && !hideVideoIcon}
     <a class="companion-video" href={cardDetails.video} aria-label={`${t("shell.video")}: ${cardDetails.title}`}><Icon type="video" height="18" />{t("shell.video")}</a>
   {/if}
   </div>
+  {#if locked}
+    {#if onUnlock}
+      <button class="lock-badge" aria-label={`${t("lecturer.locks.unlock")} ${cardDetails.title}`} onclick={onUnlock}><Icon type="unlock" height="18" />{t("lecturer.locks.unlock")}</button>
+    {:else}
+      <span class="lock-badge"><Icon type="lock" height="18" />{t("lecturer.locks.locked")}</span>
+    {/if}
+  {/if}
 </article>
 <style>
   /* The type colour bands the top and bottom edges, like the original playing cards. */
@@ -56,6 +66,15 @@
      title, summary and the bottom padding always fit, and nothing is clipped against the colour band. */
   .resource-card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 0; padding: var(--space-5); background: color-mix(in srgb, var(--resource-background) 72%, var(--ui-surface)); border: 1px solid var(--resource-accent); border-block-width: 8px; border-radius: var(--radius-panel); transition: background-color 150ms, border-color 150ms, transform 180ms ease-out; }
   .resource-body { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+  /* Locked: the whole card greys out (bands and icon too) and its artwork fades; the badge sits over the
+     artwork, neutral so the greyscale leaves it legible. Ladder change: upstream fades the whole body,
+     text included, to half opacity, which takes the title and summary below the contrast WCAG asks
+     (axe: color-contrast); here the words keep their contrast and only the picture fades. */
+  .locked { filter: grayscale(1); }
+  .locked .resource-body :global(img) { opacity: 0.5; }
+  .lock-badge { position: absolute; top: 50%; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: var(--space-1) var(--space-4); transform: translate(-50%, -50%); border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-surface); color: var(--ui-ink); font-size: var(--font-label); font-weight: var(--weight-medium); white-space: nowrap; box-shadow: 0 4px 12px #0000001a; }
+  button.lock-badge { min-height: 44px; }
+  button.lock-badge:hover { background: var(--ui-selected); }
   .resource-card:has(.resource-link:hover) { background: color-mix(in srgb, var(--resource-background) 86%, var(--ui-surface)); }
   .resource-link { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: var(--space-4); color: var(--ui-ink); text-decoration: none; }
   .resource-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }

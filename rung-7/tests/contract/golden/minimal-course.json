@@ -300,5 +300,10 @@
         }
       }
     }
+  },
+  "enrollment": {
+    "educators": [
+      "lecturer"
+    ]
   }
 }

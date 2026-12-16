@@ -45,7 +45,19 @@ const PACKAGES: { name: string; dir: string; entry?: string; files?: true }[] = 
   { name: "@tutors/gen", dir: "src/course/generator" },
   { name: "@tutors/runes", dir: "src/platform/runes", entry: "src/index.svelte.ts" },
   { name: "@tutors/i18n", dir: "src/platform/i18n", entry: "src/index.ts" },
+  // Rung 7: the account, the server and the database. A package whose `exports` map names several
+  // files is listed file by file, as the UI packages are.
+  { name: "@tutors/identity", dir: "src/platform/identity", entry: "src/index.ts" },
+  { name: "@tutors/runtime", dir: "src/platform/runtime", entry: "src/index.ts" },
+  { name: "@tutors/logger", dir: "src/platform/logger", entry: "src/index.ts" },
+  { name: "@tutors/privacy", dir: "src/platform/privacy", entry: "src/index.ts" },
+  { name: "@tutors/rbac", dir: "src/platform/rbac", files: true },
+  { name: "@tutors/app-config", dir: "src/platform/app-config", files: true },
   { name: "@tutors/course", dir: "src/services/course", entry: "src/index.ts" },
+  { name: "@tutors/data-api", dir: "src/services/data", entry: "src/index.ts" },
+  { name: "@tutors/community", dir: "src/services/community", files: true },
+  { name: "@tutors/connect", dir: "src/services/identity/connect", entry: "src/index.ts" },
+  { name: "@tutors/identity-sveltekit", dir: "src/services/identity/sveltekit", files: true },
   { name: "@tutors/a11y", dir: "src/ui/accessibility", entry: "src/index.ts" },
   { name: "@tutors/themes", dir: "src/ui/themes", files: true },
   { name: "@tutors/ui-primitives", dir: "src/ui/primitives", files: true },
@@ -81,6 +93,8 @@ function surfaceOf(entry: string): Exported[] {
     module: ts.ModuleKind.NodeNext,
     moduleResolution: ts.ModuleResolutionKind.NodeNext,
     allowImportingTsExtensions: true,
+    // `@tutors/app-config` is JavaScript, as upstream: Vite reads its config before TypeScript is set up.
+    allowJs: true,
     noEmit: true,
     skipLibCheck: true,
     strict: true

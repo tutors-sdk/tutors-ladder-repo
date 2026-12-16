@@ -6,11 +6,11 @@
  * between the route and the navigator, so they live here, as Svelte 5 runes that any component
  * can read and a load function can set.
  *
- * Trimmed to the four this rung uses. Upstream also holds the signed-in user, the educator flag
- * and the content locks (rung 7), the Adobe viewer's readiness (never, on this ladder: the viewer
- * is not lifted), the notebook cell (rung 8) and an animation delay nobody reads yet.
+ * Rung 7 adds the signed-in reader, the educator flag and the content locks. Upstream also holds the
+ * Adobe viewer's readiness (never, on this ladder: the viewer is not lifted), the notebook cell
+ * (rung 8) and an animation delay nobody reads yet.
  */
-import type { Course, Lo } from "@tutors/model";
+import type { Course, Lo, TutorsId } from "@tutors/model";
 
 export const rune = <T>(initialValue: T) => {
   let _rune = $state(initialValue);
@@ -44,7 +44,16 @@ export const currentCourse = {
   set value(v) { (_currentCourse ??= rune<Course | null>(null)).value = v; }
 };
 
+// Initialize before conditional rendering so the profile subscribes to sign-in changes.
+export const tutorsId = rune<TutorsId | null>(null);
+
 export const courseProtocol = {
   get value() { return (_courseProtocol ??= rune("https://")).value; },
   set value(v) { (_courseProtocol ??= rune("https://")).value = v; }
 };
+
+// Access checks may first read these inside a derived expression. Create their
+// state here so that expression subscribes to subsequent permission updates.
+export const isEducator = rune(false);
+export const contentLocks = rune<Map<string, boolean>>(new Map());
+export const locksLoaded = rune(false);

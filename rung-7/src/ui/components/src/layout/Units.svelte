@@ -1,17 +1,19 @@
 <script lang="ts" module>
   import type { Composite, Lo } from "@tutors/model";
+  import { isEducator } from "@tutors/runes";
+  import { rbacService } from "@tutors/rbac";
 
   function isVisibleLo(lo: Lo): boolean {
-    return !lo.hide;
+    return !lo.hide && !rbacService.isLoLocked(lo);
   }
 
-  /**
-   * Whether the viewer sees anything in the unit. Upstream a lecturer sees every unit and a student
-   * loses what is locked as well as what is hidden (rung 7); here only `hide` takes anything away.
-   */
+  /** Whether this viewer sees anything in the unit: lecturers see every unit, students only what is not hidden or locked. */
   export function hasVisibleLos(unit: Composite): boolean {
+    if (isEducator.value) return true;
+
+    // Cards follow rbacService.isLoCardVisible; panels (embeds) are left out when locked.
     const standardLos: Lo[] = unit.units?.standardLos ?? [];
-    if (standardLos.some(isVisibleLo)) return true;
+    if (standardLos.some((lo) => rbacService.isLoCardVisible(lo))) return true;
 
     // Panel LOs are excluded from standardLos — check them or panel-only units stay hidden
     const panels = unit.panels;
