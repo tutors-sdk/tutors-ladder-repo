@@ -20,7 +20,7 @@ import { buildJson } from "@tutors/cli";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..");
 
-export const READER_STATIC = path.join(root, "src", "reading", "reader", "static");
+export const READER_STATIC = path.join(root, "src", "apps", "reader", "static");
 
 export async function buildReaderCourse(fixture: string): Promise<number> {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), "reader-course-"));

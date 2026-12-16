@@ -222,7 +222,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/rung-4/src/apps/reader/node_modules/vite/bin/vite.js",
       "args": ["dev"],
-      "cwd": "${workspaceFolder}/rung-4/src/reading/reader",
+      "cwd": "${workspaceFolder}/rung-4/src/apps/reader",
       "console": "integratedTerminal",
       "skipFiles": ["<node_internals>/**"]
     },
@@ -234,7 +234,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/rung-4/src/reading/reader"
+      "webRoot": "${workspaceFolder}/rung-4/src/apps/reader"
     },
     {
       "name": "rung-4: vitest (all tests)",

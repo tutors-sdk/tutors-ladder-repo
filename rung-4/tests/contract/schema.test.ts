@@ -20,7 +20,7 @@ import { schemaText } from "@tutors/types";
 import { tempCopyOf } from "../support/courses.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SCHEMA_FILE = path.join(here, "..", "..", "src", "format", "types", "tutors-json.schema.json");
+const SCHEMA_FILE = path.join(here, "..", "..", "src", "course", "types", "tutors-json.schema.json");
 const GOLDEN = path.join(here, "golden", "minimal-course.json");
 
 describe("the published schema", () => {
