@@ -182,7 +182,7 @@ The card icons come from a small table in `Icon.svelte`, and the type colours fr
 
 **"My courses" is the front door.** Upstream it lists the courses a signed-in student has
 visited. Here it opens the default course, so it leaves a course chosen with `?course=`. Rung 7
-brings the account the list needs.
+brought the account the list needs, and the server that keeps it, and kept this door.
 
 **An id carries no protocol.** A course chosen as `?course=http://courses.example/…` is fetched
 over http by the front door, but a deep link to it, opened cold, asks for https, because only a
@@ -191,8 +191,8 @@ published over https; no rung changes it.
 
 **Hidden is the only rule about who sees what.** Upstream a lecturer can lock a learning object
 and the reader asks `rbacService` before drawing it; without locks that question reduces to the
-author's `hide`, and that is what the reader asks. Rung 7 brings locks, roles and the account
-they belong to.
+author's `hide`, and that is what the reader asks. Rung 7 brought locks, roles and the account
+they belong to; see `docs/the-server.md`.
 
 **Quiz, notebook and whiteboard have no route.** The fixtures carry none and the reader has no
 page for them; a card for one would lead nowhere. Rung 8 brings them with the state they need.

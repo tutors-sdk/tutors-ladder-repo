@@ -147,6 +147,17 @@ function standInGithubPage() {
           const chunks: Buffer[] = [];
           const write = res.write.bind(res);
           const end = res.end.bind(res);
+          const writeHead = res.writeHead.bind(res);
+          // The body changes length, so the length SvelteKit worked out for it no longer holds.
+          res.writeHead = (status: number, ...rest: unknown[]) => {
+            res.removeHeader("content-length");
+            for (const headers of rest) {
+              if (headers && typeof headers === "object" && !Array.isArray(headers)) {
+                for (const name of Object.keys(headers)) if (name.toLowerCase() === "content-length") delete (headers as Record<string, unknown>)[name];
+              }
+            }
+            return writeHead(status, ...rest);
+          };
           res.write = (chunk: unknown) => {
             if (chunk) chunks.push(Buffer.from(chunk as string));
             return true;
@@ -154,7 +165,6 @@ function standInGithubPage() {
           res.end = (chunk?: unknown) => {
             if (chunk) chunks.push(Buffer.from(chunk as string));
             const body = Buffer.concat(chunks).toString("utf8").replaceAll("https://github.com/login/oauth/authorize", PAGE);
-            if (!res.headersSent) res.setHeader("content-length", Buffer.byteLength(body));
             write(body);
             return end();
           };

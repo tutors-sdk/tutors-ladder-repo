@@ -149,12 +149,13 @@ suite waits for animations to finish before it asks.
 ## Deliberately crude, and which rung fixes it
 
 **Preferences live in one browser.** They are in localStorage and a cookie, so a reader who
-moves to another machine starts again at the defaults. Rung 7 brings the account a preference
-could belong to.
+moves to another machine starts again at the defaults. Rung 7 brought an account, but upstream
+keeps preferences in the browser even for a signed-in reader, and so does the ladder.
 
 **The catalogue is bigger than the reader.** About eighty of its 433 keys are used here; the rest
 name the lecturer's tools, Tutors Time, the profile and other parts of later rungs. They arrive
-before their pages do, so no later rung edits the six files. Rungs 7 to 10 use them.
+before their pages do, so no later rung edits the six files. Rung 7 uses the lecturer's and the
+profile menu's; rungs 8 to 10 the rest.
 
 **Some words are still English in every language.** Upstream draws them as literals, so the
 ladder does too: the wall links' tooltips, which the course model writes ("All talks in the
@@ -162,10 +163,11 @@ course"), the course tree's "Course overview", "Contents" and "items", a note's 
 and the error page. No rung fixes them; each is an upstream finding.
 
 **"My courses" is still the front door.** It opens the default course, so it leaves a course
-chosen with `?course=`. Rung 7 brings the list of a student's courses it opens upstream.
+chosen with `?course=`. Rung 7 brought the server that keeps a signed-in reader's courses
+(`/api/profile`), and kept this door; see `docs/the-server.md`.
 
 **Hidden is still the only rule about who sees what.** Search and the tree leave out what the
-author hid, and nothing else. Rung 7 brings locks and roles.
+author hid, and nothing else. Rung 7 brought locks and roles; see `docs/the-server.md`.
 
 **No guided tour, no seasonal themes, no Tutors Time.** The tour, the festive and Easter themes
 and the snow are rung 10's, as is Tutors Time and the time service behind it. The course

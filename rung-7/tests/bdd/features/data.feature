@@ -12,9 +12,9 @@ Feature: What the database allows
   @rule-0039 @ears-ubiquitous
   Rule: The database shall let the public key read only content locks and the course catalogue, and write nothing; shall let a signed-in Supabase session do nothing; and shall let only the service role write.
 
-    Rationale: upstream reaches this state in two steps, because browsers of earlier releases
-    wrote some of these tables with the public key; the ladder has no earlier browser and starts
-    from the end state (operate/supabase/migrations/20261216000100_reader_table_access.sql).
+    Rationale: upstream arrives at this by expand and contract, moving writes from the browser to
+    the server while earlier browsers were still in use; the ladder has no earlier browser and
+    starts from the end state (operate/supabase/migrations/20261216000100_reader_table_access.sql).
 
     Scenario: every migration applies to a fresh project
       Given a fresh Supabase database

@@ -1,6 +1,6 @@
-# Rung 6 — The reader adapts to its reader
+# Rung 7 — An account, a server and a database
 
-Rung 6 lets the reader choose how the course looks and reads: a theme, light or dark, a code style, a reading width and one of six languages, each kept in the browser and read back on the next visit. It adds the mono-repo's course navigation column, with a lab's steps, the course tree, the course's own calendar and search, and the walls are linked at last. Every kind of page is checked with axe in light, dark and high contrast, and the tree, menus, sidebar and calendar by keyboard. See [docs/the-preferences.md](docs/the-preferences.md); the routes from rung 5 are in [docs/the-routes.md](docs/the-routes.md).
+Rung 7 gives the reader a server and one feature that needs it: **a lecturer locks a topic, and students stop seeing it.** A reader signs in with GitHub; the reader's server (SvelteKit's Node adapter) keeps the session, decides from the course's own published list of educators who may lock its content, and writes the lock with a key only it holds; Postgres keeps the lock behind row-level security, and every student's reader reads it with the public key and leaves the topic out. Course pages are still drawn in the browser. Anonymous reading, the default, needs none of it. See [docs/the-server.md](docs/the-server.md), which follows one lock from the click to the policy; preferences are in [docs/the-preferences.md](docs/the-preferences.md) and the routes in [docs/the-routes.md](docs/the-routes.md).
 
 ## Ladder status
 
@@ -12,7 +12,7 @@ Rung 6 lets the reader choose how the course looks and reads: a theme, light or 
 | 4 | Skeleton reader and course home page | Completed |
 | 5 | Typed routes for learning-object cards | Completed |
 | 6 | Themes, settings, course tree and calendar | Completed |
-| 7 | Account, server and database | Not completed |
+| 7 | Account, server and database | Completed |
 | 8 | Live and dynamic learning objects | Not completed |
 | 9 | Quality gates and assurance checks | Not completed |
 | 10 | Complete Tutors system in the target structure | Completed |
@@ -21,54 +21,74 @@ Rung 6 lets the reader choose how the course looks and reads: a theme, light or 
 
 ```bash
 pnpm install
-pnpm dev                   # build the fixture course, then serve on :5173
-pnpm check                 # type, architecture, dead-code and test checks
+pnpm dev                   # anonymous, as before: build the fixture course, then serve on :5173
+pnpm dev:signed-in         # the same with sign-in on, a stand-in GitHub and an in-memory database
+pnpm check                 # types, layers, dead code and every test, with no Docker and no network
 ```
 
-Preferences (the button at the top right) sets the theme, light or dark, the code style and the language. The reading width is beside each lab and note. Search opens with the button, Ctrl+K or `/`; the Resources page in the navigation column searches with type filters and links each wall.
+`pnpm dev` needs nothing. `pnpm dev:signed-in` needs nothing either: it uses the mono-repo's stand-in GitHub, which signs you in as `lecturer` (an educator of the fixture course) or `student`, and the mono-repo's persistence stub for data. Use a second browser, or a private window, for the second account. Every secret it uses is a test value, labelled as one, and it refuses to start with `NODE_ENV=production`.
 
-The minimal fixture course is the default; `/` opens it at `/course/localhost:5173`. To open another published course, pass the URL of its `tutors.json` document:
+```bash
+pnpm db:up                 # optional: Postgres and PostgREST in Docker, with every migration applied
+pnpm dev:signed-in --db    # keep the signed-in reader's data there, behind its policies
+pnpm db:down               # stop it and throw its data away
+```
+
+A deployment sets the variables in [`.env.example`](.env.example): a GitHub OAuth app, a Supabase project and a session secret. Unset, the reader is anonymous.
+
+Preferences (the button at the top right) sets the theme, light or dark, the code style and the language. Search opens with the button, Ctrl+K or `/`. The minimal fixture course is the default; `/` opens it at `/course/localhost:5173`. To open another published course, pass the URL of its `tutors.json` document:
 
 ```text
 http://localhost:5173/?course=https%3A%2F%2Fexample.org%2Fcourse%2Ftutors.json
 http://localhost:5173/?course=/demo-course/tutors.json     the demo fixture, served beside the reader
 ```
 
-The reader loads the course and moves to the course's own URL, `/course/example.org%2Fcourse`. From there the course id is part of every link, so a reader can follow cards, reload any page or share its URL and stay in that course. An id alone means https, except for `localhost` or an IP address.
-
-The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve against the course's own address, so images and other resources stay on the course host.
-
 ```bash
-pnpm test:e2e              # build, serve and drive the reader in Chromium
+pnpm test:e2e              # build, then drive the reader in Chromium: anonymous, and signed in as two people
 ```
 
-## Rung 6 source layout
+## Rung 7 source layout
 
 ```text
 src/
 ├─ apps/
 │  ├─ cli/                         CLI composition root
-│  └─ reader/                      SvelteKit reader: a typed route per kind of page
+│  └─ reader/                      SvelteKit reader, now with a server
+│     └─ src/
+│        ├─ hooks.server.ts        logging, language, security headers, the identity handle
+│        ├─ lib/server/api/        authorization, validation, the service-key store
+│        ├─ lib/lock-store.ts      the content locks, as the browser reads and writes them
+│        └─ routes/                (auth)/auth · actor · api/me · api/profile ·
+│                                  api/courses/visit · api/courses/[courseid]/locks
 ├─ course/
 │  ├─ model/ · types/ · rules/     shared course model and contract
-│  └─ generator/
-│     ├─ authoring/                course folders → Course and tutors.json
-│     └─ site/                     Course → static HTML
+│  └─ generator/                   authoring/ · site/
 ├─ platform/
+│  ├─ app-config/                  the environment contract, Vite and SvelteKit configuration
 │  ├─ i18n/                        message catalogues in six languages, and `t()`
-│  └─ runes/                       the current course, page and lab step, shared across the UI
+│  ├─ identity/                    who is asking: the Actor every package speaks of
+│  ├─ logger/                      structured logs and the request logger
+│  ├─ privacy/                     what each table holds about a person, and why
+│  ├─ rbac/                        roles, permissions and which content is locked
+│  ├─ runes/                       the current course, page, reader and locks, shared across the UI
+│  └─ runtime/                     the server's clock
 ├─ services/
-│  └─ course/                      load, look up and convert course pages; markdown, Marp, Mermaid, code styles
+│  ├─ community/                   the browser's anonymous database client, and nothing else
+│  ├─ course/                      load, look up and convert course pages
+│  ├─ data/                        the only way browser code reaches the server's data routes
+│  └─ identity/                    connect/ (the signed-in reader, in the browser) · sveltekit/ (Better Auth)
 └─ ui/
-   ├─ accessibility/               focus trap, announcements, reduced motion
-   ├─ components/src/
-   │  └─ content/ · layout/ · structure/
-   ├─ navigation/                  shell, top bar, course navigation, Preferences, tree, calendar, search
-   ├─ primitives/                  icons, images, menus, sidebars, the course tree view, sanitize
-   └─ themes/                      theme service, icon set, type colours and theme stylesheets
+   ├─ accessibility/ · themes/
+   ├─ components/src/              content/ · layout/ · structure/
+   ├─ navigation/                  + Educator Control · the profile menu
+   └─ primitives/                  + MenuItem · ToastProvider
+
+operate/supabase/                  migrations, and the local stack `pnpm db:up` starts
+tests/security/                    the route matrix, and the database, course host and stand-ins it runs on
+tests/e2e/signed-in/               the lock journey in two browsers, and the built bundle's secrets
 ```
 
-The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives → themes and accessibility, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. That is why the reader, not the course service, registers a course's companion icons with the theme service, where the mono-repo's course service imports the themes to do it. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
+The server boundary has rules of its own, in `.dependency-cruiser.cjs`: nothing a browser loads may reach a server module or `$app/env/private`; a database client is made in `services/community` and the reader's `lib/server` only; Better Auth is imported only by `services/identity/sveltekit`. `platform/` still imports no service: upstream's rbac package imports two services for its lock store, and here the app hands it the store instead. The requirements are Rules 0030 to 0043 in `tests/bdd/features/{identity,access,data,locks}.feature`.
 
 ## Rung 10 is the target
 
@@ -118,6 +138,7 @@ The repository-level structure grows with the product and its quality gates:
 - **Rung 4:** add the reader, course service and the UI pieces needed for its home page.
 - **Rung 5:** add typed learning-object routes, the three UI layers and `platform/runes`.
 - **Rung 6:** add `ui/themes`, `ui/accessibility` and `platform/i18n`; preferences, six languages, the course navigation column, tree, calendar and search.
-- **Rungs 7–10:** add accounts and data, live learning objects, quality tooling, and the remaining applications and operations, among them `services/time`.
+- **Rung 7:** add the reader's server, `platform/{app-config,identity,logger,privacy,rbac,runtime}`, `services/{identity,data,community}` and `operate/supabase`; sign-in, roles, content locks and row-level security.
+- **Rungs 8–10:** add live learning objects, quality tooling, and the remaining applications and operations, among them `services/time` and `platform/metrics`.
 
 For the detailed staged plan and each rung's boundaries, see [docs/the-ladder.md](../docs/the-ladder.md).

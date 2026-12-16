@@ -27,12 +27,12 @@ The climb ends where the real repository begins: able to open a pull request aga
 | 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | Completed |
 | 5 | [`rung-5/`](./rung-5) | **Every card navigates.** A typed route for each kind of page, found by its whole URL as the real reader does; the mono-repo's three component layers; the chosen course carried in every link | Completed |
 | 6 | [`rung-6/`](./rung-6) | **The reader grows up.** Themes, preferences that survive a reload, six languages through `platform/i18n`, the course navigation column, course tree, calendar and search, checked with axe and the keyboard | Completed |
-| 7 | — | **An account, a server and a database.** Platform services and persistence | Not completed |
+| 7 | [`rung-7/`](./rung-7) | **An account, a server and a database.** A lecturer locks a topic and students stop seeing it: GitHub sign-in, the reader's own server, the course's educator list as the one authorization check, and row-level security on every table | Completed |
 | 8 | — | **Live learning objects.** Quizzes, notebooks and other dynamic content | Not completed |
 | 9 | — | **Assurance about the assurance.** Quality gates, mutation and conformance checks | Not completed |
 | 10 | [`rung-10/`](./rung-10) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
 
-Rungs 1–6 and 10 are implemented. Rungs 7–9 remain planned. See
+Rungs 1–7 and 10 are implemented. Rungs 8 and 9 remain planned. See
 [`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
 
 ## How a rung is built

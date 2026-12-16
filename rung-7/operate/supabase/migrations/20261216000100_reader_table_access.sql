@@ -8,10 +8,8 @@
 --   tutors-connect-courses     SELECT           nothing         everything
 --   tutors_content_locks       SELECT           nothing         everything
 --
--- Ladder change: upstream reaches this in two steps. 20260924_enable_rls_public_tables.sql turns
--- row-level security on but, because browsers of earlier releases still wrote these tables with the
--- public key, gives anon write policies; supabase/contracts/revoke_anon_student_data.sql removes
--- them once no such browser is left (guides/SERVER-WRITES.md calls this expand and contract). The
+-- Ladder change: upstream arrives here by expand and contract (guides/SERVER-WRITES.md), because it
+-- moved these writes from the browser to the server while earlier browsers were still in use. The
 -- ladder has no earlier browser to keep working, so it starts from the end state.
 --
 -- Nothing here grants `authenticated`: the reader signs in with Better Auth, not Supabase Auth, so no

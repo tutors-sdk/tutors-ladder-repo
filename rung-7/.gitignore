@@ -18,3 +18,9 @@ src/apps/reader/static/*
 # Playwright's own output.
 test-results/
 playwright-report/
+
+# Rung 7: the reader's configuration. A real deployment's secrets never belong in the repository;
+# .env.example names every variable, with no values.
+.env
+.env.*
+!.env.example

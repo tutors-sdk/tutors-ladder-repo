@@ -15,11 +15,20 @@
   function logout() {
     tutorsConnectService.disconnect("/");
   }
+
+  // Ladder change: upstream shows the browser's broken-image box, with a clipped alt text, when the
+  // avatar cannot be loaded (offline, or the stand-in GitHub's made-up address). The initial stands in.
+  let avatarFailed = $state(false);
+  const name = $derived(tutorsId.value?.name || tutorsId.value?.login || "");
 </script>
 
 {#snippet menuSelector()}
   <div class="flex h-11 w-11 items-center">
-    <img class="h-11 w-11 rounded-full border border-[var(--ui-border)]" src={tutorsId.value?.image} alt={tutorsId.value?.name} />
+    {#if tutorsId.value?.image && !avatarFailed}
+      <img class="h-11 w-11 rounded-full border border-[var(--ui-border)]" src={tutorsId.value.image} alt={name} onerror={() => (avatarFailed = true)} />
+    {:else}
+      <span role="img" aria-label={name} class="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface)] font-semibold">{name.slice(0, 1).toUpperCase()}</span>
+    {/if}
   </div>
 {/snippet}
 
