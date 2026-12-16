@@ -1,12 +1,13 @@
 {
   "name": "@tutors/rules",
-  "version": "3.0.0",
-  "description": "What we tell an author about their course folder: V001 to V012.",
+  "version": "8.0.0",
+  "description": "What we tell an author about their course folder: V001 to V014, and the quiz format.",
   "license": "MIT",
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./quiz": "./quiz/index.ts"
   },
   "dependencies": {
     "@tutors/types": "workspace:*"

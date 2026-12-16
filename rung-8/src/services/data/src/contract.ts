@@ -6,9 +6,9 @@
  *
  * Every route identifies the caller from the session; nothing here carries a student id.
  *
- * Lifted from the mono-repo and trimmed to the routes rung 7 serves: who I am, my courses, a course
- * visit and a lock. Analytics (rung 10), presence and the whiteboard (rung 8), the time rows (rung 10)
- * and the legacy lock removal, which no browser code calls, are not here.
+ * Lifted from the mono-repo and trimmed to the routes rung 8 serves: who I am, my courses, a course
+ * visit, a lock, presence and the whiteboard. Analytics and the time rows (rung 10) and the legacy
+ * lock removal, which no browser code calls, are not here.
  */
 
 /** GET /api/me: the signed-in user's stored sentiment and online status. */
@@ -17,7 +17,7 @@ export interface MyStatus {
   online_status: string | null;
 }
 
-/** PUT /api/me (on sign-in): what the user may set about themselves. */
+/** PUT /api/me (on sign-in) and PATCH /api/me: what the user may set about themselves. */
 export interface MyStatusChange {
   sentiment?: string;
   onlineStatus?: "online" | "offline";
@@ -26,6 +26,12 @@ export interface MyStatusChange {
 /** GET and PUT /api/profile: the signed-in user's course-visit history. */
 export interface Profile<Visit = Record<string, unknown>> {
   courseVisits: Visit[];
+}
+
+/** POST /api/presence: the learning object a student who shares presence is on. */
+export interface PresenceReport {
+  courseId: string;
+  payload: object;
 }
 
 /** POST /api/courses/visit: a visit to a published course, for the public catalogue. */
@@ -39,4 +45,23 @@ export interface LockChange {
   courseId: string;
   loRoute: string;
   locked: boolean;
+}
+
+/** Which whiteboard: a learning object's shared board, or the signed-in student's own. */
+export interface WhiteboardRoom {
+  courseId: string;
+  route: string;
+  shared: boolean;
+}
+
+/** GET /api/whiteboard answers `{ scene }`. */
+export interface WhiteboardScene {
+  elements: unknown;
+  appState: unknown;
+  files: unknown;
+}
+
+/** PUT /api/whiteboard. */
+export interface WhiteboardSave extends WhiteboardRoom {
+  elements: unknown[];
 }

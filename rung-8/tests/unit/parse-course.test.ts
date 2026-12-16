@@ -29,9 +29,9 @@ describe("parseCourse", () => {
     expect(course.title.trim()).toBe("Minimal Course");
   });
 
-  it("finds both topics, in folder order", () => {
+  it("finds every topic, in folder order", () => {
     const [course] = parseCourse(minimal, true);
-    expect(kids(course).map((t) => t.id)).toEqual(["topic-01", "topic-02"]);
+    expect(kids(course).map((t) => t.id)).toEqual(["topic-01", "topic-02", "topic-03"]);
   });
 
   it("titles a composite from its markdown file, whatever that file is called", () => {

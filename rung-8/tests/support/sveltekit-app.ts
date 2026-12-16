@@ -10,7 +10,12 @@
  * browser tests' question. `goto` records where it was asked to go, which is how a component
  * test sees a lab's step picker navigate.
  */
-export const browser = false;
+export let browser = false;
+
+/** Rung 8: the whiteboard loads its drawing only in a browser, so its scenarios say they are in one, and put it back. */
+export function setBrowser(value: boolean): void {
+  browser = value;
+}
 
 export const visited: string[] = [];
 
@@ -19,6 +24,9 @@ export async function goto(href: string): Promise<void> {
 }
 
 export function afterNavigate(): void {}
+
+/** The course layout holds presence reports while a navigation is in flight; no router, so none is. */
+export function beforeNavigate(): void {}
 
 /** A step sets `url` (and `data`, for a lab) before it renders, as the router would. */
 export const page: { url: URL; data: Record<string, unknown>; params: Record<string, string>; status: number; error: null } = { url: new URL("https://reader.example/"), data: {}, params: {}, status: 200, error: null };

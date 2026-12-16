@@ -1,10 +1,11 @@
 <script lang="ts">
   import CourseShell from "@tutors/ui-navigators/TutorsShell.svelte";
-  import type { Snippet } from "svelte";
+  import { onDestroy, type Snippet } from "svelte";
+  import { presenceService } from "@tutors/community";
   import { tutorsConnectService } from "@tutors/connect";
   import { currentCourse, isEducator, contentLocks, locksLoaded, tutorsId } from "@tutors/runes";
   import { rbacService, isLoRouteLocked } from "@tutors/rbac";
-  import { afterNavigate, goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
   import { registerCompanionIcons } from "@tutors/themes";
   import { revealMatches } from "@tutors/ui-navigators/search/resource-search";
@@ -12,8 +13,9 @@
   /**
    * Every course page sits in the shell. Lifted from the mono-repo's (course-reader) layout: a course
    * becoming current is a course visit (its locks, the reader's role in it, the visit recorded), and a
-   * student who arrives at a locked page is sent to the course's home. Upstream it also reports learning
-   * events and runs the 30-second activity timer (analytics, rung 10) and presence (rung 8).
+   * student who arrives at a locked page is sent to the course's home, and each page a student arrives
+   * at is a learning event, reported to presence when they share it. Upstream the learning event also
+   * feeds analytics, with a 30-second activity timer (rung 10).
    *
    * The redirect is a teaching aid, not access control: tutors.json is public, and a student who reads
    * it, or turns locks off in their own browser, sees everything. What only the server decides is who
@@ -21,6 +23,10 @@
    */
   type Props = { children: Snippet };
   let { children }: Props = $props();
+
+  onDestroy(() => {
+    presenceService.stopPresenceListener();
+  });
 
   // Ladder change: upstream the course service registers a course's own companion icons while it
   // decorates the course, which makes a service import the UI's themes. Here the app does it, as a
@@ -41,8 +47,10 @@
       tutorsConnectService.courseVisit(course);
       lastCourseId = courseId;
       roleLoadedForCourse = "";
+      tutorsConnectService.learningEvent(page.params);
       return;
     }
+    tutorsConnectService.learningEvent(page.params);
 
     // Sign-in can finish after the course is current (the root layout reconnects without waiting),
     // so the role is worked out again once the reader is known.
@@ -52,6 +60,16 @@
       rbacService.checkLecturerStatus(course);
       roleLoadedForCourse = courseId;
     }
+  });
+
+  // Mid-flight, the destination's learning object is in place before `page.params` is, so the effect above
+  // would report the page being left paired with the one being arrived at. Hold reports until it lands.
+  // A navigation can still be cancelled after this (the quiz asks before a student leaves it), and a
+  // cancelled one never reaches afterNavigate, so its rejection releases the hold.
+  beforeNavigate(({ willUnload, from, to, complete }) => {
+    if (willUnload) return;
+    const attempt = tutorsConnectService.navigating(from?.url?.pathname, to?.url?.pathname);
+    complete.catch(() => tutorsConnectService.navigationAbandoned(attempt));
   });
 
   let leaving = "";
@@ -80,7 +98,12 @@
     leaveLockedPage(page.url.pathname);
   });
 
-  afterNavigate(({ to }) => {
+  afterNavigate(({ from, to }) => {
+    // The effect above runs again whenever the course, the learning object or the id resolves. This is
+    // the one signal that says the student actually went somewhere, so it is what separates a second
+    // visit to a page from the same visit being re-reported.
+    tutorsConnectService.navigated(from?.url?.pathname, to?.url?.pathname);
+    tutorsConnectService.learningEvent(page.params);
     if (leaveLockedPage(to?.url?.pathname)) return;
     const elemPage = document.querySelector("#content-panel");
     if (elemPage && window.innerWidth >= 600) {

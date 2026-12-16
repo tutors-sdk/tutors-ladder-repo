@@ -1,6 +1,6 @@
 {
   "name": "@tutors/data-api",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "license": "MIT",
   "private": true,
   "description": "The typed contract between the reader's browser code and its server's /api routes, and the one client browsers use",

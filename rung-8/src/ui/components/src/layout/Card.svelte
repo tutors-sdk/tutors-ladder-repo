@@ -13,8 +13,8 @@
    * `locked` greys the card out. A student gets no link and a "Locked" label; a `lecturer` keeps the link and,
    * when `onUnlock` is given (the lock is on this resource, not inherited), an Unlock button.
    *
-   * Lifted from the mono-repo, less the student card the live views draw (rung 8), whose `cardLayout`
-   * prop goes with it. `children` is drawn under the summary: the search page puts the matching line there.
+   * Lifted from the mono-repo, less the student card, whose `cardLayout` prop goes with it: nothing
+   * draws a student through Card, and Tutors Live draws its students with StudentCard directly. `children` is drawn under the summary: the search page puts the matching line there.
    */
   let { cardDetails, children, locked = false, lecturer = false, onUnlock }: { cardDetails: CardDetails; children?: Snippet; locked?: boolean; lecturer?: boolean; onUnlock?: () => void } = $props();
 

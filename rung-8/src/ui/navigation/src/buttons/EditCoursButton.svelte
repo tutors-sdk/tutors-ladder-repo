@@ -22,13 +22,16 @@
   }
 
   $effect(() => {
+    // Ladder change: read through a plain record. SvelteKit types `page.params` from the routes of the app
+    // that builds this component, and Tutors Live, the second app from rung 8, has no `loid` route.
+    const params = page.params as Record<string, string | undefined>;
     let loRoute = "";
-    if (page.params.loid) {
-      loRoute = page.params.loid;
+    if (params.loid) {
+      loRoute = params.loid;
       if (currentLo?.value?.type == "lab") {
-        const lastSegment = page.params.loid.substring(page.params.loid.lastIndexOf("/") + 1);
+        const lastSegment = params.loid.substring(params.loid.lastIndexOf("/") + 1);
         if (!lastSegment.startsWith("book")) {
-          loRoute = insertSubstringAfterLastSlash(page.params.loid, currentLabStep);
+          loRoute = insertSubstringAfterLastSlash(params.loid, currentLabStep);
           loRoute = loRoute + ".md?plain=1";
         }
       } else if (currentLo?.value?.type == "note") {

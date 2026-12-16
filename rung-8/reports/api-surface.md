@@ -8,7 +8,7 @@ belongs in a diff where somebody can ask about it.
 
 ## @tutors/types
 
-`src/course/types` — 20 exports
+`src/course/types` — 22 exports
 
 ```ts
 export class Properties
@@ -27,6 +27,8 @@ export type PodcastEpisodeIdentifier = { service: string; id: string; }
 export type TutorsJsonCourse = TutorsJsonLoBase & { type: "course"; route: "/"; los: TutorsJsonLo[]; properties?: Record<string, unknown>; c…
 export type TutorsJsonLo = TutorsJsonLoBase & { los?: (TutorsJsonLo | TutorsJsonStep)[]; pdf?: string; pdfFile?: string; archiveFile?: s…
 export type TutorsJsonLoBase = { type: string; id: string; title: string; summary: string; contentMd: string; frontMatter: Record<string, un…
+export type TutorsJsonNotebookCell = { cellType: "markdown" | "code" | "raw"; source: string; outputs: TutorsJsonNotebookOutput[]; executionCount:…
+export type TutorsJsonNotebookOutput = { outputType: "stream" | "execute_result" | "display_data" | "error"; text?: string; data?: Record<string, st…
 export type TutorsJsonStep = { type: "step"; id: string; title: string; shortTitle: string; contentMd: string; route: string; }
 export type TutorsJsonVideoIds = { videoid: string; videoIds: { service: string; id: string; url?: string; externalUrl?: string }[]; }
 export type VideoIdentifier = { service: string; id: string; url?: string; externalUrl?: string; }
@@ -110,7 +112,7 @@ export type Whiteboard = Lo & { type: "whiteboard"; excalidraw: string; excalidr
 
 ## @tutors/rules
 
-`src/course/rules` — 32 exports
+`src/course/rules` — 33 exports
 
 ```ts
 export const ruleCatalogue: readonly RuleInfo[]
@@ -137,13 +139,14 @@ export function v005: (tree: CourseNode) => Finding[]
 export function v007: (tree: CourseNode) => Finding[]
 export function v008: (tree: CourseNode, read: (path: string) => string) => Finding[]
 export function v012: (tree: CourseNode) => Finding[]
+export function v013v014: (tree: CourseNode, read: (path: string) => string) => Finding[]
 export interface CourseFile
 export interface CourseNode
 export interface Finding
 export interface RuleInfo
 export type CourseTree = CourseNode
 export type ReportFormat = "text" | "json"
-export type RuleId = "V001" | "V002" | "V003" | "V004" | "V005" | "V007" | "V008" | "V012"
+export type RuleId = "V001" | "V002" | "V003" | "V004" | "V005" | "V007" | "V008" | "V012" | "V013" | "V014"
 export type Severity = "error" | "warn" | "info"
 ```
 
@@ -161,7 +164,7 @@ export type LearningResource = { courseRoot: string; route: string; id: string; 
 
 ## @tutors/runes
 
-`src/platform/runes` — 9 exports
+`src/platform/runes` — 10 exports
 
 ```ts
 export const contentLocks: { value: Map<string, boolean>; }
@@ -169,6 +172,7 @@ export const courseProtocol: { value: string; }
 export const currentCourse: { value: Course | null; }
 export const currentLabStepIndex: { value: number; }
 export const currentLo: { value: Lo | null; }
+export const currentNotebookCellIndex: { value: number; }
 export const isEducator: { value: boolean; }
 export const locksLoaded: { value: boolean; }
 export const rune: <T>(initialValue: T) => { value: T; }
@@ -307,8 +311,8 @@ export const variables: DefinedEnvVars<{ [k: string]: { schema: (value: string |
 // ./env-contract
 export const ENV_CONTRACT: Readonly<Record<string, Variable>>
 export function isAnonymous: (values: Record<string, string | undefined>) => boolean
-export function missingVariables: (app: "reader", values: Record<string, string | undefined>) => string[]
-export function requiredVariables: (app: "reader", values: Record<string, string | undefined>) => string[]
+export function missingVariables: (app: App, values: Record<string, string | undefined>) => string[]
+export function requiredVariables: (app: App, values: Record<string, string | undefined>) => string[]
 export type App = any
 export type Level = any
 export type Variable = any
@@ -320,11 +324,12 @@ export function createViteConfig: (appUrl: string, overrides?: UserConfig | unde
 
 ## @tutors/course
 
-`src/services/course` — 14 exports
+`src/services/course` — 17 exports
 
 ```ts
 export class CourseNotFoundError
 export class LiveLab
+export class LiveNotebook
 export const courseService: CourseService
 export const currentCodeTheme: { value: string; }
 export const markdownService: MarkdownService
@@ -334,14 +339,16 @@ export function isMarpContent: (lo: Lo) => boolean
 export function loadCodeHighlighter: () => Promise<void>
 export function mayContainCode: (text: string) => boolean
 export function mermaidify: (node: HTMLElement, _content?: unknown) => ActionReturn<unknown, Record<never, any>>
+export function notebookMayContainCode: (notebook: { cells?: { cellType?: string | undefined; source?: string | undefined; }[] | undefined; }) => boo…
 export function renderMarpSlides: (markdown: string) => Promise<{ html: string; css: string; }>
 export function setCourseNotFoundHandler: (handler: (error: CourseNotFoundError) => never) => void
 export function setCourseUnreachableHandler: (handler: (cause: TypeError) => never) => void
+export interface NotebookService
 ```
 
 ## @tutors/data-api
 
-`src/services/data` — 6 exports
+`src/services/data` — 10 exports
 
 ```ts
 export const dataApi: { getMyStatus: () => Promise<MyStatus | null>; saveMe: (change: MyStatusChange) => Promise<Response | null>; …
@@ -349,16 +356,52 @@ export interface CourseVisitReport
 export interface LockChange
 export interface MyStatus
 export interface MyStatusChange
+export interface PresenceReport
 export interface Profile
+export interface WhiteboardRoom
+export interface WhiteboardSave
+export interface WhiteboardScene
 ```
 
 ## @tutors/community
 
-`src/services/community` — 1 files, 1 exports
+`src/services/community` — 3 files, 31 exports
 
 ```ts
+// .
+export class LoRecord
+export const liveService: LiveService
+export const presenceService: PresenceService
+export const supabase: SupabaseClient<any, "public", "public", any, any>
+export function getTutorsConnectLatestLosByCourseId: (courseId: string) => Promise<TutorsConnectLatestRow[]>
+export function isReceivedAtInLocalMonth: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtInLocalWeek: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtInLocalYear: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtOnLocalDay: (iso: string | null | undefined, ref?: Date) => boolean
+export interface LiveService
+export interface LoUser
+export interface PresenceService
+export type LoEvent = LoRecord
+export type TutorsConnectLatestRow = { course_id: string; student_id: string; payload: Record<string, unknown>; received_at: string; }
+// ./live-activity
+export const MAX_LIVE_ACTIVITY_BYTES: 4096
+export function parseLiveActivity: (raw: string) => string | LoRecord
+export function receiveLiveActivity: (raw: string, db: SupabaseClient<any, "public", "public", any, any> | null, asUser?: Omit<LoUser, "sentiment"…
+export type LiveActivityResponse = { status: number; body?: { tier: LiveBudgetTier | null; topics: string[] } | { message: string } }
 // ./utils/supabase-client
 export const supabase: SupabaseClient<any, "public", "public", any, any>
+export function getTutorsConnectLatestLosByCourseId: (courseId: string) => Promise<TutorsConnectLatestRow[]>
+export function getTutorsConnectRecentLos: (sinceIso: string, limit?: number) => Promise<TutorsConnectLatestRow[] | null>
+export function getTutorsConnectRecentLosByCourseId: (courseId: string, sinceIso: string) => Promise<TutorsConnectLatestRow[] | null>
+export function isReceivedAtInLocalMonth: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtInLocalWeek: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtInLocalYear: (iso: string | null | undefined, ref?: Date) => boolean
+export function isReceivedAtOnLocalDay: (iso: string | null | undefined, ref?: Date) => boolean
+export function localYyyyMmDd: (d?: Date) => string
+export function updateTutorsConnectUserOnlineStatus: (githubId: string, onlineStatus: "online" | "offline") => Promise<void>
+export function upsertTutorsConnectLatestLo: (loRecord: object) => Promise<void>
+export function watchLiveTopic: (topic: string, watcher: string) => Promise<LiveBudgetTier | null>
+export type LiveBudgetTier = "normal" | "slow" | "paused"
 ```
 
 ## @tutors/connect
@@ -434,7 +477,7 @@ stylesheet tutors.css
 
 ## @tutors/ui-primitives
 
-`src/ui/primitives` — 12 files, 13 exports
+`src/ui/primitives` — 14 files, 15 exports
 
 ```ts
 // ./components/ErrorPage.svelte
@@ -453,6 +496,8 @@ export component Menu
 export component MenuItem
 // ./components/Sidebar.svelte
 export component Sidebar
+// ./components/StudentCard.svelte
+export component StudentCard
 // ./components/ToastProvider.svelte
 export component ToastProvider
 // ./components/TutorsIcon.svelte
@@ -460,19 +505,23 @@ export component TutorsIcon
 // ./utils/sanitize
 export function sanitizeHtml: (html: string) => string
 export function sanitizeMarpSectionHtml: (html: string) => string
+// ./utils/site-urls
+export const siteUrls: { readonly reader: any; readonly live: any; }
 // ./utils/toaster
 export const toaster: ToastStore<any>
 ```
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 26 files, 40 exports
+`src/ui/navigation` — 29 files, 43 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
 export component Breadcrumbs
 // ./buttons/CalendarButton.svelte
 export component CalendarButton
+// ./buttons/CourseSentimentButton.svelte
+export component CourseSentimentButton
 // ./buttons/EditCoursButton.svelte
 export component EditCoursButton
 // ./buttons/EducatorControlButton.svelte
@@ -481,10 +530,14 @@ export component EducatorControlButton
 export component InfoButton
 // ./buttons/lock-change.ts
 export function reportLockChange: (change: Promise<LockChangeResult>) => Promise<LockChangeResult>
+// ./buttons/OnlineButton.svelte
+export component OnlineButton
 // ./buttons/SearchButton.svelte
 export component SearchButton
 // ./buttons/TocButton.svelte
 export component TocButton
+// ./buttons/WhiteboardButton.svelte
+export component WhiteboardButton
 // ./Calendar.svelte
 export component Calendar
 // ./CourseContext.svelte
@@ -539,15 +592,42 @@ export component TutorsShell
 
 ## @tutors/ui-components
 
-`src/ui/components` — 17 files, 18 exports
+`src/ui/components` — 37 files, 39 exports
 
 ```ts
 // ./content/lab/Lab.svelte
 export component Lab
 // ./content/Note.svelte
 export component Note
+// ./content/notebook/cells/NotebookCell.svelte
+export component NotebookCell
+// ./content/notebook/cells/NotebookCodeCell.svelte
+export component NotebookCodeCell
+// ./content/notebook/cells/NotebookExerciseCell.svelte
+export component NotebookExerciseCell
+// ./content/notebook/cells/NotebookMarkdownCell.svelte
+export component NotebookMarkdownCell
+// ./content/notebook/cells/NotebookRawCell.svelte
+export component NotebookRawCell
+// ./content/notebook/cells/NotebookSolutionCell.svelte
+export component NotebookSolutionCell
+// ./content/notebook/notebook-styles.css
+stylesheet notebook-styles.css
+// ./content/notebook/Notebook.svelte
+export component Notebook
 // ./content/Podcast.svelte
 export component Podcast
+// ./content/quiz/quiz-text.ts
+export function isBlockQuizText: (md: string) => boolean
+export function quizTextToHtml: (md: string, codeTheme: string) => string
+// ./content/quiz/QuizQuestion.svelte
+export component QuizQuestion
+// ./content/quiz/QuizResults.svelte
+export component QuizResults
+// ./content/quiz/QuizTaker.svelte
+export component QuizTaker
+// ./content/QuizLo.svelte
+export component QuizLo
 // ./content/talk/marp-slides.ts
 export function marpSlideElements: (html: string) => string[]
 // ./content/talk/TalkClient.svelte
@@ -558,6 +638,8 @@ export component TalkMarp
 export component TalkMozilla
 // ./content/Video.svelte
 export component Video
+// ./content/whiteboard/WhiteboardViewer.svelte
+export component WhiteboardViewer
 // ./content/WidthToggle.svelte
 export component WidthToggle
 // ./layout/Card.svelte
@@ -577,6 +659,18 @@ export component Composite
 export component Context
 // ./styles.css
 stylesheet styles.css
+// ./time/ConnectLatestLosCards.svelte
+export component ConnectLatestLosCards
+// ./time/CourseGroup.svelte
+export component CourseGroup
+// ./time/CourseGroupHeader.svelte
+export component CourseGroupHeader
+// ./time/Courses.svelte
+export component Courses
+// ./time/CoursesGroup.svelte
+export component CoursesGroup
+// ./time/Students.svelte
+export component Students
 ```
 
 ## @tutors/reader

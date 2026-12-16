@@ -1,8 +1,7 @@
 /**
  * What the routes accept from a request, each a function that answers the value or null.
  *
- * Lifted from the mono-repo, less the checks for the analytics routes' learning-object types and
- * calendar days (rung 10).
+ * Lifted from the mono-repo, less the check for the analytics routes' calendar days (rung 10).
  */
 
 /**
@@ -24,6 +23,10 @@ export function loRoute(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const route = value.trim();
   return LO_ROUTE.test(route) ? route : null;
+}
+
+export function loType(value: unknown): string | null {
+  return typeof value === "string" && /^[a-z]{1,32}$/.test(value) ? value : null;
 }
 
 export function text(value: unknown, max: number): string | null {

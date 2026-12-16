@@ -8,7 +8,8 @@
 import { describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { buildCourseTree, v001, v002, v003, v004, v005, v007, v008, v012 } from "@tutors/rules";
+import { fileURLToPath } from "node:url";
+import { buildCourseTree, v001, v002, v003, v004, v005, v007, v008, v012, v013v014 } from "@tutors/rules";
 import { courseOf } from "../support/courses.ts";
 
 const GOOD = "# A title\n\nOne line of summary.\n";
@@ -150,5 +151,46 @@ describe("V012 — an empty composite builds an empty page", () => {
 
   it("is information, not an error — an empty topic still builds", () => {
     expect(v012(treeOf({ "course.md": GOOD, "topic-01/topic.md": GOOD }).tree)[0]!.severity).toBe("info");
+  });
+});
+
+describe("V013 and V014 � a quiz reads as the reader shows it", () => {
+  const QUIZ = (block: string) => `# Quiz\n\n\`\`\`quiz\n${block}\n\`\`\`\n`;
+  const GOOD_QUESTION = "question: Two plus two?\noptions:\n  - 3\n  - 4\ncorrect: 1";
+  const check = (files: Record<string, string>) => {
+    const { tree, read } = treeOf({ "course.md": GOOD, "topic-01/topic.md": GOOD, ...files });
+    return v013v014(tree, read);
+  };
+
+  it("stays quiet on a quiz whose every question the reader shows", () => {
+    expect(check({ "topic-01/quiz-1/quiz.md": QUIZ(GOOD_QUESTION) })).toEqual([]);
+  });
+
+  it("fires V013 on a quiz with no .md file", () => {
+    expect(check({ "topic-01/quiz-1/notes.txt": "x" }).map((f) => [f.rule, f.path])).toEqual([["V013", "topic-01/quiz-1"]]);
+  });
+
+  it("fires V013 on a quiz with no quiz block", () => {
+    expect(check({ "topic-01/quiz-1/quiz.md": "# Quiz\n\nNo questions here.\n" }).map((f) => f.rule)).toEqual(["V013"]);
+  });
+
+  it("fires V013 on each question the reader would drop, and says why", () => {
+    const findings = check({ "topic-01/quiz-1/quiz.md": QUIZ(`${GOOD_QUESTION}\n---\nquestion: One answer only?\noptions:\n  - yes\ncorrect: 0\n---\nquestion: Out of range?\noptions:\n  - a\n  - b\ncorrect: 2`) });
+    expect(findings.map((f) => f.rule)).toEqual(["V013", "V013"]);
+    expect(findings[0]!.message).toContain("Question 2");
+    expect(findings[0]!.message).toContain("at least two");
+    expect(findings[1]!.message).toContain("numbered 0 to 1");
+    expect(findings.every((f) => f.severity === "error")).toBe(true);
+  });
+
+  it("fires V014, a warning, on a second quiz block the reader ignores", () => {
+    const findings = check({ "topic-01/quiz-1/quiz.md": QUIZ(GOOD_QUESTION) + "\n\`\`\`quiz\n" + GOOD_QUESTION + "\n\`\`\`\n" });
+    expect(findings.map((f) => [f.rule, f.severity])).toEqual([["V014", "warn"]]);
+  });
+
+  it("stays quiet on the minimal course's quiz, code block and all", () => {
+    const dir = fileURLToPath(new URL("../fixtures/minimal-course", import.meta.url));
+    const tree = buildCourseTree(dir);
+    expect(v013v014(tree, (relative) => fs.readFileSync(path.join(dir, relative), "utf8"))).toEqual([]);
   });
 });

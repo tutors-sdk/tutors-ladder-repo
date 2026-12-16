@@ -17,6 +17,8 @@ import type { Finding } from "./finding.ts";
 import { finding } from "./finding.ts";
 import type { CourseNode, CourseTree } from "./tree.ts";
 import { extensionOf, isImage, slugify, typedNodes } from "./tree.ts";
+import { diagnoseQuiz } from "./quiz/diagnose.ts";
+import type { QuestionProblem } from "./quiz/parser.ts";
 
 const COMPOSITE_KINDS = ["unit", "side", "topic"];
 const STEP = /^\d{2}\..+\.md$/;
@@ -188,7 +190,45 @@ export function v012(tree: CourseTree): Finding[] {
     .map((node) => finding("V012", node.path, `This ${node.kind} holds nothing, so it builds a page with nothing on it.`));
 }
 
+/** The end of the sentence "Question N won't appear in the quiz, because ...". Lifted from course-rules' messages.ts. */
+const quizReasons: Record<QuestionProblem, (optionCount: number, answer: string) => string> = {
+  "no-text": () => "it has no question text. Start it with question: and the question.",
+  "too-few-options": (count) => `it has ${count === 1 ? "one answer" : `${count} answers`} to choose from. A question needs at least two.`,
+  "no-answer": () => "it doesn't say which answer is right. Add correct: and the number of the right answer, counting the first as 0.",
+  "answer-out-of-range": (count, answer) => `its right answer is number ${answer}, but its answers are numbered 0 to ${count - 1}. Answers are counted from 0, so the first is 0.`,
+  "answer-not-true-false": (_count, answer) => `it is a true-or-false question whose right answer is "${answer}". Write correct: true or correct: false.`
+};
+
+/**
+ * Rung 8. V013 and V014 — every quiz learning object's questions, read exactly as the reader reads
+ * them (`./quiz`, the parser the reader shows quizzes with). A question the reader would drop is an
+ * error: a student would never see it, and nothing on the page would say so. A setting the reader
+ * ignores is a warning.
+ *
+ * Lifted from course-rules' `checkQuizzes` (rich.ts), which reads the first .md in the folder.
+ */
+export function v013v014(tree: CourseTree, read: (path: string) => string): Finding[] {
+  const findings: Finding[] = [];
+  for (const node of typedNodes(tree).filter((candidate) => candidate.kind === "quiz")) {
+    const [page] = markdown(node);
+    if (page === undefined) {
+      findings.push(finding("V013", node.path, "This Quiz has no .md file, so it is empty. Add one .md file whose first line is the quiz's title, with the questions in a quiz block."));
+      continue;
+    }
+    for (const diagnosis of diagnoseQuiz(read(page.path))) {
+      if (diagnosis.kind === "no-block") findings.push(finding("V013", page.path, "This Quiz has no questions: the reader looks for them in a quiz block (a fence that opens with ```quiz) and finds none. Add the questions in a quiz block."));
+      else if (diagnosis.kind === "empty-block") findings.push(finding("V013", page.path, "This Quiz's quiz block holds no questions yet. Add at least one before students see it."));
+      else if (diagnosis.kind === "question") {
+        const { number, excerpt, problem, optionCount = 0, answer = "" } = diagnosis;
+        findings.push(finding("V013", page.path, `Question ${number}${excerpt ? ` ("${excerpt}")` : ""} won't appear in the quiz, because ${quizReasons[problem](optionCount, answer)}`));
+      } else if (diagnosis.kind === "second-block") findings.push(finding("V014", page.path, "This Quiz has a second quiz block, which the reader ignores and shows as code. Move its questions into the first quiz block."));
+      else findings.push(finding("V014", page.path, `The quiz's time limit is "${diagnosis.value}", which isn't a whole number of seconds, so the quiz runs untimed. Write it as a number, like time_limit: 30.`));
+    }
+  }
+  return findings;
+}
+
 /** Every rule, in catalogue order. `read` is passed in so the content rules stay testable without a disk. */
 export function checkCourse(tree: CourseTree, read: (path: string) => string): Finding[] {
-  return [...v001(tree), ...v002(tree), ...v003(tree), ...v004(tree), ...v005(tree), ...v007(tree), ...v008(tree, read), ...v012(tree)];
+  return [...v001(tree), ...v002(tree), ...v003(tree), ...v004(tree), ...v005(tree), ...v007(tree), ...v008(tree, read), ...v012(tree), ...v013v014(tree, read)];
 }

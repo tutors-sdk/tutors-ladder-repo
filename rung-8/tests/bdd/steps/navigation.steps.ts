@@ -12,6 +12,7 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 import * as path from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/svelte";
 import type { Lo, Talk } from "@tutors/model";
 import { buildWebsite } from "@tutors/cli";
@@ -194,12 +195,13 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
     let readerPages = new Map<string, Lo>();
     let onlyStatic: string[] = [];
     let onlyReader: Lo[] = [];
+    let site = "";
     RuleScenarioOutline("<course> against its static site", ({ Given, When, Then, And }, variables) => {
       Given('a published "<course>" course', () => givenPublished(variables.course));
       And("the same course generated as a static site", async () => {
         const dir = tempCopyOf(variables.course);
         expect(await buildWebsite(dir)).toBe(0);
-        const site = path.join(dir, "html");
+        site = path.join(dir, "html");
         staticPages = new Set(filesUnder(site, (name) => name === "index.html").map((file) => path.dirname(file).split(path.sep).join("/").replace(/^\.$/, "")));
       });
       When("the reader's pages are compared with the static site's", async () => {
@@ -218,8 +220,18 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
           expect(allowed, `the static site has a page for ${lo!.type} ${page} and the reader does not`).toContain(lo!.type);
         }
       });
-      And("the static site shall write every page the reader's cards open", () => {
-        expect(onlyReader.map((lo) => `${lo.type} ${folderOf(lo)}`)).toEqual([]);
+      And("every reader page the static site does not write shall be one of these", (_, table: { kind: string }[]) => {
+        const allowed = kindsIn(table);
+        for (const lo of onlyReader) expect(allowed, `the reader has a page for ${lo.type} ${folderOf(lo)} and the static site does not`).toContain(lo.type);
+      });
+      And("the static site's card for each of those shall link to a page it does not write", () => {
+        for (const lo of onlyReader) {
+          const holder = path.join(site, folderOf(pageOf(lo)), "index.html");
+          const html = readFileSync(holder, "utf8");
+          const link = `${lo.parentLo && (lo.parentLo.type === "unit" || lo.parentLo.type === "side") ? `./${lo.parentLo.id}/` : "./"}${lo.id}/index.html`;
+          expect(html, `${folderOf(pageOf(lo))} has no card for ${lo.id}`).toContain(`href="${link}"`);
+          expect(existsSync(path.join(site, folderOf(lo), "index.html")), `${folderOf(lo)} has a page after all`).toBe(false);
+        }
       });
     });
   });

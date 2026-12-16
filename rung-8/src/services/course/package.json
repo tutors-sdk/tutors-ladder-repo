@@ -1,6 +1,6 @@
 {
   "name": "@tutors/course",
-  "version": "5.0.0",
+  "version": "8.0.0",
   "description": "Loads, decorates and looks up Tutors courses for the browser reader, and renders their markdown.",
   "license": "MIT",
   "type": "module",

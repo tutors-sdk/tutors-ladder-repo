@@ -2,8 +2,8 @@
  * Core type definitions for the Tutors application.
  * Defines interfaces for services, data models, and user interactions.
  *
- * Trimmed from the mono-repo: a card can also show a student's activity (`student`, rung 8) or a
- * metric and an extra summary line (the Time views, rung 10).
+ * Trimmed from the mono-repo: a card can also show a student's activity (`student`, which nothing
+ * sets: Tutors Live draws students with StudentCard) or a metric and an extra summary line (the Time views, rung 10).
  */
 
 import type { IconType } from "@tutors/model";

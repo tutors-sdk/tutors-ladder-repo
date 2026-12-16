@@ -9,11 +9,15 @@
 export let PUBLIC_ANON_MODE: string | undefined = "TRUE";
 export let PUBLIC_SUPABASE_URL: string | undefined;
 export let PUBLIC_SUPABASE_ANON_KEY: string | undefined;
+export let PUBLIC_READER_ORIGIN: string | undefined;
+export let PUBLIC_LIVE_ORIGIN: string | undefined;
 
 export interface PublicEnv {
   PUBLIC_ANON_MODE?: string;
   PUBLIC_SUPABASE_URL?: string;
   PUBLIC_SUPABASE_ANON_KEY?: string;
+  PUBLIC_READER_ORIGIN?: string;
+  PUBLIC_LIVE_ORIGIN?: string;
 }
 
 /** Replace every public variable: those not named become unset, except anonymous mode, which defaults to TRUE. */
@@ -21,4 +25,6 @@ export function setPublicEnv(values: PublicEnv): void {
   PUBLIC_ANON_MODE = values.PUBLIC_ANON_MODE ?? "TRUE";
   PUBLIC_SUPABASE_URL = values.PUBLIC_SUPABASE_URL;
   PUBLIC_SUPABASE_ANON_KEY = values.PUBLIC_SUPABASE_ANON_KEY;
+  PUBLIC_READER_ORIGIN = values.PUBLIC_READER_ORIGIN;
+  PUBLIC_LIVE_ORIGIN = values.PUBLIC_LIVE_ORIGIN;
 }

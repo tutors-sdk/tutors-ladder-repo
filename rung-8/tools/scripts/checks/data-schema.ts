@@ -9,13 +9,13 @@
  *                                             inventory of what the schema needs from Supabase.
  *
  * Then the code's own use of the database is checked against the migrated catalogue: every table it names
- * in `.from()`.
+ * in `.from()`, and from rung 8 every database function it calls with `.rpc()`, with the names of the
+ * arguments it passes.
  *
  * Lifted from the mono-repo's scripts/checks/data-schema.ts and trimmed. Upstream also loads the tables
  * production had before its first migration and rows in them, checks that each migration keeps those rows,
- * checks database functions called with `.rpc()` and their argument names, and keeps a list of known
- * gaps. The ladder starts from an empty database and calls no database function, so a table the code
- * names and no migration creates is simply a finding.
+ * and keeps a list of known gaps. The ladder starts from an empty database, so a table or function the
+ * code names and no migration creates is simply a finding.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
@@ -79,27 +79,35 @@ export async function migratedDatabase(root: string = REPO_ROOT): Promise<PGlite
 export interface Catalog {
   /** Public tables and their columns. */
   tables: Record<string, string[]>;
+  /** Public functions and the names of their arguments. */
+  functions: Record<string, string[]>;
 }
 
 export async function readCatalog(db: PGlite): Promise<Catalog> {
   const columns = await db.query<{ table_name: string; column_name: string }>(
     "select table_name, column_name from information_schema.columns where table_schema = 'public' order by table_name, ordinal_position"
   );
-  const catalog: Catalog = { tables: {} };
+  const catalog: Catalog = { tables: {}, functions: {} };
   for (const { table_name, column_name } of columns.rows) (catalog.tables[table_name] ??= []).push(column_name);
+  const functions = await db.query<{ proname: string; args: string[] | null }>(
+    "select proname, proargnames as args from pg_proc where pronamespace = 'public'::regnamespace"
+  );
+  for (const { proname, args } of functions.rows) catalog.functions[proname] = args ?? [];
   return catalog;
 }
 
 export interface DataAccess {
   /** Tables named in `.from("…")`, with the files that name them. */
   tables: Record<string, string[]>;
+  /** Functions called with `.rpc("…", { … })`, with the argument names passed and the files that call them. */
+  functions: Record<string, { args: string[]; files: string[] }>;
 }
 
 /** `.from("…")` on these is not a table. */
 const NOT_TABLES = new Set(["Array", "Buffer", "Uint8Array"]);
 
 /** The tables one source file uses. */
-export function dataAccessIn(file: string, text: string, into: DataAccess = { tables: {} }): DataAccess {
+export function dataAccessIn(file: string, text: string, into: DataAccess = { tables: {}, functions: {} }): DataAccess {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
@@ -108,6 +116,16 @@ export function dataAccessIn(file: string, text: string, into: DataAccess = { ta
       const receiver = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) ? callee.expression.text : "";
       if (ts.isPropertyAccessExpression(callee) && callee.name.text === "from" && !NOT_TABLES.has(receiver)) {
         (into.tables[name] ??= []).includes(file) || into.tables[name].push(file);
+      }
+      if (ts.isPropertyAccessExpression(callee) && callee.name.text === "rpc") {
+        const call = (into.functions[name] ??= { args: [], files: [] });
+        call.files.includes(file) || call.files.push(file);
+        const args = node.arguments[1];
+        if (args && ts.isObjectLiteralExpression(args)) {
+          for (const property of args.properties) {
+            if (property.name && (ts.isIdentifier(property.name) || ts.isStringLiteralLike(property.name)) && !call.args.includes(property.name.text)) call.args.push(property.name.text);
+          }
+        }
       }
     }
     ts.forEachChild(node, visit);
@@ -133,13 +151,13 @@ function walk(dir: string): string[] {
 
 /** Every product source file's use of the database. Svelte files are read for their script. */
 export function discoverDataAccess(root: string = REPO_ROOT): DataAccess {
-  const access: DataAccess = { tables: {} };
+  const access: DataAccess = { tables: {}, functions: {} };
   for (const path of walk(join(root, "src"))) {
     const file = relative(root, path).split(sep).join("/");
     if (NOT_PRODUCT.test(file)) continue;
     let text = readFileSync(path, "utf8");
     if (file.endsWith(".svelte")) text = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]).join("\n");
-    if (!/\.from\(/.test(text)) continue;
+    if (!/\.(from|rpc)\(/.test(text)) continue;
     dataAccessIn(file, text, access);
   }
   return access;
@@ -150,6 +168,14 @@ export function accessFindings(access: DataAccess, catalog: Catalog): string[] {
   const findings: string[] = [];
   for (const [table, files] of Object.entries(access.tables)) {
     if (!catalog.tables[table]) findings.push(`missing table: ${table} (used in ${files.join(", ")}) is created by no migration`);
+  }
+  for (const [fn, { args, files }] of Object.entries(access.functions)) {
+    const declared = catalog.functions[fn];
+    if (!declared) {
+      findings.push(`missing function: ${fn} (called in ${files.join(", ")}) is created by no migration`);
+      continue;
+    }
+    for (const arg of args) if (!declared.includes(arg)) findings.push(`wrong argument: ${fn} has no argument ${arg} (called in ${files.join(", ")})`);
   }
   return findings.sort();
 }

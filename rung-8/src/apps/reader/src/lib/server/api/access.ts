@@ -29,3 +29,17 @@ export async function authorize(actor: Actor | null, action: Permission, resourc
     throw e;
   }
 }
+
+/**
+ * Whether the reader's server can read the course at all: its host serves a tutors.json for it. The
+ * same lookup `can()` makes, and the same 503 when the host cannot be reached. Ladder addition, for
+ * the shared whiteboard (routes/api/whiteboard).
+ */
+export async function knownCourse(courseId: string): Promise<boolean> {
+  try {
+    return (await authorization().course(courseId)) !== null;
+  } catch (e) {
+    if (e instanceof AuthorizationUnavailableError) error(503, "Could not read this course from its host; try again shortly");
+    throw e;
+  }
+}

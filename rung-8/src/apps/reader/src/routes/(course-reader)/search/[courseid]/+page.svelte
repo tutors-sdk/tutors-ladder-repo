@@ -14,7 +14,8 @@
    * The Resources page: every learning object in the course, searched by words and filtered by type,
    * with the walls one step away. Lifted from the mono-repo: what the author hid, and what a lecturer
    * locked, stays out of a student's results; a lecturer finds everything not hidden. The result card
-   * drops `cardLayout`, which only the student card reads (rung 8).
+   * drops `cardLayout`, which only the student card reads, and nothing draws a student through
+   * Card: Tutors Live draws its students with StudentCard directly.
    */
   let { data }: { data: PageData } = $props();
   let searchTerm = $state("");

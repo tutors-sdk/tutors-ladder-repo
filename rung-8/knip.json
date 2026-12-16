@@ -40,6 +40,26 @@
         "^\\$app/"
       ]
     },
+    "src/apps/live": {
+      "entry": [
+        "src/routes/**/+*.{ts,svelte}",
+        "src/hooks.client.ts",
+        "src/hooks.server.ts",
+        "src/env.js"
+      ],
+      "ignoreDependencies": [
+        "tailwindcss",
+        "@tailwindcss/forms",
+        "@tailwindcss/typography",
+        "@skeletonlabs/skeleton"
+      ],
+      "project": [
+        "src/**/*.{ts,svelte}"
+      ],
+      "ignoreUnresolved": [
+        "^\\$app/"
+      ]
+    },
     "src/*/*/*": {
       "project": [
         "**/*.{ts,svelte,js}"

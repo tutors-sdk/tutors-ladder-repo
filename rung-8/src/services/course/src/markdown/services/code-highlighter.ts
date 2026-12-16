@@ -57,3 +57,8 @@ export function mayContainCode(text: string): boolean {
   }
   return false;
 }
+
+/** A notebook needs the highlighter for a code cell, or for code in a markdown cell. */
+export function notebookMayContainCode(notebook: { cells?: { cellType?: string; source?: string }[] }): boolean {
+  return notebook.cells?.some((cell) => cell.cellType === "code" || (cell.cellType === "markdown" && mayContainCode(cell.source ?? ""))) ?? false;
+}

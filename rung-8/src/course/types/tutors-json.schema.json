@@ -102,6 +102,89 @@
         }
       }
     },
+    "notebookCell": {
+      "type": "object",
+      "required": [
+        "cellType",
+        "source",
+        "outputs",
+        "executionCount",
+        "metadata",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cellType": {
+          "enum": [
+            "markdown",
+            "code",
+            "raw"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/notebookOutput"
+          }
+        },
+        "executionCount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "notebookOutput": {
+      "type": "object",
+      "required": [
+        "outputType"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "outputType": {
+          "enum": [
+            "stream",
+            "execute_result",
+            "display_data",
+            "error"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "traceback": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "executionCount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
     "step": {
       "type": "object",
       "required": [
@@ -155,6 +238,9 @@
                 "book",
                 "lab",
                 "tutorial",
+                "notebook",
+                "whiteboard",
+                "quiz",
                 "unit",
                 "side",
                 "topic"
@@ -257,6 +343,50 @@
             ],
             "properties": {
               "archiveFile": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "notebook"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cells": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/notebookCell"
+                }
+              },
+              "kernelLanguage": {
+                "type": "string"
+              },
+              "kernelName": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "whiteboard"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "excalidraw": {
+                "type": "string"
+              },
+              "excalidrawFile": {
                 "type": "string"
               }
             }

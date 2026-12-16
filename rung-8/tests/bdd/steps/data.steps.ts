@@ -19,6 +19,7 @@ import { ENV_CONTRACT } from "@tutors/app-config/env-contract";
 import { dataInventory } from "@tutors/privacy";
 import {
   accessFindings,
+  dataAccessIn,
   applyMigrations,
   baselineDatabase,
   discoverDataAccess,
@@ -43,6 +44,11 @@ const SEED = `
   insert into public."tutors-connect-profiles" ("tutorId", profile) values ('student', '[{"id":"course-a"}]');
   insert into public."tutors-connect-courses" (course_id, visit_count, course_record) values ('course-a', 1, '{"title":"Course A"}');
   insert into public.tutors_content_locks (course_id, lo_route, locked, locked_by) values ('course-a', '/topic/course-a/topic-01', true, 'lecturer');
+  insert into public."tutors-connect-latest" (course_id, student_id, payload, received_at) values ('course-a', 'student', '{"title":"Topic 01"}', now());
+  insert into public.whiteboard_scenes (room_id, elements) values ('wb-course-a--whiteboard-course-a-topic-01-board', '[{"id":"a"}]');
+  insert into public.realtime_settings (id) values (true);
+  insert into public.realtime_budget (day, sent) values ('2026-12-16', 10);
+  insert into public.realtime_watchers (topic, watcher) values ('course-a', 'tab-1');
 `;
 
 /** An insert, an update and a delete for each table, as a role would try them. */
@@ -66,6 +72,31 @@ const WRITES: Record<string, string[]> = {
     `insert into public.tutors_content_locks (course_id, lo_route, locked, locked_by) values ('course-a', '/topic/course-a/topic-02', true, 'student')`,
     `update public.tutors_content_locks set locked = false where course_id = 'course-a'`,
     `delete from public.tutors_content_locks where course_id = 'course-a'`
+  ],
+  "tutors-connect-latest": [
+    `insert into public."tutors-connect-latest" (course_id, student_id, payload) values ('course-a', 'impostor', '{"title":"Somewhere"}')`,
+    `update public."tutors-connect-latest" set payload = '{"title":"Elsewhere"}' where student_id = 'student'`,
+    `delete from public."tutors-connect-latest" where student_id = 'student'`
+  ],
+  whiteboard_scenes: [
+    `insert into public.whiteboard_scenes (room_id, elements) values ('wb-course-a-made-up', '[]')`,
+    `update public.whiteboard_scenes set elements = '[]' where room_id like 'wb-course-a%'`,
+    `delete from public.whiteboard_scenes where room_id like 'wb-course-a%'`
+  ],
+  realtime_settings: [
+    `insert into public.realtime_settings (id) values (true) on conflict do nothing`,
+    `update public.realtime_settings set live_daily_budget = 999999999 where id`,
+    `delete from public.realtime_settings where id`
+  ],
+  realtime_budget: [
+    `insert into public.realtime_budget (day, sent) values ('2026-12-17', 0)`,
+    `update public.realtime_budget set sent = 0 where day = '2026-12-16'`,
+    `delete from public.realtime_budget where day = '2026-12-16'`
+  ],
+  realtime_watchers: [
+    `insert into public.realtime_watchers (topic, watcher) values ('tutors-all-course-access', 'tab-2')`,
+    `update public.realtime_watchers set seen_at = now() where watcher = 'tab-1'`,
+    `delete from public.realtime_watchers where watcher = 'tab-1'`
   ]
 };
 
@@ -119,7 +150,7 @@ async function violations(paths: string[], baseDir: string): Promise<{ rule: str
 
 describeFeature(feature, ({ Rule }) => {
   Rule(
-    "The database shall let the public key read only content locks and the course catalogue, and write nothing; shall let a signed-in Supabase session do nothing; and shall let only the service role write.",
+    "The database shall let the public key read only content locks, the course catalogue and the latest activity students share, and write nothing but a Tutors Live tab's report that it is watching; shall let a signed-in Supabase session do nothing; and shall let only the service role write.",
     ({ RuleScenario, RuleScenarioOutline }) => {
       RuleScenario("every migration applies to a fresh project", ({ Given, When, Then, And }) => {
         let fresh: PGlite;
@@ -184,6 +215,26 @@ describeFeature(feature, ({ Rule }) => {
             // Refused outright: no privilege. A policy that only filtered rows would show as 0 affected.
             for (const result of results) expect(result).toEqual({ ok: false, code: "42501" });
             expect(await snapshot(db)).toBe(before);
+          }
+        });
+      });
+
+      RuleScenarioOutline("<role> calls <function>", ({ Given, When, Then }, variables) => {
+        const CALLS: Record<string, string> = {
+          realtime_watch: "select public.realtime_watch('course-a', 'tab-9') as result",
+          realtime_claim_live_publish: "select public.realtime_claim_live_publish('course-a') as result"
+        };
+        let result: Awaited<ReturnType<typeof as>>;
+        Given("the migrated database, holding a row in every table", reseed);
+        When('<role> calls "<function>"', async () => {
+          result = await as(db, variables.role as Role, CALLS[variables.function]!);
+        });
+        Then("the call shall <outcome>", () => {
+          if (variables.outcome === "succeed") {
+            expect(result.ok).toBe(true);
+            expect(((result as { rows: { result: { tier?: string } }[] }).rows[0]!.result).tier).toBe("normal");
+          } else {
+            expect(result).toEqual({ ok: false, code: "42501" });
           }
         });
       });
@@ -287,7 +338,7 @@ describeFeature(feature, ({ Rule }) => {
   });
 
   Rule(
-    "The reader shall name, in its privacy inventory, every table the migrations create, and every personal column it names shall exist; and every table the code uses shall be one a migration creates.",
+    "The reader shall name, in its privacy inventory, every table the migrations create, and every personal column it names shall exist; and every table and database function the code uses shall be one a migration creates.",
     ({ RuleScenario }) => {
       RuleScenario("the inventory and the code against the migrated schema", ({ Given, Then, And }) => {
         let catalog: Catalog;
@@ -306,8 +357,20 @@ describeFeature(feature, ({ Rule }) => {
         });
         And("every table the code names in a query shall exist", () => {
           const access = discoverDataAccess();
-          expect(Object.keys(access.tables).sort()).toEqual([...TABLES].sort());
+          // The Live budget's three tables are reached only through its functions, never by name.
+          expect(Object.keys(access.tables).sort()).toEqual(TABLES.filter((table) => !table.startsWith("realtime_")).sort());
+          expect(accessFindings(access, catalog).filter((finding) => finding.startsWith("missing table"))).toEqual([]);
+        });
+        And("every database function the code calls shall exist, taking the arguments the code passes", () => {
+          const access = discoverDataAccess();
+          expect(Object.keys(access.functions).sort()).toEqual(["realtime_claim_live_publish", "realtime_watch"]);
           expect(accessFindings(access, catalog)).toEqual([]);
+          // And the check would catch a call the migrations do not answer.
+          const wrong = dataAccessIn("probe.ts", 'db.rpc("realtime_watch", { p_topic: "t", p_viewer: "v" }); db.rpc("realtime_forget");');
+          expect(accessFindings(wrong, catalog)).toEqual([
+            "missing function: realtime_forget (called in probe.ts) is created by no migration",
+            "wrong argument: realtime_watch has no argument p_viewer (called in probe.ts)"
+          ]);
         });
       });
     }

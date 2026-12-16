@@ -15,7 +15,7 @@ import { tutorsConnectService } from "@tutors/connect";
 import { locksLoaded } from "@tutors/runes";
 import type { Course, Lo } from "@tutors/model";
 import { courseService } from "@tutors/course/course";
-import type { LiveLab } from "@tutors/course/course";
+import type { LiveLab, NotebookService } from "@tutors/course/course";
 import { load as loadFrontDoor } from "../../src/apps/reader/src/routes/+page.ts";
 import { load as loadCourse } from "../../src/apps/reader/src/routes/(course-reader)/course/[courseid]/+page.ts";
 import { load as loadTopic } from "../../src/apps/reader/src/routes/(course-reader)/topic/[courseid]/[...loid]/+page.ts";
@@ -27,12 +27,15 @@ import { load as loadPanelTalk } from "../../src/apps/reader/src/routes/(course-
 import { load as loadVideo } from "../../src/apps/reader/src/routes/(course-reader)/video/[courseid]/[...loid]/+page.ts";
 import { load as loadWall } from "../../src/apps/reader/src/routes/(course-reader)/wall/[type]/[courseid]/+page.ts";
 import { load as loadSearch } from "../../src/apps/reader/src/routes/(course-reader)/search/[courseid]/+page.ts";
+import { load as loadQuiz } from "../../src/apps/reader/src/routes/(course-reader)/quiz/[courseid]/[...loid]/+page.ts";
+import { load as loadNotebook } from "../../src/apps/reader/src/routes/(course-reader)/notebook/[courseid]/[...loid]/+page.ts";
+import { load as loadWhiteboard } from "../../src/apps/reader/src/routes/(course-reader)/whiteboard/[courseid]/[...loid]/+page.ts";
 import { tutorsJsonOf } from "./built.ts";
 
 export const READER = "https://reader.example";
 
-/** What a page shows: the learning object it is about, and the lab around it for a lab. */
-export type Opened = { kind: string; lo: Lo; lab?: LiveLab; los?: Lo[] };
+/** What a page shows: the learning object it is about, and the lab or notebook around it for those. */
+export type Opened = { kind: string; lo: Lo; lab?: LiveLab; notebook?: NotebookService; los?: Lo[] };
 
 export type Publication = { fetch: typeof fetch; fetched: string[] };
 
@@ -54,6 +57,7 @@ export function forgetCourses(): void {
   courseService.courses.clear();
   courseService.labs.clear();
   courseService.notes.clear();
+  courseService.notebooks.clear();
 }
 
 /** The front door: `/` with or without `?course=`. Returns where it redirects to. */
@@ -110,6 +114,10 @@ export async function load(href: string, publication: Publication): Promise<Open
       const data = await call<{ lab: LiveLab }>(loadLab, { courseid });
       return { kind, lo: data.lab.lab, lab: data.lab };
     }
+    case "notebook": {
+      const data = await call<{ notebook: NotebookService }>(loadNotebook, { courseid });
+      return { kind, lo: data.notebook.notebook, notebook: data.notebook };
+    }
     case "search": {
       const data = await call<{ course: Course }>(loadSearch, { courseid });
       return { kind, lo: data.course };
@@ -119,7 +127,7 @@ export async function load(href: string, publication: Publication): Promise<Open
       return { kind, lo: data.lo, los: data.los };
     }
     default: {
-      const loads: Record<string, unknown> = { note: loadNote, tutorial: loadTutorial, talk: loadTalk, paneltalk: loadPanelTalk, video: loadVideo };
+      const loads: Record<string, unknown> = { note: loadNote, tutorial: loadTutorial, talk: loadTalk, paneltalk: loadPanelTalk, video: loadVideo, quiz: loadQuiz, whiteboard: loadWhiteboard };
       if (!loads[kind]) throw new Error(`no reader route for ${href}`);
       const data = await call<{ lo: Lo }>(loads[kind], { courseid });
       return { kind, lo: data.lo };

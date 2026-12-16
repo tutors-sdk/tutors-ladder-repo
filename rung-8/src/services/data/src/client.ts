@@ -1,13 +1,13 @@
 import * as env from "$app/env/public";
 import log from "@tutors/logger";
-import type { CourseVisitReport, LockChange, MyStatus, MyStatusChange, Profile } from "./contract.ts";
+import type { CourseVisitReport, LockChange, MyStatus, MyStatusChange, PresenceReport, Profile, WhiteboardRoom, WhiteboardSave, WhiteboardScene } from "./contract.ts";
 
 /**
  * One call to the data API, same-origin with the reader's session cookie. Null without calling
  * anything in anonymous mode, or when the network fails. A failed call is logged and its response
  * returned, so callers can stay fire-and-forget.
  */
-async function send(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<Response | null> {
+async function send(method: "GET" | "POST" | "PUT" | "PATCH", path: string, body?: unknown): Promise<Response | null> {
   if (env.PUBLIC_ANON_MODE === "TRUE") return null;
   try {
     const response = await fetch(path, {
@@ -34,12 +34,17 @@ async function getJson<T>(path: string): Promise<T | null> {
   return (await response.json()) as T;
 }
 
-/** The data API, one function per route (contract.ts). Trimmed to rung 7's routes, as contract.ts says. */
+/** The data API, one function per route (contract.ts). Trimmed to rung 8's routes, as contract.ts says. */
 export const dataApi = {
   getMyStatus: () => getJson<MyStatus>("/api/me"),
   saveMe: (change: MyStatusChange) => send("PUT", "/api/me", change),
+  changeMyStatus: (change: MyStatusChange) => send("PATCH", "/api/me", change),
   getProfile: <Visit = Record<string, unknown>>() => getJson<Profile<Visit>>("/api/profile"),
   saveProfile: <Visit>(profile: Profile<Visit>) => send("PUT", "/api/profile", profile),
   reportCourseVisit: (visit: CourseVisitReport) => send("POST", "/api/courses/visit", visit),
+  reportPresence: (report: PresenceReport) => send("POST", "/api/presence", report),
+  getWhiteboard: (room: WhiteboardRoom) =>
+    getJson<{ scene: WhiteboardScene | null }>(`/api/whiteboard?${new URLSearchParams({ courseId: room.courseId, route: room.route, shared: String(room.shared) })}`),
+  saveWhiteboard: (save: WhiteboardSave) => send("PUT", "/api/whiteboard", save),
   setLock: ({ courseId, loRoute, locked }: LockChange) => send("PUT", `/api/courses/${encodeURIComponent(courseId)}/locks`, { loRoute, locked })
 };

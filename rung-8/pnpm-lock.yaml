@@ -77,12 +77,21 @@ importers:
       '@tutors/privacy':
         specifier: workspace:*
         version: link:src/platform/privacy
+      '@tutors/quiz':
+        specifier: workspace:*
+        version: link:src/course/quiz
       '@tutors/rbac':
         specifier: workspace:*
         version: link:src/platform/rbac
       '@tutors/reader':
         specifier: workspace:*
         version: link:src/apps/reader
+      '@tutors/realtime':
+        specifier: workspace:*
+        version: link:src/services/community/realtime
+      '@tutors/realtime-supabase':
+        specifier: workspace:*
+        version: link:src/services/community/realtime-supabase
       '@tutors/rules':
         specifier: workspace:*
         version: link:src/course/rules
@@ -152,6 +161,76 @@ importers:
       '@tutors/rules':
         specifier: workspace:*
         version: link:../../course/rules
+
+  src/apps/live:
+    dependencies:
+      '@tutors/app-config':
+        specifier: workspace:*
+        version: link:../../platform/app-config
+      '@tutors/community':
+        specifier: workspace:*
+        version: link:../../services/community
+      '@tutors/course':
+        specifier: workspace:*
+        version: link:../../services/course
+      '@tutors/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
+      '@tutors/logger':
+        specifier: workspace:*
+        version: link:../../platform/logger
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:../../platform/runes
+      '@tutors/runtime':
+        specifier: workspace:*
+        version: link:../../platform/runtime
+      '@tutors/themes':
+        specifier: workspace:*
+        version: link:../../ui/themes
+      '@tutors/ui-components':
+        specifier: workspace:*
+        version: link:../../ui/components
+      '@tutors/ui-navigators':
+        specifier: workspace:*
+        version: link:../../ui/navigation
+      '@tutors/ui-primitives':
+        specifier: workspace:*
+        version: link:../../ui/primitives
+    devDependencies:
+      '@skeletonlabs/skeleton':
+        specifier: ^5.0.1
+        version: 5.0.7(tailwindcss@4.3.5)
+      '@skeletonlabs/skeleton-svelte':
+        specifier: ^5.0.1
+        version: 5.0.7(svelte@5.57.2)
+      '@sveltejs/kit':
+        specifier: 3.1.1
+        version: 3.1.1(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.57.2)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.57.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.0
+        version: 7.3.3(svelte@5.57.2)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tailwindcss/forms':
+        specifier: ^0.5.11
+        version: 0.5.11(tailwindcss@4.3.5)
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+      svelte-check:
+        specifier: ^4.7.6
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.57.2)(typescript@5.9.3)
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
+      vite:
+        specifier: 8.3.5
+        version: 8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   src/apps/reader:
     dependencies:
@@ -304,6 +383,12 @@ importers:
         specifier: ^0.0.6
         version: 0.0.6
 
+  src/course/quiz:
+    dependencies:
+      '@tutors/rules':
+        specifier: workspace:*
+        version: link:../rules
+
   src/course/rules:
     dependencies:
       '@tutors/types':
@@ -382,9 +467,38 @@ importers:
       '@sveltejs/kit':
         specifier: 3.1.1
         version: 3.1.1(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.2)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.57.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tutors/data-api':
+        specifier: workspace:*
+        version: link:../data
       '@tutors/logger':
         specifier: workspace:*
         version: link:../../platform/logger
+      '@tutors/model':
+        specifier: workspace:*
+        version: link:../../course/model
+      '@tutors/realtime':
+        specifier: workspace:*
+        version: link:realtime
+      '@tutors/realtime-supabase':
+        specifier: workspace:*
+        version: link:realtime-supabase
+      '@tutors/runes':
+        specifier: workspace:*
+        version: link:../../platform/runes
+      svelte:
+        specifier: 5.57.2
+        version: 5.57.2
+
+  src/services/community/realtime: {}
+
+  src/services/community/realtime-supabase:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.118.0
+        version: 2.120.1
+      '@tutors/realtime':
+        specifier: workspace:*
+        version: link:../realtime
 
   src/services/course:
     dependencies:
@@ -427,6 +541,9 @@ importers:
       '@sveltejs/kit':
         specifier: 3.1.1
         version: 3.1.1(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.57.2)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.57.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tutors/community':
+        specifier: workspace:*
+        version: link:../../community
       '@tutors/data-api':
         specifier: workspace:*
         version: link:../../data
@@ -475,15 +592,30 @@ importers:
       '@skeletonlabs/skeleton-svelte':
         specifier: ^5.0.1
         version: 5.0.7(svelte@5.57.2)
+      '@tutors/a11y':
+        specifier: workspace:*
+        version: link:../accessibility
+      '@tutors/community':
+        specifier: workspace:*
+        version: link:../../services/community
       '@tutors/course':
         specifier: workspace:*
         version: link:../../services/course
+      '@tutors/data-api':
+        specifier: workspace:*
+        version: link:../../services/data
       '@tutors/i18n':
         specifier: workspace:*
         version: link:../../platform/i18n
+      '@tutors/logger':
+        specifier: workspace:*
+        version: link:../../platform/logger
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model
+      '@tutors/quiz':
+        specifier: workspace:*
+        version: link:../../course/quiz
       '@tutors/rbac':
         specifier: workspace:*
         version: link:../../platform/rbac
@@ -517,6 +649,9 @@ importers:
       '@tutors/a11y':
         specifier: workspace:*
         version: link:../accessibility
+      '@tutors/community':
+        specifier: workspace:*
+        version: link:../../services/community
       '@tutors/connect':
         specifier: workspace:*
         version: link:../../services/identity/connect
@@ -526,6 +661,9 @@ importers:
       '@tutors/i18n':
         specifier: workspace:*
         version: link:../../platform/i18n
+      '@tutors/logger':
+        specifier: workspace:*
+        version: link:../../platform/logger
       '@tutors/model':
         specifier: workspace:*
         version: link:../../course/model

@@ -18,7 +18,7 @@
  * deployment replaces this script with a URL and changes nothing else.
  *
  * Two files that are not course content join it. `icons/` is the reader's own and committed,
- * so it is left in place. pdf.js renders talks in a worker it loads from `/pdf.worker.min.mjs`
+ * so it is left in place, as are the two Excalidraw pages a whiteboard draws in (rung 8). pdf.js renders talks in a worker it loads from `/pdf.worker.min.mjs`
  * (the mono-repo commits that file into its static folder); here it is copied from the
  * installed pdfjs-dist, so it cannot drift from the library that asks for it.
  */
@@ -34,7 +34,7 @@ const root = path.join(here, "..");
 
 export const READER_STATIC = path.join(root, "src", "apps", "reader", "static");
 const FIXTURES = path.join(root, "tests", "fixtures");
-const KEEP = new Set(["icons"]);
+const KEEP = new Set(["icons", "excalidraw-editor.html", "excalidraw-viewer.html"]);
 
 async function built(fixture: string): Promise<string | undefined> {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), "reader-course-"));

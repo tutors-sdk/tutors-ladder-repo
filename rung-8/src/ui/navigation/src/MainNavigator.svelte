@@ -12,32 +12,35 @@
   import SearchButton from "./buttons/SearchButton.svelte";
   import ConnectedProfile from "./tutors-connect/ConnectedProfile.svelte";
   import AnonProfile from "./tutors-connect/AnonProfile.svelte";
+  import { siteUrls } from "@tutors/ui-primitives/utils/site-urls";
 
   /**
    * The top bar: the phone menu, the course's picture, title and credits (or the Tutors brand before a
    * course loads), the course tree on a narrow screen, search, Preferences and the profile menu: the
    * signed-in reader's picture, or a way to sign in.
    *
-   * Lifted from the mono-repo's `MainNavigator.svelte`, less the props other apps use to title the
-   * bar or leave out the profile (rung 10). Upstream the phone menu's open state lives in
+   * Lifted from the mono-repo's `MainNavigator.svelte`. Another app (Tutors Live, from rung 8) titles
+   * the bar itself and leaves out the profile: `showConnect` is false there, and the brand leads back to
+   * the reader. Upstream also takes a link for the title and a navigation of its own (rung 10). Upstream the phone menu's open state lives in
    * the guided tour's service, so a tour step can open it; the tour is rung 10's, so it is local here.
    */
+  let { showConnect = true, title, current = "" }: { showConnect?: boolean; title?: string; current?: string } = $props();
   let navigationOpen = $state(false);
   const isCourseHome = $derived(!!currentCourse.value && page.url.pathname.replace(/\/$/, "") === currentCourse.value.route);
   // Cmd/Ctrl+K and "/" open the search dialog (SearchButton).
 </script>
 {#snippet menuSelector()}<span class="menu-toggle"><Icon icon="lucide:menu" height="22" /></span>{/snippet}
-{#snippet sidebarContent()}<div class="mobile-course-navigation"><CourseNavigation mobile /></div>{/snippet}
+{#snippet sidebarContent()}<div class="mobile-course-navigation"><CourseNavigation {showConnect} {current} mobile /></div>{/snippet}
 <nav class="main-navigation" aria-label={t("a11y.mainNavigation")}>
   <div class="mobile-menu"><Sidebar bind:open={navigationOpen} position="left" {menuSelector} {sidebarContent} ariaLabel={t("shell.navigation")} /></div>
   {#if !currentCourse.value}
-    <a data-tour="brand" class="brand" href="/" aria-label={t("shell.tutorsHome")}><TutorsIcon widthPlease="38px" /><span>tutors</span></a>
+    <a data-tour="brand" class="brand" href={showConnect ? "/" : `${siteUrls.reader}/`} aria-label={t("shell.tutorsHome")}><TutorsIcon widthPlease="38px" /><span>tutors</span></a>
   {/if}
-  <div class="course-heading" class:without-course={!currentCourse.value}>
+  <div class="course-heading" class:without-course={!currentCourse.value && !title}>
     {#if currentCourse.value}<span class="course-artwork"><Image lo={currentCourse.value} miniImage /></span>{/if}
     <div class="course-title-row">
       <svelte:element this={isCourseHome ? "h1" : "div"} class="course-title" data-testid="title">
-        <a data-tour="course-title" title={currentCourse.value?.title} href={currentCourse.value?.route ?? "/"}>{currentCourse.value?.title ?? t("shell.myCourses")}</a>
+        <a data-tour="course-title" title={currentCourse.value?.title} href={currentCourse.value?.route ?? "/"}>{currentCourse.value?.title ?? title ?? t("shell.myCourses")}</a>
       </svelte:element>
       {#if currentCourse.value?.properties?.credits}<span class="course-credits" data-testid="credits" title={currentCourse.value.properties.credits}>{currentCourse.value.properties.credits}</span>{/if}
     </div>
@@ -48,7 +51,7 @@
   <div class="header-actions">
     {#if currentCourse.value && !currentCourse.value.isPortfolio}<SearchButton />{/if}
     <LayoutMenu />
-    {#if !currentCourse.value?.isPrivate}
+    {#if showConnect && !currentCourse.value?.isPrivate}
       {#if tutorsId.value?.login}<ConnectedProfile />{:else}<AnonProfile redirect={currentCourse.value ? `/${currentCourse.value.courseId}` : ""} />{/if}
     {/if}
   </div>

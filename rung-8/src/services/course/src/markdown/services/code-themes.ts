@@ -4,8 +4,8 @@
  * table (and its 65 theme chunks) into its build. code-highlighter.ts downloads a style when a page
  * needs it. On the ladder, tests/unit/preferences.test.ts keeps the copy equal to Shiki's.
  *
- * Lifted from the mono-repo, less `codeThemeIsDark`, which only the notebook's code editor asks
- * (rung 8). Ladder change: upstream asks SvelteKit's `$app/env` whether it is in a browser; a service
+ * Lifted from the mono-repo, less `codeThemeIsDark`, which only the notebook's code editor asks; the
+ * ladder's notebooks run nothing and have no editor (docs/the-ports.md). Ladder change: upstream asks SvelteKit's `$app/env` whether it is in a browser; a service
  * that Node also runs (tests/unit/course-address.test.ts) asks for `window` itself, as
  * `@tutors/a11y` does.
  */

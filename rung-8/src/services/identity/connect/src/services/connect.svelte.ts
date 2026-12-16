@@ -4,20 +4,23 @@
  * the course's locks, the reader's role in it, and the visit itself.
  * Supports both authenticated and anonymous modes.
  *
- * Lifted from the mono-repo and trimmed of what later rungs bring: presence, sharing it and the
- * reader's sentiment (rung 8), and learning events and the 30-second activity timer (analytics,
- * rung 10). Ladder change: the student record is written through the data API here. Upstream the
- * same call goes through `@tutors/community`'s supabase-client.ts, which on this rung holds only the
- * anonymous database client.
+ * From rung 8 it also carries presence: whether the reader shares it, their sentiment, and the
+ * learning event each page they arrive at reports to the course's online list and to Tutors Live.
+ *
+ * Lifted from the mono-repo and trimmed of the analytics half of a learning event and the 30-second
+ * activity timer (rung 10). Ladder change: the student record and the sentiment are written through
+ * the data API here. Upstream the same calls go through `@tutors/community`'s supabase-client.ts.
  */
 
 import { browser } from "$app/env";
 import { goto } from "$app/navigation";
-import type { Course } from "@tutors/model";
+import { COURSE_SENTIMENT_IDS, type Course, type TutorsId } from "@tutors/model";
 
 import * as env from "$app/env/public";
 
-import { tutorsId, currentCourse } from "@tutors/runes";
+import { tutorsId, currentCourse, currentLo } from "@tutors/runes";
+import { presenceService } from "@tutors/community";
+import { updateTutorsConnectUserOnlineStatus } from "@tutors/community/utils/supabase-client";
 import { rbacService } from "@tutors/rbac";
 import { localStorageProfile } from "./localStorageProfile.ts";
 
@@ -64,16 +67,26 @@ export const tutorsConnectService: TutorsConnectService = {
     if (anonMode) return;
     if (user) {
       this.profile = supabaseProfile;
-      // `share` and `sentiment` are what presence shows of a reader (rung 8); nothing reads them yet.
       tutorsId.value = { ...user, share: "true", sentiment: "neutral" };
+      const stored = await dataApi.getMyStatus();
+      tutorsId.value.sentiment = stored?.sentiment?.trim() || "neutral";
+      tutorsId.value.share = stored?.online_status?.trim() || "online";
       // PUT /api/me creates or refreshes the reader's row from the session: name, email and picture.
-      // Upstream this also sends the sentiment and online status, which arrive with presence.
-      addOrUpdateStudent().catch((err) => log.error("Failed to update student record:", err));
+      addOrUpdateStudent(tutorsId.value).catch((err) => log.error("Failed to update student record:", err));
       if (browser) {
+        // As upstream, this browser's own choice wins over the stored status, and sharing is on until
+        // the reader turns it off (docs/the-ports.md, "Who appears").
+        if (!localStorage.share) {
+          localStorage.share = true;
+        }
+        tutorsId.value.share = localStorage.share;
         if (localStorage.loginCourse) {
           const courseId = localStorage.loginCourse;
           localStorage.removeItem("loginCourse");
           goto(`/course/${courseId}`);
+        }
+        if (currentCourse.value && tutorsId.value.share === "true") {
+          void presenceService.startCourseRoster(currentCourse.value.courseId);
         }
       }
     }
@@ -86,6 +99,46 @@ export const tutorsConnectService: TutorsConnectService = {
   async disconnect(redirectStr: string) {
     if (!this.identityClient) throw new Error("Identity client is not configured");
     return this.identityClient.signOut(redirectStr);
+  },
+
+  /**
+   * Toggles user's content sharing preference
+   * Updates both local storage and current session
+   */
+  toggleShare() {
+    if (tutorsId.value && browser) {
+      if (tutorsId.value.share === "true") {
+        localStorage.share = tutorsId.value.share = "false";
+      } else {
+        localStorage.share = tutorsId.value.share = "true";
+      }
+      const login = tutorsId.value.login;
+      if (tutorsId.value.share === "true" && login && currentCourse.value) {
+        void presenceService.startCourseRoster(currentCourse.value.courseId);
+      } else {
+        presenceService.stopPresenceListener();
+      }
+      if (login && !anonMode) {
+        const onlineStatus = tutorsId.value.share === "true" ? "online" : "offline";
+        void updateTutorsConnectUserOnlineStatus(login, onlineStatus).catch((err) => log.error("Failed to update online status:", err));
+      }
+    }
+  },
+
+  async updateSentiment(sentiment: string) {
+    const s = sentiment;
+    if (browser) {
+      localStorage.sentiment = s;
+    }
+    if (anonMode) return;
+    if (tutorsId.value) {
+      tutorsId.value = { ...tutorsId.value, sentiment: s };
+    }
+    const login = tutorsId.value?.login;
+    if (login) {
+      const response = await dataApi.changeMyStatus({ sentiment: s });
+      if (response && !response.ok && response.status !== 401) throw new Error(`Saving the sentiment failed with status ${response.status}`);
+    }
   },
 
   /**
@@ -106,6 +159,11 @@ export const tutorsConnectService: TutorsConnectService = {
     if (analyticsEnabled && !turnsAway(course)) {
       updateCourseList(course);
       this.profile.logCourseVisit(course);
+    }
+    if (tutorsId.value?.login && tutorsId.value.share === "true") {
+      void presenceService.startCourseRoster(course.courseId);
+    } else {
+      presenceService.stopPresenceListener();
     }
     if (course.authLevel! > 0 && !tutorsId.value?.login) {
       localStorage.loginCourse = course.courseId;
@@ -152,6 +210,71 @@ export const tutorsConnectService: TutorsConnectService = {
   checkWhiteList(): void {
     const course = currentCourse.value;
     if (course && turnsAway(course)) goto(`/`);
+  },
+
+  lastLearningEvent: "",
+  /** The first page of a session is arrived at, so there is a navigation to report from the start. */
+  pendingNavigation: true,
+
+  /**
+   * Nothing is reported while a navigation is in flight. The destination's load sets `currentLo` before
+   * SvelteKit commits the new `page.params`, so a report taken mid-flight pairs the page being left with
+   * the learning object being arrived at, and counts a page load nobody made. Starts true: the first page
+   * of a session is still being arrived at until the layout's first `afterNavigate`.
+   */
+  navigationInFlight: true,
+  navigationAttempt: 0,
+
+  /**
+   * A navigation has started. One that keeps the path - an anchor, the skip link, a search filter - is
+   * not a move to another page, so it holds nothing. Returns the attempt, for {@link navigationAbandoned}.
+   */
+  navigating(from?: string, to?: string): number {
+    if (from !== undefined && from === to) return this.navigationAttempt;
+    this.navigationInFlight = true;
+    return ++this.navigationAttempt;
+  },
+
+  /** A navigation was cancelled before it landed, so no `afterNavigate` will release the hold it set. */
+  navigationAbandoned(attempt: number): void {
+    if (attempt === this.navigationAttempt) this.navigationInFlight = false;
+  },
+
+  navigated(from?: string, to?: string): void {
+    this.navigationInFlight = false;
+    if (from !== undefined && from === to) return;
+    this.pendingNavigation = true;
+  },
+
+  /**
+   * Records a learning event and broadcasts if sharing enabled
+   *
+   * Reports once per page the student arrives at. The course layout calls this from an `$effect`
+   * tracking the course, the learning object and the id, so one navigation runs it several times as
+   * those resolve: once with the previous learning object still in place, again when the new one
+   * arrives, again when the id settles. Each repeat cost a page-load count the student had not made
+   * and a broadcast to every other student in the course.
+   *
+   * Two things make an event worth reporting, and payload alone cannot tell them apart. A navigation
+   * means the student went somewhere, including back to a page they had already read, which is a
+   * second genuine page load. A change in the payload - a new learning object, or a mood Tutors Live
+   * renders - means something worth telling others even with no navigation. A repeat of the same
+   * payload with no navigation behind it is neither, and is the only case dropped here.
+   *
+   * @param params - Event parameters to record
+   */
+  learningEvent(params: Record<string, string>): void {
+    if (anonMode || this.navigationInFlight) return;
+    if (currentCourse.value && currentLo.value && tutorsId.value) {
+      const identity = [params.loid ?? "", currentLo.value.route, tutorsId.value.login ?? "", tutorsId.value.sentiment ?? "", tutorsId.value.share ?? ""].join("|");
+      if (!this.pendingNavigation && identity === this.lastLearningEvent) return;
+      this.pendingNavigation = false;
+      this.lastLearningEvent = identity;
+
+      if (tutorsId.value.share === "true" && !currentCourse.value.isPrivate) {
+        presenceService.sendLoEvent(currentCourse.value, currentLo.value, tutorsId.value);
+      }
+    }
   }
 };
 
@@ -169,11 +292,16 @@ function turnsAway(course: Course): boolean {
 }
 
 /**
- * Creates or refreshes the signed-in reader's row. Upstream `addOrUpdateStudent` in community's
- * supabase-client.ts, trimmed of the sentiment and online status it also sends (presence, rung 8).
+ * Creates or refreshes the signed-in reader's row: PUT /api/me, with the sentiment and online status.
+ * Upstream `addOrUpdateStudent` in community's supabase-client.ts.
  */
-async function addOrUpdateStudent(): Promise<void> {
-  const response = await dataApi.saveMe({});
+async function addOrUpdateStudent(student: TutorsId): Promise<void> {
+  const body: { sentiment?: string; onlineStatus?: "online" | "offline" } = {};
+  const sentiment = student.sentiment?.trim();
+  if (sentiment && (COURSE_SENTIMENT_IDS as readonly string[]).includes(sentiment)) body.sentiment = sentiment;
+  if (student.share === "true") body.onlineStatus = "online";
+  else if (student.share === "false") body.onlineStatus = "offline";
+  const response = await dataApi.saveMe(body);
   if (response && !response.ok && response.status !== 401 && response.status !== 503) {
     throw new Error(`Saving the student record failed with status ${response.status}`);
   }

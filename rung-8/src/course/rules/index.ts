@@ -14,6 +14,6 @@ export { ruleCatalogue, severityOf } from "./finding.ts";
 export type { Finding, RuleId, RuleInfo, Severity } from "./finding.ts";
 export { buildCourseTree, extensionOf, isImage, isSkippedFolder, kindOf, slugify, typedNodes } from "./tree.ts";
 export type { CourseFile, CourseNode, CourseTree } from "./tree.ts";
-export { bodyOf, checkCourse, descriptorOf, titleOf, v001, v002, v003, v004, v005, v007, v008, v012 } from "./checks.ts";
+export { bodyOf, checkCourse, descriptorOf, titleOf, v001, v002, v003, v004, v005, v007, v008, v012, v013v014 } from "./checks.ts";
 export { exitCodeFor, jsonReport, textReport } from "./report.ts";
 export type { ReportFormat } from "./report.ts";

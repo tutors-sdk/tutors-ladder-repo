@@ -16,8 +16,15 @@ const me = await import("../../src/apps/reader/src/routes/api/me/+server.ts");
 const profile = await import("../../src/apps/reader/src/routes/api/profile/+server.ts");
 const visit = await import("../../src/apps/reader/src/routes/api/courses/visit/+server.ts");
 const locks = await import("../../src/apps/reader/src/routes/api/courses/[courseid]/locks/+server.ts");
+const presence = await import("../../src/apps/reader/src/routes/api/presence/+server.ts");
+const liveActivity = await import("../../src/apps/reader/src/routes/api/live/activity/+server.ts");
+const whiteboard = await import("../../src/apps/reader/src/routes/api/whiteboard/+server.ts");
 
-const TABLES = ["tutors-connect-users", "tutors-connect-profiles", "tutors-connect-courses", "tutors_content_locks"];
+const TABLES = ["tutors-connect-users", "tutors-connect-profiles", "tutors-connect-courses", "tutors_content_locks", "tutors-connect-latest", "whiteboard_scenes", "realtime_budget", "realtime_watchers"];
+
+/** A learning event as a browser that shares presence sends it. */
+const loRecord = (courseId: string) => ({ courseId, courseUrl: courseId, courseTitle: "Course", title: "Topic One", loRoute: `/topic/${courseId}/topic-01`, type: "topic", isPrivate: false, user: { id: "student", fullName: "Student", avatar: "", sentiment: "neutral" } });
+const boardRoute = (courseId: string) => `/whiteboard/${courseId}/topic-01/whiteboard-1`;
 
 async function everything(): Promise<string> {
   const all: Record<string, unknown> = {};
@@ -28,6 +35,7 @@ async function everything(): Promise<string> {
 beforeEach(async () => {
   for (const table of TABLES) await reader.db.exec(`delete from public."${table}"`);
   reader.courses.down(false);
+  reader.rest.broadcasts.length = 0;
 });
 afterAll(() => reader.close());
 
@@ -58,6 +66,20 @@ const ROUTES: Route[] = [
     good: () => ({ loRoute: `/topic/${reader.courseA}/topic-01`, locked: true }),
     student: 403,
     lecturer: 200,
+    anonymous: 401
+  },
+  // Rung 8.
+  { name: "PATCH /api/me", handler: me.PATCH as never, method: "PATCH", good: () => ({ onlineStatus: "offline" }), student: 204, lecturer: 204, anonymous: 401 },
+  { name: "POST /api/presence", handler: presence.POST as never, method: "POST", good: () => ({ courseId: reader.courseA, payload: loRecord(reader.courseA) }), student: 204, lecturer: 204, anonymous: 401 },
+  // 202 with no topics: nobody is watching, so nothing is published, and nothing is charged.
+  { name: "POST /api/live/activity", handler: liveActivity.POST as never, method: "POST", good: () => loRecord(reader.courseA), student: 202, lecturer: 202, anonymous: 401 },
+  {
+    name: "PUT /api/whiteboard",
+    handler: whiteboard.PUT as never,
+    method: "PUT",
+    good: () => ({ courseId: reader.courseA, route: boardRoute(reader.courseA), shared: false, elements: [{ id: "a", type: "rectangle" }] }),
+    student: 204,
+    lecturer: 204,
     anonymous: 401
   }
 ];
@@ -142,3 +164,84 @@ describe("what a signed-in write is keyed by", () => {
     expect(await rows(reader.db, "tutors_content_locks")).toEqual([]);
   });
 });
+
+describe("rung 8: presence, Tutors Live and whiteboards", () => {
+  it("POST /api/presence stores the session's identity, whatever the payload claims, and nothing the route does not copy", async () => {
+    const forged = { ...loRecord(reader.courseA), user: { id: "lecturer", fullName: "Lecturer", avatar: "https://evil.example/x.png", sentiment: "neutral", email: "x@evil.example" }, secret: "kept?" };
+    const answer = await call(presence.POST as never, { who: "student", method: "POST", body: { courseId: reader.courseA, payload: forged } });
+    expect(answer.status).toBe(204);
+    const [row] = await rows(reader.db, "tutors-connect-latest");
+    expect(row).toMatchObject({ course_id: reader.courseA, student_id: "student" });
+    const payload = row!.payload as Record<string, unknown>;
+    expect(payload.user).toEqual({ id: "student", fullName: people.student.name, avatar: people.student.image, sentiment: "neutral" });
+    expect(Object.keys(payload).sort()).toEqual(["courseId", "courseTitle", "courseUrl", "isPrivate", "loRoute", "title", "type", "user"]);
+    expect(JSON.stringify(row)).not.toContain("evil.example");
+  });
+
+  it("POST /api/presence refuses a payload for another course than the one it names", async () => {
+    const answer = await call(presence.POST as never, { who: "student", method: "POST", body: { courseId: reader.courseA, payload: loRecord(reader.courseB) } });
+    expect(answer.status).toBe(400);
+    expect(await rows(reader.db, "tutors-connect-latest")).toEqual([]);
+  });
+
+  it("POST /api/live/activity publishes only while Live watches, and as the session's identity", async () => {
+    await reader.db.exec(`insert into public.realtime_watchers (topic, watcher) values ('tutors-all-course-access', 'live-tab')`);
+    const forged = { ...loRecord(reader.courseA), user: { id: "lecturer", fullName: "Lecturer", avatar: "https://evil.example/x.png", sentiment: "happy" } };
+    const answer = await call(liveActivity.POST as never, { who: "student", method: "POST", body: forged });
+    expect(answer).toEqual({ status: 202, body: { tier: "normal", topics: ["tutors-all-course-access"] } });
+    await expect.poll(() => reader.rest.broadcasts.length).toBe(1);
+    expect(reader.rest.broadcasts[0]).toMatchObject({ topic: "tutors-all-course-access", event: "lo-event" });
+    expect((reader.rest.broadcasts[0]!.payload as { user: unknown }).user).toEqual({ id: "student", fullName: people.student.name, avatar: people.student.image, sentiment: "happy" });
+    // And the day's budget was charged for it: one publish plus one watcher.
+    expect((await rows(reader.db, "realtime_budget")).map((row) => Number(row.sent))).toEqual([2]);
+  });
+
+  it("POST /api/live/activity refuses a body over 4 KB, whatever its content type says", async () => {
+    const answer = await call(liveActivity.POST as never, { who: "student", method: "POST", body: { ...loRecord(reader.courseA), title: "x".repeat(5000) } });
+    expect(answer.status).toBe(400);
+    expect(reader.rest.broadcasts).toEqual([]);
+  });
+
+  it("PUT /api/whiteboard keys a personal board by the session, and GET gives it only to its owner", async () => {
+    const elements = [{ id: "a", type: "rectangle" }];
+    await call(whiteboard.PUT as never, { who: "student", body: { courseId: reader.courseA, route: boardRoute(reader.courseA), shared: false, elements, owner: "lecturer" } });
+    const url = (shared: boolean) => `?courseId=${encodeURIComponent(reader.courseA)}&route=${encodeURIComponent(boardRoute(reader.courseA))}&shared=${shared}`;
+    const get = (who: "student" | "lecturer" | "anonymous", shared = false) => callGet(whiteboard.GET as never, who, url(shared));
+    expect((await get("student")).body).toEqual({ scene: expect.objectContaining({ elements, files: {} }) });
+    expect((await get("lecturer")).body).toEqual({ scene: null });
+    expect((await get("anonymous")).status).toBe(401);
+    expect((await get("anonymous", true)).body).toEqual({ scene: null });
+    const [row] = await rows(reader.db, "whiteboard_scenes");
+    expect(String(row!.room_id)).toContain("student");
+    expect(String(row!.room_id)).not.toContain("lecturer");
+  });
+
+  it("PUT /api/whiteboard saves a shared board only for a course the server can read", async () => {
+    const save = (courseId: string) => call(whiteboard.PUT as never, { who: "student", body: { courseId, route: boardRoute(courseId), shared: true, elements: [] } });
+    expect((await save("made-up.example")).status).toBe(404);
+    expect(await rows(reader.db, "whiteboard_scenes")).toEqual([]);
+    expect((await save(reader.courseA)).status).toBe(204);
+    expect(await rows(reader.db, "whiteboard_scenes")).toHaveLength(1);
+  });
+
+  it("PUT /api/whiteboard stores no image files, which is upstream's open flaw (#538)", async () => {
+    await call(whiteboard.PUT as never, { who: "student", body: { courseId: reader.courseA, route: boardRoute(reader.courseA), shared: false, elements: [{ id: "i", type: "image", fileId: "f" }], files: { f: { dataURL: "data:image/png;base64,AAAA" } } } });
+    const [row] = await rows(reader.db, "whiteboard_scenes");
+    expect(row!.files).toEqual({});
+  });
+});
+
+/** A GET, with its query, as SvelteKit would hand it to the route. */
+async function callGet(handler: (event: never) => Response | Promise<Response>, who: "student" | "lecturer" | "anonymous", query: string) {
+  const url = new URL(`http://reader.test/api/whiteboard${query}`);
+  const event = { locals: { actor: who === "anonymous" ? null : people[who], locale: "en" }, params: {}, request: new Request(url), url };
+  try {
+    const response = await handler(event as never);
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : undefined };
+  } catch (cause) {
+    const failure = cause as { status?: number; body?: unknown };
+    if (typeof failure.status === "number") return { status: failure.status, body: failure.body };
+    throw cause;
+  }
+}

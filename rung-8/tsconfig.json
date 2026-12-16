@@ -43,6 +43,7 @@
   ],
   "exclude": [
     "node_modules",
-    "src/apps/reader/src/routes/**/*"
+    "src/apps/reader/src/routes/**/*",
+    "src/apps/live/src/routes/**/*"
   ]
 }

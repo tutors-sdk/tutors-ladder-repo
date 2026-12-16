@@ -28,13 +28,18 @@ describe("the published schema", () => {
     expect(fs.readFileSync(SCHEMA_FILE, "utf8"), "tutors-json.schema.json is stale — run `pnpm generate:schema`").toBe(schemaText());
   });
 
-  it("declares no kind this rung's generator cannot write", () => {
-    // Listing quiz, notebook or whiteboard would be promising a document we have no way to
-    // produce. The vocabulary in course/model/ keeps all nineteen; the contract claims twelve.
-    const published = JSON.stringify(JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8")));
-
-    for (const absent of ["quiz", "notebook", "whiteboard"]) {
-      expect(published, `the contract claims it can carry a ${absent}`).not.toContain(`"${absent}"`);
+  it("declares every kind this rung's reader draws, the quiz, the notebook and the whiteboard among them", () => {
+    // Until rung 8 the contract left these three out: listing them would have promised a document
+    // no rung could draw. Now the reader draws all three, and the generator writes the fields a
+    // notebook and a whiteboard add. The vocabulary in course/model/ and the contract agree again.
+    const schema = JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8"));
+    const published = JSON.stringify(schema);
+    for (const kind of ["quiz", "notebook", "whiteboard"]) {
+      expect(published, `the contract cannot carry a ${kind}`).toContain(`"${kind}"`);
+    }
+    expect(Object.keys(schema.$defs)).toEqual(expect.arrayContaining(["notebookCell", "notebookOutput"]));
+    for (const field of ["cells", "kernelLanguage", "kernelName", "excalidraw", "excalidrawFile"]) {
+      expect(published, `the contract does not declare ${field}`).toContain(`"${field}"`);
     }
   });
 });

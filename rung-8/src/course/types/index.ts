@@ -21,4 +21,4 @@
 export * from "./kinds.ts";
 export * from "./media.ts";
 export { TUTORS_JSON_SCHEMA, schemaText } from "./tutors-json.ts";
-export type { TutorsJsonCourse, TutorsJsonLo, TutorsJsonLoBase, TutorsJsonStep, TutorsJsonVideoIds } from "./tutors-json.ts";
+export type { TutorsJsonCourse, TutorsJsonLo, TutorsJsonLoBase, TutorsJsonNotebookCell, TutorsJsonNotebookOutput, TutorsJsonStep, TutorsJsonVideoIds } from "./tutors-json.ts";

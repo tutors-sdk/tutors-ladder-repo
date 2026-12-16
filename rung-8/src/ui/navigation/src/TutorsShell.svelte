@@ -13,12 +13,13 @@
    * main and the footer. On a narrow screen the column goes, and the header's menu button opens the
    * same navigation in a drawer.
    *
-   * Lifted from the mono-repo's `TutorsShell.svelte`, less what other apps and later rungs bring: the
-   * props by which the catalogue, Live and Time put their own title and navigation in the shell, or
-   * hide it, or leave out sign-in (rung 10); and the guided tour's overlay (rung 10). The toast host
-   * carries one message on this rung: a lock change the server did not save.
+   * Lifted from the mono-repo's `TutorsShell.svelte`. From rung 8 a second app sits in it: Tutors Live
+   * puts its own title in the bar and leaves out sign-in (`showConnect`, `title`, `current`). Less what
+   * rung 10 brings: the props by which the catalogue and Time hide the navigation or put their own in
+   * it, and the guided tour's overlay. The toast host carries the reader's messages: a lock change the
+   * server did not save.
    */
-  let { children }: { children: Snippet } = $props();
+  let { children, showConnect = true, title, current = "" }: { children: Snippet; showConnect?: boolean; title?: string; current?: string } = $props();
 
   // Phones tuck the header away while the reader scrolls down and bring it back on any scroll up, so the
   // page gets the whole screen (CSS below; only phones move it). Near the top, with a header menu open, or
@@ -45,8 +46,8 @@
 <ToastProvider />
 <div class="tutors-shell" style:--header-height={`${headerHeight}px`}>
   <a href="#main-content" class="skip-link">{t("a11y.skipToContent")}</a>
-  <header class="shell-header" class:tucked bind:this={header} bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator /></header>
-  <aside class="shell-navigation" aria-label={t("shell.navigation")}><CourseNavigation /></aside>
+  <header class="shell-header" class:tucked bind:this={header} bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator {showConnect} {title} {current} /></header>
+  <aside class="shell-navigation" aria-label={t("shell.navigation")}><CourseNavigation {showConnect} {current} /></aside>
   <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. Rule 0171. -->
   <div class="shell-main" onscroll={onScroll}>
     <main id="main-content" tabindex="-1" data-route={page.url.pathname}>{@render children()}</main>

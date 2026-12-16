@@ -1,4 +1,4 @@
-import type { Course, Lab, Note } from "@tutors/model";
+import type { Course, Lab, Lo, Note } from "@tutors/model";
 
 /**
  * Service for processing and rendering markdown content
@@ -9,5 +9,6 @@ export interface MarkdownService {
 
   setCodeTheme(theme: string, reconvert?: () => void): Promise<void>;
   convertLabToHtml(course: Course, lab: Lab, refreshOnly?: boolean): void;
+  convertNotebookToHtml(course: Course, lo: Lo, refreshOnly?: boolean): void;
   convertNoteToHtml(course: Course, note: Note, refreshOnly?: boolean): void;
 }

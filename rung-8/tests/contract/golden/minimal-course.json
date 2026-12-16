@@ -2,8 +2,8 @@
   "route": "/",
   "type": "course",
   "title": "Minimal Course",
-  "summary": "A small course in the shape a real one takes: two topics, units inside them, a lecture, a lab,",
-  "contentMd": "# Minimal Course\n\nA small course in the shape a real one takes: two topics, units inside them, a lecture, a lab,\na note and a couple of links.\n\nThe unit tests assert against this course, so it changes rarely. Build it with\n`npx tutors website` and compare `html/` with what you publish.\n",
+  "summary": "A small course in the shape a real one takes: three topics, units inside them, a lecture, a lab,\r",
+  "contentMd": "# Minimal Course\r\n\r\nA small course in the shape a real one takes: three topics, units inside them, a lecture, a lab,\r\na note, a couple of links, and a quiz, a notebook and a whiteboard.\r\n\r\nThe unit tests assert against this course, so it changes rarely. Build it with\r\n`npx tutors website` and compare `html/` with what you publish.\r\n",
   "frontMatter": {},
   "id": "minimal-course",
   "img": "https://{{COURSEURL}}/course.png",
@@ -276,6 +276,154 @@
           "hide": false,
           "authLevel": 0,
           "archiveFile": "archive.zip"
+        }
+      ]
+    },
+    {
+      "route": "/topic/{{COURSEURL}}/topic-03",
+      "type": "topic",
+      "title": "Live and dynamic",
+      "summary": "Three learning objects the reader draws from data rather than from prose: a quiz the reader",
+      "contentMd": "# Live and dynamic\n\nThree learning objects the reader draws from data rather than from prose: a quiz the reader\nmarks, a Jupyter notebook it lays out cell by cell, and an Excalidraw whiteboard it can open\nfor drawing. The static site lists them, as upstream's does, and writes no page for them.\n",
+      "frontMatter": {},
+      "id": "topic-03",
+      "img": "",
+      "imgFile": "",
+      "video": "",
+      "videoids": {
+        "videoid": "",
+        "videoIds": []
+      },
+      "hide": false,
+      "authLevel": 0,
+      "los": [
+        {
+          "route": "/notebook/{{COURSEURL}}/topic-03/notebook-1",
+          "type": "notebook",
+          "title": "A first notebook",
+          "summary": "",
+          "contentMd": "# A first notebook\n",
+          "frontMatter": {},
+          "id": "notebook-1",
+          "img": "https://{{COURSEURL}}/topic-03/notebook-1/notebook.png",
+          "imgFile": "notebook.png",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0,
+          "kernelLanguage": "python",
+          "kernelName": "Python 3",
+          "cells": [
+            {
+              "cellType": "markdown",
+              "source": "# Basics\n\nA notebook mixes prose and code. Each code cell shows what it printed when it was last run.",
+              "outputs": [],
+              "executionCount": null,
+              "metadata": {},
+              "id": "cell-0"
+            },
+            {
+              "cellType": "code",
+              "source": "print('hello')",
+              "outputs": [
+                {
+                  "outputType": "stream",
+                  "name": "stdout",
+                  "text": "hello\n"
+                }
+              ],
+              "executionCount": 1,
+              "metadata": {},
+              "id": "greeting"
+            },
+            {
+              "cellType": "markdown",
+              "source": "## Your turn\n\nChange the greeting to use your own name.",
+              "outputs": [],
+              "executionCount": null,
+              "metadata": {},
+              "id": "cell-2"
+            },
+            {
+              "cellType": "code",
+              "source": "name = '...'\nprint(f'hello {name}')",
+              "outputs": [],
+              "executionCount": null,
+              "metadata": {
+                "tags": [
+                  "exercise"
+                ]
+              },
+              "id": "exercise"
+            },
+            {
+              "cellType": "code",
+              "source": "name = 'Ada'\nprint(f'hello {name}')",
+              "outputs": [
+                {
+                  "outputType": "stream",
+                  "name": "stdout",
+                  "text": "hello Ada\n"
+                }
+              ],
+              "executionCount": 2,
+              "metadata": {
+                "tags": [
+                  "solution"
+                ]
+              },
+              "id": "solution"
+            },
+            {
+              "cellType": "raw",
+              "source": "A raw cell is shown as it was written.",
+              "outputs": [],
+              "executionCount": null,
+              "metadata": {},
+              "id": "cell-5"
+            }
+          ]
+        },
+        {
+          "route": "/whiteboard/{{COURSEURL}}/topic-03/whiteboard-1",
+          "type": "whiteboard",
+          "title": "Sketch a request",
+          "summary": "Draw how a browser asks a server for a page. Open the whiteboard to draw on your own copy, or on",
+          "contentMd": "# Sketch a request\n\nDraw how a browser asks a server for a page. Open the whiteboard to draw on your own copy, or on\nthe board the whole class shares.\n",
+          "frontMatter": {},
+          "id": "whiteboard-1",
+          "img": "https://{{COURSEURL}}/topic-03/whiteboard-1/whiteboard.png",
+          "imgFile": "whiteboard.png",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0,
+          "excalidrawFile": "board.excalidraw",
+          "excalidraw": "https://{{COURSEURL}}/topic-03/whiteboard-1/board.excalidraw"
+        },
+        {
+          "route": "/quiz/{{COURSEURL}}/topic-03/quiz-1",
+          "type": "quiz",
+          "title": "Check your understanding",
+          "summary": "A formative self-check: nothing is recorded, and you can try it as often as you like.",
+          "contentMd": "# Check your understanding\n\nA formative self-check: nothing is recorded, and you can try it as often as you like.\n\n```quiz\ntitle: Variables and values\n---\nquestion: Which keyword declares a variable that cannot be reassigned?\ntype: multiple-choice\noptions:\n  - var\n  - let\n  - const\ncorrect: 2\n---\nquestion: What does this print?\n\n```js\nconsole.log([1, 2, 3].map((x) => x * 2));\n```\noptions:\n  - \"[2, 4, 6]\"\n  - \"[1, 2, 3]\"\ncorrect: 0\n---\nquestion: A `let` variable can be read before the line that declares it.\ntype: true-false\ncorrect: false\n```\n",
+          "frontMatter": {},
+          "id": "quiz-1",
+          "img": "https://{{COURSEURL}}/topic-03/quiz-1/quiz.png",
+          "imgFile": "quiz.png",
+          "video": "",
+          "videoids": {
+            "videoid": "",
+            "videoIds": []
+          },
+          "hide": false,
+          "authLevel": 0
         }
       ]
     }

@@ -65,7 +65,11 @@ Feature: Follow every card to its own page
 
     Rationale: two readers of one file should agree on what the course contains. Where they
     differ, the difference is written down here rather than discovered. The other direction
-    has no exceptions: no card in the reader leads to a page the static site lacks.
+    has three exceptions from rung 8, and they are upstream's: the static generator writes no
+    page for a quiz, a notebook or a whiteboard, which only a reader running in a browser can
+    draw (mark a quiz, lay out a notebook's cells, open Excalidraw). Its card for one still
+    links to `<id>/index.html`, a page it never writes; that dead link is upstream's too, and
+    the last step holds the ladder to it until a rung changes the generator.
 
     Scenario Outline: <course> against its static site
       Given a published "<course>" course
@@ -76,7 +80,12 @@ Feature: Follow every card to its own page
         | unit      | a unit at the course root is drawn on the course home |
         | side      | a side unit is drawn on the course home              |
         | panelnote | drawn in place on its topic                          |
-      And the static site shall write every page the reader's cards open
+      And every reader page the static site does not write shall be one of these
+        | kind       | why                                                       |
+        | quiz       | marked by the reader as the student answers               |
+        | notebook   | laid out by the reader, cell by cell, from the .ipynb     |
+        | whiteboard | drawn by Excalidraw in the reader                         |
+      And the static site's card for each of those shall link to a page it does not write
 
       Examples:
         | course         |

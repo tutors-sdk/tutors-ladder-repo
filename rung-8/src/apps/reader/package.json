@@ -1,6 +1,6 @@
 {
   "name": "@tutors/reader",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "description": "A browser reads tutors.json and renders every page of the course; a small server signs the reader in and keeps the few things only it may write.",
   "license": "MIT",
   "type": "module",

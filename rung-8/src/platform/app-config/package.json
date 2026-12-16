@@ -1,9 +1,9 @@
 {
   "name": "@tutors/app-config",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "license": "MIT",
   "private": true,
-  "description": "The reader's build configuration, and the one table of environment variables it may read",
+  "description": "The apps' build configuration, and the one table of environment variables they may read",
   "type": "module",
   "exports": {
     "./vite": "./src/vite.js",

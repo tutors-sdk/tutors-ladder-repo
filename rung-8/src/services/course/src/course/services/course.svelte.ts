@@ -2,17 +2,18 @@
  * Core service for managing course content and navigation.
  * Handles course loading, caching, and content transformation.
  *
- * Lifted from the mono-repo and trimmed of what later rungs bring: notebooks (rung 8), and the fetch
- * timeout with its logging, which serve the resilience checks of rung 10. Upstream also imports the
+ * Lifted from the mono-repo and trimmed of what later rungs bring: the fetch timeout with its
+ * logging, which serve the resilience checks of rung 10. Notebooks came back at rung 8. Upstream also imports the
  * educator flag and never reads it.
  */
 
-import { loadMath, mayContainMath, type Lo, type Course, type Lab, type Note } from "@tutors/model";
+import { loadMath, mayContainMath, type Lo, type Course, type Lab, type Note, type Notebook } from "@tutors/model";
 import { LiveLab } from "./live-lab.ts";
 import { markdownService } from "../../markdown/index.ts";
-import { loadCodeHighlighter, mayContainCode } from "../../markdown/services/code-highlighter.ts";
+import { LiveNotebook } from "./live-notebook.ts";
+import { loadCodeHighlighter, mayContainCode, notebookMayContainCode } from "../../markdown/services/code-highlighter.ts";
 import { courseProtocol, currentCourse, currentLo, rune } from "@tutors/runes";
-import type { CourseService, LabService } from "../types.ts";
+import type { CourseService, LabService, NotebookService } from "../types.ts";
 import { courseProtocolOf, decorateCourseTree, determineCourseUrl } from "./lo-tree.ts";
 
 /** A course whose tutors.json is not there: the host answered 404. */
@@ -64,6 +65,8 @@ export const courseService: CourseService = {
   labs: new Map<string, LiveLab>(),
   /** Cache of processed notes indexed by noteId */
   notes: new Map<string, Note>(),
+  /** Cache of live notebook instances indexed by notebookId */
+  notebooks: new Map<string, LiveNotebook>(),
   /** Current course URL */
   courseUrl: rune(""),
 
@@ -165,6 +168,30 @@ export const courseService: CourseService = {
   },
 
   /**
+   * Reads and caches a notebook, creating a LiveNotebook instance
+   * @param courseId - Course identifier
+   * @param notebookId - Notebook path/identifier
+   * @param fetchFunction - Fetch implementation for HTTP requests
+   * @returns Promise resolving to the LiveNotebook instance
+   */
+  async readNotebook(courseId: string, notebookId: string, fetchFunction: typeof fetch): Promise<NotebookService> {
+    const course = await this.readCourse(courseId, fetchFunction);
+
+    let liveNotebook = this.notebooks.get(notebookId);
+    if (!liveNotebook) {
+      const notebook = course.loIndex.get(notebookId) as Notebook;
+      // A notebook's code cells are rendered as fenced blocks.
+      if (notebookMayContainCode(notebook as never)) await loadCodeHighlighter();
+      markdownService.convertNotebookToHtml(course, notebook);
+      liveNotebook = new LiveNotebook(course, notebook, notebookId);
+      this.notebooks.set(notebookId, liveNotebook);
+    }
+
+    currentLo.value = liveNotebook.notebook;
+    return liveNotebook;
+  },
+
+  /**
    * Retrieves all learning objects of a specific type from a course
    * @param courseId - Course identifier
    * @param type - Type of learning objects to retrieve
@@ -196,6 +223,17 @@ export const courseService: CourseService = {
         this.notes.set(loId, lo as Note);
       }
     }
+    if (lo?.type === "notebook") {
+      if (!this.notebooks.has(loId)) {
+        // A notebook's code cells are rendered as fenced blocks.
+        if (notebookMayContainCode(lo as never)) await loadCodeHighlighter();
+        markdownService.convertNotebookToHtml(course, lo);
+        const liveNotebook = new LiveNotebook(course, lo as Notebook, loId);
+        this.notebooks.set(loId, liveNotebook);
+      }
+    }
+    // A quiz needs no processing here: its renderer splits the quiz definition
+    // out of contentMd and converts the surrounding prose itself.
     return lo ?? course;
   },
 
@@ -210,6 +248,13 @@ export const courseService: CourseService = {
     }
     for (const note of this.notes.values()) {
       markdownService.convertNoteToHtml(currentCourse.value!, note, true);
+    }
+    for (const liveNotebook of this.notebooks.values()) {
+      // A notebook's cells keep the course's own relative links (only their HTML has the host written in), so unlike
+      // a lab or note it is converted in full again, against its own course (the reader may have moved to another since);
+      // converting it as a refresh would leave its pictures relative.
+      markdownService.convertNotebookToHtml(liveNotebook.course, liveNotebook.notebook);
+      liveNotebook.refreshNav();
     }
   }
 };

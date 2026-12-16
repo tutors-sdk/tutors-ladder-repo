@@ -1,36 +1,41 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { currentCourse, currentLo, isEducator } from "@tutors/runes";
+  import { currentCourse, currentLo, currentNotebookCellIndex, isEducator, tutorsId } from "@tutors/runes";
   import { t } from "@tutors/i18n";
   import LoContextTree from "./LoContextTree.svelte";
-  import type { LiveLab } from "@tutors/course/course";
+  import type { LiveLab, NotebookService } from "@tutors/course/course";
   import Icon from "@tutors/ui-primitives/components/Icon.svelte";
   import Image from "@tutors/ui-primitives/components/Image.svelte";
   import { sanitizeHtml } from "@tutors/ui-primitives/utils/sanitize";
+  import { siteUrls } from "@tutors/ui-primitives/utils/site-urls";
   import { loTypeColour, themeService } from "@tutors/themes";
   import CalendarButton from "./buttons/CalendarButton.svelte";
   import InfoButton from "./buttons/InfoButton.svelte";
   import EducatorControlButton from "./buttons/EducatorControlButton.svelte";
   import TocButton from "./buttons/TocButton.svelte";
   import EditCoursButton from "./buttons/EditCoursButton.svelte";
+  import WhiteboardButton from "./buttons/WhiteboardButton.svelte";
+  import OnlineButton from "./buttons/OnlineButton.svelte";
 
   /**
    * The course navigation: the card for whatever is open, a lab's steps, and every way into the
    * course (its front page, its summary, its tree, search, the calendar, the walls) and out of it
    * (the companions).
    *
-   * Lifted from the mono-repo and trimmed of what later rungs bring: a notebook's outline and the
-   * whiteboard (rung 8), the activity group (Tutors Time, Live, who is online), which needs presence
-   * and the time dashboard (rungs 8 and 10), the LLM page (rung 10), and the list of
-   * Tutors apps shown before a course is open, which links to apps that arrive at rung 10. The walls
-   * are reached from the Resources page (`/search/<course id>`), as upstream.
+   * Lifted from the mono-repo and trimmed of what rung 10 brings: Tutors Time's two links in the
+   * activity group (my time, the class's activity), the LLM page, and the list of Tutors apps shown
+   * before a course is open, which links to apps that arrive with it. The walls are reached from the
+   * Resources page (`/search/<course id>`), as upstream. Ladder change: before a course is open, the
+   * list of Tutors apps shows only in another app (`current` set, as Live sets it), and names the two
+   * apps this rung has, the reader and Live.
    */
-  let { mobile = false } = $props();
+  let { showConnect = true, mobile = false, current = "" } = $props();
   const course = $derived(currentCourse.value);
   const lab = $derived((page.data as { lab?: LiveLab }).lab);
-  // Whatever the reader has open. A lab carries a service around its Lo, so it comes from page.data;
-  // everything else is just the Lo the route resolved to.
-  const openLo = $derived(lab?.lab ?? currentLo.value);
+  const notebook = $derived((page.data as { notebook?: NotebookService }).notebook);
+  // Whatever the reader has open. A lab and a notebook carry a service around their Lo, so those come
+  // from page.data; everything else is just the Lo the route resolved to.
+  const openLo = $derived(lab?.lab ?? notebook?.notebook ?? currentLo.value);
   // Ladder change: upstream reads the step from `currentLabStepIndex`, which every run of the lab's
   // load writes, and SvelteKit runs that load to preload a step the pointer rests on. Resting on
   // Next after following it marked the step after the open one. The address is the step on screen.
@@ -69,7 +74,7 @@
       {#if openLo.summary}<div class="lo-card-summary">{@html sanitizeHtml(openLo.summary)}</div>{/if}
     </article>
     {/snippet}
-    {#if openLo.type === "lab"}
+    {#if openLo.type === "lab" || openLo.type === "notebook"}
       {#key openLo.route}
       <details class="lo-context" style:--resource-accent={colour.border}>
         <summary class="lo-context-heading">
@@ -99,6 +104,17 @@
     </ol>
     <hr />
   {/if}
+  <!-- A notebook's outline is derived structure, like a lab's steps, so it belongs to the shell. A note's
+       table of contents is the author's own ([[toc]]) and part of the prose, so it stays in the prose. -->
+  {#if notebook}
+    <p class="ui-muted text-sm list-count">{t("shell.outline")} · {notebook.outline.length}</p>
+    <ol class="steps" aria-label={t("shell.outline")}>
+      {#each notebook.outline as entry, i}
+        <li><a class="nav-row" href={`#notebook-cell-${entry.index}`} onclick={() => notebook.setActiveCell(entry.index)} aria-current={currentNotebookCellIndex.value === entry.index ? "step" : undefined}><span class="step-number">{String(i + 1).padStart(2, "0")}</span>{entry.title}</a></li>
+      {/each}
+    </ol>
+    <hr />
+  {/if}
   {#if course}
     <!-- Learn holds every way into the course's own content: its front page, its summary, its tree, its
          search, its calendar, its machine-readable copy, its source, and - for an educator - the controls
@@ -113,7 +129,7 @@
     {#if !course.isPortfolio}
       <a data-tour="resources" class="nav-row" href={`/search/${course.courseId}`} aria-current={page.url.pathname.includes("/search/") ? "page" : undefined}><Icon icon="lucide:search" height="20" />{t("shell.resources")}</a>
     {/if}
-    <CalendarButton labelled />
+    {#if showConnect}<CalendarButton labelled />{/if}
     {#if course.properties?.github}<EditCoursButton labelled />{/if}
     <!-- An educator's administration of the course they are reading, so it closes the Learn list rather
          than opening a group of its own. Gated here, not inside: it reads the course's locks. -->
@@ -130,9 +146,27 @@
         {/each}
       </div>
     {/if}
+    <div class="tool-section">
+    <p class="nav-section">{t("shell.tools")}</p>
+    {#if showConnect && course.hasWhiteboard}<WhiteboardButton labelled />{/if}
+    </div>
+    <!-- Sharing presence gates the group: every view in it reads the activity that sharing produces.
+         Upstream it also holds Tutors Time's links (rung 10). -->
+    {#if showConnect && tutorsId.value?.login && tutorsId.value.share === "true"}
+      <div class="tool-section">
+      <p class="nav-section">{t("shell.activity")}</p>
+      <a data-tour="live-now" class="nav-row" href={`${siteUrls.live}/${course.courseId}`} target="_blank" rel="noopener noreferrer"><Icon type="live" />{t("shell.liveNow")}<span class="external" aria-hidden="true">↗</span></a>
+      <OnlineButton />
+      </div>
+    {/if}
     {#if currentLo.value?.parentTopic && !lab}
       <details><summary class="nav-row">{currentLo.value.parentTopic.title}<span class="nav-chevron"><Icon icon="lucide:chevron-down" height="20" /></span></summary><LoContextTree lo={currentLo.value.parentTopic} expandAll={false} /></details>
     {/if}
+  {:else if current}
+    <p class="nav-section">Tutors</p>
+    <a data-tour="my-courses" class="nav-row" href={`${siteUrls.reader}/`}><Icon type="course" />{t("shell.myCourses")}</a>
+    {#if current === "live"}<a data-tour="live" class="nav-row" href="/" aria-current={page.url.pathname === "/" ? "page" : "location"}><Icon type="live" />{t("home.live")}</a>
+    {:else}<a data-tour="live" class="nav-row" href={siteUrls.live} target="_blank" rel="noreferrer"><Icon type="live" />{t("home.live")} ↗</a>{/if}
   {/if}
   </div>
 </nav>
@@ -140,7 +174,7 @@
   .course-navigation { display: flex; flex-direction: column; height: 100%; min-height: 0; font-size: var(--font-label); line-height: var(--leading-ui); }
   .navigation-scroll { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: var(--space-1); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-6) var(--space-4); }
   /* Keep each row at its content height; short sidebars scroll instead of compressing buttons. */
-  .navigation-scroll > :global(*), .nav-group > :global(*) { flex-shrink: 0; }
+  .navigation-scroll > :global(*), .tool-section > :global(*), .nav-group > :global(*) { flex-shrink: 0; }
   .nav-section { margin: var(--space-6) var(--space-3) var(--space-2); color: var(--ui-muted); text-transform: var(--ui-label-transform); letter-spacing: var(--ui-label-spacing); font-size: var(--font-small); font-weight: var(--weight-semibold); }
   .navigation-scroll > .nav-section:first-child { margin-top: 0; }
   .lo-context { border: 1px solid var(--ui-border); border-radius: var(--radius-control); background: var(--ui-surface); }
@@ -185,4 +219,6 @@
   .course-navigation :global([data-scope="dialog"][data-part="trigger"]:hover) { background: var(--ui-selected); }
   .nav-chevron { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; color: var(--ui-muted); }
   details[open] > summary .nav-chevron { transform: rotate(180deg); }
+  .tool-section { display: contents; }
+  .tool-section:not(:has(:global(.nav-row))) { display: none; }
 </style>

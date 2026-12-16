@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-primitives",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "description": "Leaf visual components used by the Tutors reader (icons, images, menus, drawers and the course tree view), and the sanitiser every page of course HTML goes through.",
   "type": "module",
   "private": true,

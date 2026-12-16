@@ -6,6 +6,8 @@
  * request as that role, which is what makes row-level security apply. This does the same for the few
  * request shapes the reader sends (select with `eq` filters, insert and upsert, update, delete), so a test
  * goes route -> store -> supabase-js -> HTTP -> the role -> the policies, with nothing faked in between.
+ * From rung 8 it also calls a database function (`/rest/v1/rpc/<name>`, named arguments, as the caller's
+ * role) and records what the reader's server publishes to Realtime over REST, which it delivers nowhere.
  * It is test code, not a substitute for PostgREST: `pnpm db:up` runs the real one.
  *
  * Every table and column name is checked against the catalogue before it reaches SQL; values are always
@@ -80,12 +82,15 @@ function readBody(req: IncomingMessage): Promise<string> {
 export interface RestServer {
   url: string;
   server: Server;
+  /** Rung 8: what was published to Realtime over REST (`httpSend`), in order. Nothing is delivered: there is no broker. */
+  broadcasts: { topic: string; event: string; payload: unknown }[];
   close(): Promise<void>;
 }
 
 /** Serve `db` at http://127.0.0.1:<port>/rest/v1, as Supabase does. */
 export async function startRest(db: PGlite, secret = LOCAL_JWT_SECRET): Promise<RestServer> {
   const tables = await catalogue(db);
+  const broadcasts: RestServer["broadcasts"] = [];
 
   function table(name: string): Table {
     const found = tables.get(name);
@@ -125,13 +130,30 @@ export async function startRest(db: PGlite, secret = LOCAL_JWT_SECRET): Promise<
     let role = "";
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
-      const path = /^\/rest\/v1\/([^/]+)$/.exec(url.pathname);
-      if (!path) throw new RestError(404, "PGRST125", "not found");
       const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || String(req.headers.apikey ?? "");
       const claims = verify(token, secret);
       if (!claims) throw new RestError(401, "PGRST301", "JWT could not be verified");
       role = String(claims.role ?? "");
       if (!ROLES.has(role)) throw new RestError(401, "PGRST301", "JWT names no known role");
+
+      // Rung 8: Realtime's REST broadcast, as `httpSend` posts it. Recorded, not delivered.
+      const broadcast = /^\/realtime\/v1\/api\/broadcast\/([^/]+)\/events\/([^/]+)$/.exec(url.pathname);
+      if (broadcast && req.method === "POST") {
+        broadcasts.push({ topic: decodeURIComponent(broadcast[1]!), event: decodeURIComponent(broadcast[2]!), payload: JSON.parse((await readBody(req)) || "null") });
+        return send(202);
+      }
+      // Rung 8: a database function, called as PostgREST calls one: named arguments, as the caller's role.
+      const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname);
+      if (rpc && req.method === "POST") {
+        const args = JSON.parse((await readBody(req)) || "{}") as Record<string, unknown>;
+        const names = Object.keys(args);
+        if (names.some((n) => !/^[a-z_]+$/.test(n))) throw new RestError(400, "PGRST100", "bad argument name");
+        const sql = `select public.${quote(rpc[1]!)}(${names.map((n, i) => `${n} => $${i + 1}`).join(", ")}) as result`;
+        const result = (await run(role, claims, (tx) => tx.query(sql, names.map((n) => args[n])))) as { rows: { result: unknown }[] };
+        return send(200, result.rows[0]?.result ?? null);
+      }
+      const path = /^\/rest\/v1\/([^/]+)$/.exec(url.pathname);
+      if (!path) throw new RestError(404, "PGRST125", "not found");
       const t = table(decodeURIComponent(path[1]!));
       const name = quote(decodeURIComponent(path[1]!));
       const body = await readBody(req);
@@ -204,6 +226,7 @@ export async function startRest(db: PGlite, secret = LOCAL_JWT_SECRET): Promise<
   return {
     url: `http://127.0.0.1:${port}`,
     server,
+    broadcasts,
     close: () => new Promise((resolve) => server.close(() => resolve()))
   };
 }

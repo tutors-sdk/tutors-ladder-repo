@@ -28,7 +28,7 @@ describe("cards", () => {
     const home = await open("/course/scenario-course", await minimal());
     render(CoursePage as never, { props: { data: { course: home.lo, lo: home.lo } } as never });
     const links = screen.getAllByTestId("card").map((card) => card.querySelector("a.resource-link")?.getAttribute("href"));
-    expect(links).toEqual(["/topic/scenario-course/topic-01", "/topic/scenario-course/topic-02"]);
+    expect(links).toEqual(["/topic/scenario-course/topic-01", "/topic/scenario-course/topic-02", "/topic/scenario-course/topic-03"]);
   });
 
   test("a web card opens the site in a new tab; a reader card stays in this one", async () => {

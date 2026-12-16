@@ -99,11 +99,15 @@ describe("every level-2 folder under src/ is a package", () => {
       "@tutors/i18n",
       "@tutors/identity",
       "@tutors/identity-sveltekit",
+      "@tutors/live",
       "@tutors/logger",
       "@tutors/model",
       "@tutors/privacy",
+      "@tutors/quiz",
       "@tutors/rbac",
       "@tutors/reader",
+      "@tutors/realtime",
+      "@tutors/realtime-supabase",
       "@tutors/rules",
       "@tutors/runes",
       "@tutors/runtime",
@@ -183,12 +187,12 @@ describe("package.json describes the graph, rather than hoping", () => {
 });
 
 describe("the api surface report", () => {
-  // `reportText()` builds a TypeScript program per entry point, a dozen or so on this rung. That
-  // takes a few seconds on a quiet machine and more while the rest of the suite runs beside
-  // it, so this one test is given longer than vitest's five-second default.
+  // `reportText()` builds a TypeScript program per entry point, some thirty on rung 8. That takes
+  // ten seconds or so on a quiet machine and several times that while the rest of the suite runs
+  // beside it, so this one test is given far longer than vitest's five-second default.
   it("is what the packages currently offer", () => {
     expect(fs.readFileSync(REPORT_FILE, "utf8"), "reports/api-surface.md is out of date — run `pnpm generate:api-surface` and read the diff").toBe(reportText());
-  }, 30_000);
+  }, 120_000);
 });
 
 describe("the reader can run in a browser", () => {
@@ -206,7 +210,7 @@ describe("the reader can run in a browser", () => {
   // Rung 7 adds a server to the reader, but no package the browser loads reads a folder: the server
   // half (`@tutors/identity-sveltekit`, the reader's lib/server) speaks HTTP, and the logger finds
   // Node's request context only when it is running in Node (logger/src/context.ts).
-  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/i18n", "@tutors/course", "@tutors/a11y", "@tutors/themes", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/rbac", "@tutors/identity", "@tutors/logger", "@tutors/runtime", "@tutors/privacy", "@tutors/data-api", "@tutors/community", "@tutors/connect", "@tutors/identity-sveltekit", "@tutors/app-config", "@tutors/reader"];
+  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/i18n", "@tutors/course", "@tutors/a11y", "@tutors/themes", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/rbac", "@tutors/identity", "@tutors/logger", "@tutors/runtime", "@tutors/privacy", "@tutors/data-api", "@tutors/community", "@tutors/connect", "@tutors/identity-sveltekit", "@tutors/app-config", "@tutors/reader", "@tutors/quiz", "@tutors/realtime", "@tutors/realtime-supabase", "@tutors/live"];
 
   const nodeImports = (pkg: Package) =>
     pkg.sources.flatMap((file) =>
@@ -242,6 +246,16 @@ describe("the reader can run in a browser", () => {
       "@tutors/ui-navigators",
       "@tutors/ui-primitives"
     ]);
+  });
+
+  it("Tutors Live, the second app, is built from the same packages and depends on no app", () => {
+    const live = all.find((pkg) => pkg.name === "@tutors/live")!;
+    const apps = all.filter((pkg) => pkg.dir.split(path.sep).join("/").startsWith("src/apps/")).map((pkg) => pkg.name);
+    const ours = Object.keys(live.manifest.dependencies ?? {}).filter((name) => name.startsWith("@tutors/"));
+    expect(ours.filter((name) => apps.includes(name))).toEqual([]);
+    // Every package Live uses, the reader uses too: a second app is a new composition, not new layers.
+    const reader = all.find((pkg) => pkg.name === "@tutors/reader")!;
+    expect(ours.filter((name) => !(name in (reader.manifest.dependencies ?? {})))).toEqual([]);
   });
 
   it("and the packages it is kept away from are the ones that read folders", () => {

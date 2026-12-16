@@ -1,20 +1,26 @@
 {
   "name": "@tutors/ui-components",
-  "version": "7.0.0",
-  "description": "Learning objects drawn as pages, panels and cards: content renderers, card layouts and the page structures that hold them.",
+  "version": "8.0.0",
+  "description": "Learning objects drawn as pages, panels and cards: content renderers (from rung 8 the quiz, the notebook and the whiteboard), card layouts, the page structures that hold them, and Tutors Live's views of who is reading.",
   "type": "module",
   "private": true,
   "exports": {
     "./content/*": "./src/content/*",
     "./layout/*": "./src/layout/*",
     "./structure/*": "./src/structure/*",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./time/*": "./src/time/*"
   },
   "dependencies": {
     "@skeletonlabs/skeleton-svelte": "^5.0.1",
+    "@tutors/a11y": "workspace:*",
+    "@tutors/community": "workspace:*",
     "@tutors/course": "workspace:*",
+    "@tutors/data-api": "workspace:*",
     "@tutors/i18n": "workspace:*",
+    "@tutors/logger": "workspace:*",
     "@tutors/model": "workspace:*",
+    "@tutors/quiz": "workspace:*",
     "@tutors/rbac": "workspace:*",
     "@tutors/runes": "workspace:*",
     "@tutors/themes": "workspace:*",

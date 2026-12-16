@@ -57,6 +57,33 @@ export type TutorsJsonLo = TutorsJsonLoBase & {
   pdfFile?: string;
   archiveFile?: string;
   episode?: { service: string; id: string };
+  /** Rung 8: a notebook's cells, read from its `.ipynb`, and the kernel it was written for. */
+  cells?: TutorsJsonNotebookCell[];
+  kernelLanguage?: string;
+  kernelName?: string;
+  /** Rung 8: a whiteboard's `.excalidraw` scene, its address in the published course and its file name. */
+  excalidraw?: string;
+  excalidrawFile?: string;
+};
+
+/** One output of a notebook's code cell, as Jupyter saved it. */
+export type TutorsJsonNotebookOutput = {
+  outputType: "stream" | "execute_result" | "display_data" | "error";
+  text?: string;
+  data?: Record<string, string>;
+  traceback?: string[];
+  name?: string;
+  executionCount?: number | null;
+};
+
+/** One cell of a notebook. */
+export type TutorsJsonNotebookCell = {
+  cellType: "markdown" | "code" | "raw";
+  source: string;
+  outputs: TutorsJsonNotebookOutput[];
+  executionCount: number | null;
+  metadata: Record<string, unknown>;
+  id: string;
 };
 
 /** The root of tutors.json. */
@@ -74,13 +101,13 @@ const openObject = { type: "object" } as const;
 const stringFields = (...names: string[]) => Object.fromEntries(names.map((name) => [name, string]));
 
 /**
- * The kinds that may appear below the course. `quiz`, `notebook` and `whiteboard` are in
- * `simpleTypes` — the vocabulary is complete — but this rung's generator cannot produce them,
- * so the contract does not claim they can appear. Listing a kind you cannot write is a promise
- * you cannot keep.
+ * The kinds that may appear below the course: every simple kind, and the three composites.
+ *
+ * Until rung 8 `quiz`, `notebook` and `whiteboard` were left out: they were in `simpleTypes`, but
+ * no rung could render them, so the contract did not claim they could appear. Rung 8 renders
+ * them, and the generator writes the fields a notebook and a whiteboard add (below).
  */
-const RUNG_2_TYPES = simpleTypes.filter((type) => !["quiz", "notebook", "whiteboard"].includes(type));
-const CHILD_TYPES = [...RUNG_2_TYPES, "unit", "side", "topic"] as const;
+const CHILD_TYPES = [...simpleTypes, "unit", "side", "topic"] as const;
 
 /** JSON Schema (draft 2020-12) for tutors.json, exactly as this rung's generator writes it. */
 export const TUTORS_JSON_SCHEMA = {
@@ -118,6 +145,30 @@ export const TUTORS_JSON_SCHEMA = {
         authLevel: { type: "number" }
       }
     },
+    notebookCell: {
+      type: "object",
+      required: ["cellType", "source", "outputs", "executionCount", "metadata", "id"],
+      additionalProperties: false,
+      properties: {
+        cellType: { enum: ["markdown", "code", "raw"] },
+        ...stringFields("source", "id"),
+        outputs: { type: "array", items: { $ref: "#/$defs/notebookOutput" } },
+        executionCount: { type: ["number", "null"] },
+        metadata: openObject
+      }
+    },
+    notebookOutput: {
+      type: "object",
+      required: ["outputType"],
+      additionalProperties: false,
+      properties: {
+        outputType: { enum: ["stream", "execute_result", "display_data", "error"] },
+        ...stringFields("text", "name"),
+        data: { type: "object", additionalProperties: string },
+        traceback: { type: "array", items: string },
+        executionCount: { type: ["number", "null"] }
+      }
+    },
     step: {
       type: "object",
       required: ["type", "id", "title", "shortTitle", "contentMd", "route"],
@@ -143,6 +194,19 @@ export const TUTORS_JSON_SCHEMA = {
         {
           if: { properties: { type: { const: "archive" } } },
           then: { required: ["archiveFile"], properties: stringFields("archiveFile") }
+        },
+        {
+          if: { properties: { type: { const: "notebook" } } },
+          then: {
+            properties: {
+              cells: { type: "array", items: { $ref: "#/$defs/notebookCell" } },
+              ...stringFields("kernelLanguage", "kernelName")
+            }
+          }
+        },
+        {
+          if: { properties: { type: { const: "whiteboard" } } },
+          then: { properties: stringFields("excalidraw", "excalidrawFile") }
         },
         {
           if: { properties: { type: { const: "podcast" } } },

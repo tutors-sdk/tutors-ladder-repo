@@ -26,7 +26,7 @@ import {
   readVideoIds,
   removeLeadingHashes,
 } from "./lr-utils.ts";
-import { type Archive, type Composite, type Course, type Lab, type Lo, type Podcast, type Talk, type Tutorial } from "@tutors/model";
+import { type Archive, type Composite, type Course, type Lab, type Lo, type Notebook, type NotebookCell, type NotebookOutput, type Podcast, type Talk, type Tutorial, type Whiteboard } from "@tutors/model";
 import { isCompositeLo, preOrder, type Properties } from "@tutors/types";
 import { getFileName, readWholeFile, readYamlFile } from "./file-utils.ts";
 import { namesItsKind } from "./resource-builder.ts";
@@ -121,6 +121,69 @@ function buildLab(lo: Lo, lr: LearningResource): Lo {
   return lo;
 }
 
+function buildNotebook(lo: Lo, lr: LearningResource) {
+  const notebook = lo as Notebook;
+  const ipynbFiles = getFilesWithType(lr, "ipynb");
+  if (ipynbFiles.length === 0) return;
+
+  const ipynbContent = readWholeFile(ipynbFiles[0]);
+  const nb = JSON.parse(ipynbContent);
+
+  notebook.kernelLanguage = nb.metadata?.kernelspec?.language || nb.metadata?.language_info?.name || "python";
+  notebook.kernelName = nb.metadata?.kernelspec?.display_name || notebook.kernelLanguage;
+
+  notebook.cells = (nb.cells || []).map((cell: any, index: number): NotebookCell => {
+    const source = Array.isArray(cell.source) ? cell.source.join("") : (cell.source || "");
+    const outputs: NotebookOutput[] = (cell.outputs || []).map((output: any): NotebookOutput => {
+      const result: NotebookOutput = {
+        outputType: output.output_type as NotebookOutput["outputType"],
+      };
+      if (output.name) result.name = output.name;
+      if (output.execution_count != null) result.executionCount = output.execution_count;
+      if (output.text) {
+        result.text = Array.isArray(output.text) ? output.text.join("") : output.text;
+      }
+      if (output.traceback) {
+        result.traceback = output.traceback;
+      }
+      if (output.data) {
+        const data: Record<string, string> = {};
+        for (const [mime, content] of Object.entries(output.data)) {
+          const value = Array.isArray(content) ? (content as string[]).join("") : (content as string);
+          data[mime] = value;
+        }
+        result.data = data;
+      }
+      return result;
+    });
+
+    return {
+      cellType: cell.cell_type as NotebookCell["cellType"],
+      source,
+      outputs,
+      executionCount: cell.execution_count ?? null,
+      metadata: cell.metadata || {},
+      id: cell.id || `cell-${index}`,
+    };
+  });
+
+  notebook.img = getLabImage(lr);
+  notebook.imgFile = `img/${getLabImageFile(lr)}`;
+  if (!notebook.img) {
+    notebook.img = getImage(lr);
+    notebook.imgFile = getImageFile(lr);
+  }
+}
+
+function buildWhiteboard(lo: Lo, lr: LearningResource) {
+  const whiteboard = lo as Whiteboard;
+  const excalidrawFiles = getFilesWithType(lr, "excalidraw");
+  if (excalidrawFiles.length > 0) {
+    whiteboard.excalidrawFile = excalidrawFiles[0].substring(excalidrawFiles[0].lastIndexOf("/") + 1);
+    whiteboard.excalidraw = `https://{{COURSEURL}}${excalidrawFiles[0].replace(lr.courseRoot, "")}`;
+  }
+}
+
 function buildSimpleLo(lo: Lo, lr: LearningResource): Lo {
   switch (lo.type) {
     case "lab":
@@ -137,6 +200,12 @@ function buildSimpleLo(lo: Lo, lr: LearningResource): Lo {
       break;
     case "panelvideo":
       buildPanelvideo(lo);
+      break;
+    case "notebook":
+      buildNotebook(lo, lr);
+      break;
+    case "whiteboard":
+      buildWhiteboard(lo, lr);
       break;
     case "web":
       buildWeb(lo, lr);
