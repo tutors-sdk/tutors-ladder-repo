@@ -19,7 +19,8 @@
     },
     "src/apps/reader": {
       "entry": [
-        "src/routes/**/+*.{ts,svelte}"
+        "src/routes/**/+*.{ts,svelte}",
+        "src/hooks.client.ts"
       ],
       "ignoreDependencies": [
         "tailwindcss",
@@ -35,9 +36,6 @@
   },
   "ignoreDependencies": [
     "@tutors/.*"
-  ],
-  "ignoreUnresolved": [
-    "^[$]app/"
   ],
   "rules": {
     "exports": "off",

@@ -76,8 +76,8 @@ function tutorsImports(file: string): string[] {
 
 /**
  * The package a specifier names. Rung 4 is the first rung to import package subpaths —
- * `@tutors/ui-components/learning-objects/structure/Composite.svelte` — and a dependency is
- * declared on the package, not on the file.
+ * `@tutors/ui-components/structure/Composite.svelte` — and a dependency is declared on the
+ * package, not on the file.
  */
 function packageOf(specifier: string): string {
   return specifier.split("/").slice(0, 2).join("/");
@@ -94,6 +94,7 @@ describe("every level-2 folder under src/ is a package", () => {
       "@tutors/model",
       "@tutors/reader",
       "@tutors/rules",
+      "@tutors/runes",
       "@tutors/types",
       "@tutors/ui-components",
       "@tutors/ui-navigators",
@@ -169,7 +170,7 @@ describe("package.json describes the graph, rather than hoping", () => {
 });
 
 describe("the api surface report", () => {
-  // `reportText()` builds a TypeScript program per package, seven of them on this rung. That
+  // `reportText()` builds a TypeScript program per entry point, a dozen or so on this rung. That
   // takes a few seconds on a quiet machine and more while the rest of the suite runs beside
   // it, so this one test is given longer than vitest's five-second default.
   it("is what the packages currently offer", () => {
@@ -189,7 +190,7 @@ describe("the reader can run in a browser", () => {
    * the test that makes the other half mean something — the claim is about a boundary, so
    * both sides of it have to be stated.
    */
-  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/course", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/reader"];
+  const browserSafe = ["@tutors/types", "@tutors/model", "@tutors/runes", "@tutors/course", "@tutors/ui-primitives", "@tutors/ui-navigators", "@tutors/ui-components", "@tutors/reader"];
 
   const nodeImports = (pkg: Package) =>
     pkg.sources.flatMap((file) =>
@@ -203,7 +204,7 @@ describe("the reader can run in a browser", () => {
 
   it("the reader depends on nothing else of ours", () => {
     const reader = all.find((pkg) => pkg.name === "@tutors/reader")!;
-    expect(Object.keys(reader.manifest.dependencies ?? {}).sort()).toEqual(["@tutors/course", "@tutors/model", "@tutors/ui-components", "@tutors/ui-navigators"]);
+    expect(Object.keys(reader.manifest.dependencies ?? {}).sort()).toEqual(["@tutors/course", "@tutors/model", "@tutors/runes", "@tutors/ui-components", "@tutors/ui-navigators", "@tutors/ui-primitives"]);
   });
 
   it("and the packages it is kept away from are the ones that read folders", () => {
