@@ -14,9 +14,9 @@ Architecture, with C4 and sequence diagrams, the workspace rules and the design 
 | 4 | Skeleton reader and course home page | Completed |
 | 5 | Typed routes for learning-object cards | Completed |
 | 6 | Themes, settings, course tree and calendar | Completed |
-| 7 | Account, server and database | Not completed |
-| 8 | Live and dynamic learning objects | Not completed |
-| 9 | Quality gates and assurance checks | Not completed |
+| 7 | Account, server and database | Completed |
+| 8 | Live and dynamic learning objects | Completed |
+| 9 | Quality gates and assurance checks | Completed |
 | 10 | Complete Tutors system in the target structure | Completed |
 
 ## Run the reader

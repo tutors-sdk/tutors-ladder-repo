@@ -16,7 +16,7 @@ The architecture, in C4 diagrams, the workspace rules, the flows and the design 
 | 6 | Themes, settings, course tree and calendar | Completed |
 | 7 | Account, server and database | Completed |
 | 8 | Live and dynamic learning objects | Completed |
-| 9 | Quality gates and assurance checks | Not completed |
+| 9 | Quality gates and assurance checks | Completed |
 | 10 | Complete Tutors system in the target structure | Completed |
 
 ## Run the reader, and Tutors Live
