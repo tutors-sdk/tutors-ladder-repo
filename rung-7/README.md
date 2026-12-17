@@ -2,6 +2,8 @@
 
 Rung 7 gives the reader a server and one feature that needs it: **a lecturer locks a topic, and students stop seeing it.** A reader signs in with GitHub; the reader's server (SvelteKit's Node adapter) keeps the session, decides from the course's own published list of educators who may lock its content, and writes the lock with a key only it holds; Postgres keeps the lock behind row-level security, and every student's reader reads it with the public key and leaves the topic out. Course pages are still drawn in the browser. Anonymous reading, the default, needs none of it. See [docs/the-server.md](docs/the-server.md), which follows one lock from the click to the policy; preferences are in [docs/the-preferences.md](docs/the-preferences.md) and the routes in [docs/the-routes.md](docs/the-routes.md).
 
+The architecture, in C4 diagrams, the workspace rules, the flows and the design decisions behind them, is in [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |

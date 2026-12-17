@@ -2,6 +2,8 @@
 
 Rung 8 answers one question: **what changes when the content, or the class, is live?** The three kinds of learning object every earlier rung typed and left out now render: a quiz is marked as it is answered, a notebook laid out cell by cell, a whiteboard drawn in Excalidraw and saved while the student draws. And the reader learns who else is here: a signed-in student who shares presence appears in the lecturer's online list and in **Tutors Live**, a second application built from the same packages as the reader and importing none of it. Pages reach Realtime only through a port: a gateway that holds the rate budget, the channel ceiling and jittered rejoin, in front of a Supabase adapter, an offline adapter for when nothing is configured, and an in-memory adapter the tests drive. See [docs/the-ports.md](docs/the-ports.md), which follows the port, the adapters and the optimistic updates through the code; the server is in [docs/the-server.md](docs/the-server.md), preferences in [docs/the-preferences.md](docs/the-preferences.md) and the routes in [docs/the-routes.md](docs/the-routes.md).
 
+The architecture, in C4 diagrams, the workspace rules, the flows and the design decisions behind them, is in [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |
