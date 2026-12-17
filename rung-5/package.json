@@ -1,7 +1,7 @@
 {
-  "name": "tutors-rung-4",
-  "version": "4.0.0",
-  "description": "Rung 4 of the Tutors ladder: a browser reads tutors.json, and a build step arrives with it",
+  "name": "tutors-rung-5",
+  "version": "5.0.0",
+  "description": "Rung 5 of the Tutors ladder: every card navigates, with a typed route for each kind of page and the course carried in the URL",
   "license": "MIT",
   "type": "module",
   "private": true,
