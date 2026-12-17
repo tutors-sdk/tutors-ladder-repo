@@ -68,6 +68,8 @@ The types define the published JSON contract; the rules judge a course folder; t
 parses folders and renders sites. These concerns share the `course/` namespace while keeping
 their dependency direction explicit.
 
+The architecture, with its diagrams and the decisions behind it, is in [docs/architecture.md](docs/architecture.md).
+
 ### A gate changed its name, deliberately
 
 Rung 1's architecture rule was `course-model-imports-nothing`. Rung 2 adds the types and rules
