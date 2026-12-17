@@ -66,16 +66,28 @@ export default defineConfig({
           // (performance). Fixtures hold deliberate violations and are never run. The property tests in
           // tests/fuzz run in pnpm check:deep, under vitest.config.fuzz.ts.
           include: ["tests/{unit,bdd,contract,architecture,security,suite-health,conformance,generator,performance}/**/*.{test,steps}.ts"],
-          exclude: ["tests/**/fixtures/**", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          exclude: ["tests/**/fixtures/**", "tests/architecture/packages.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
           environment: "node",
-          // Rung 9: `pnpm check` measures coverage, which slows every test; five seconds became too few.
-          testTimeout: 30_000
+          // Rung 9: `pnpm check` measures coverage, which slows every test; five seconds became too few,
+          // and on a busy machine the dependency-cruiser run in apps.steps.ts needed more than thirty.
+          testTimeout: 120_000
         },
         // Rung 7: the server's code reads its configuration from `$app/env/public` and `$app/env/private`;
         // the stand-ins let a test set it. Svelte compiles the shared state (`@tutors/runes`, `@tutors/rbac`)
         // that the server's tests reach, as it would for the server: no DOM, no components drawn.
         plugins: [svelte({ hot: false })],
         resolve: { alias: appModules }
+      },
+      {
+        test: {
+          // Rung 9: the package boundaries and the API-surface report, on their own. The report builds a
+          // TypeScript program per package, synchronously, for minutes under V8's coverage, long enough
+          // for the worker to miss vitest's own messages ("Timeout calling onTaskUpdate"). It reads no
+          // product code, so `pnpm check` runs it after the coverage run, without coverage.
+          name: "packages",
+          include: ["tests/architecture/packages.test.ts"],
+          environment: "node"
+        }
       },
       {
         plugins: [svelte({ hot: false })],

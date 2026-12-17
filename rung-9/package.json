@@ -37,7 +37,8 @@
     "check:types": "pnpm --filter @tutors/reader check && pnpm --filter @tutors/live check && tsc --noEmit",
     "check:layers": "depcruise src tools --config .dependency-cruiser.cjs",
     "check:deadcode": "knip",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --project node --project component",
+    "test:packages": "vitest run --project packages",
     "test:fuzz": "vitest run --config vitest.config.fuzz.ts",
     "test:mutation": "stryker run",
     "check:ears": "node tools/scripts/checks/ears-audit.ts",
@@ -48,7 +49,7 @@
     "check:coverage-floors": "node tools/scripts/checks/coverage-floors.ts",
     "check:mutation-floors": "node tools/scripts/checks/mutation-floors.ts",
     "check:bundle": "node tools/scripts/checks/bundle-budget.ts",
-    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm check:ratchets && pnpm test:coverage && pnpm check:coverage-floors",
+    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm check:ratchets && pnpm test:coverage && pnpm check:coverage-floors && pnpm test:packages",
     "check:deep": "pnpm test:fuzz && pnpm test:mutation && pnpm check:mutation-floors && pnpm build:reader && pnpm build:live && pnpm check:bundle",
     "check:worked-failures": "node tools/scripts/worked-failures.ts"
   },

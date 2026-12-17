@@ -429,7 +429,7 @@ classDiagram
 Start with [the-assurance.md](the-assurance.md), which explains each gate and how it fails. Then:
 
 - `pnpm check` before every commit. It runs the types, layers, dead code, the ratchets, every Vitest
-  suite with coverage, and the coverage floors.
+  suite with coverage, the coverage floors, and then the API-surface test without coverage.
 - `pnpm check:deep` before a merge: fuzzing, mutation and its floors, both builds, the bundle
   budget. Open `reports/mutation/index.html` to see what survived.
 - `pnpm test:e2e` for the browser journeys and the accessibility sweep.

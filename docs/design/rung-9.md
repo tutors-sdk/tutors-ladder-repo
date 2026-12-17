@@ -68,8 +68,11 @@ Deviations, each recorded where it is made:
   a `.ipynb` that is not a notebook stops the whole build.
 - The EARS audit reworded 19 Rule titles and added four `@active`/`@inactive` tags, without changing
   what any Rule requires; six Rules are baselined.
-- Measuring coverage slows every test. Vitest's per-test timeout went from 5 to 30 seconds, and the
-  API-surface test's from 120 to 300 seconds.
+- Measuring coverage slows every test. Vitest's per-test timeout went from 5 seconds to 120 for the
+  node project and 30 for the components, and the API-surface test's from 120 to 300. That test
+  builds a TypeScript program per package, which V8's coverage slowed tenfold (eighteen minutes on a
+  busy machine); it covers no product code, so `pnpm check` runs it after the coverage run, without
+  coverage (`pnpm test:packages`).
 - Rung 8's Vitest configurations were never type-checked, and do not pass: the Svelte plugin is
   built against Vite 8 and Vitest 3.2 against Vite 7. They run correctly; the floors' tests load them
   by a path the type checker does not follow.

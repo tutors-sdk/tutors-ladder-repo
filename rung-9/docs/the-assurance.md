@@ -23,7 +23,9 @@ The question each one asks:
 | Accessibility baseline | Does every kind of page pass axe, in every look? | `pnpm test:e2e` |
 
 `pnpm check` stays what it has been since rung 1: quick enough to run before every commit, with no
-Docker, no account and no network. It now runs the suite with coverage. `pnpm check:deep` holds what
+Docker, no account and no network. It now runs the suite with coverage, all but one file: the
+API-surface test builds a TypeScript program per package, V8's coverage slowed it tenfold, and it
+covers no product code, so it runs after, on its own (`pnpm test:packages`). `pnpm check:deep` holds what
 takes longer, and is run before a change is merged rather than before it is committed.
 ⟨TIMINGS⟩
 
@@ -288,8 +290,8 @@ index …
 
 ```text
 $ pnpm test:coverage
- Test Files  32 passed (32)
-      Tests  1038 passed (1038)
+ Test Files  31 passed (31)
+      Tests  1003 passed (1003)
 ERROR: Coverage for lines (90.59%) does not meet "src/course/rules/**" threshold (96%)
 ERROR: Coverage for functions (87.09%) does not meet "src/course/rules/**" threshold (94%)
 ERROR: Coverage for statements (90.59%) does not meet "src/course/rules/**" threshold (96%)

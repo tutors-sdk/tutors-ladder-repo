@@ -25,7 +25,7 @@ The architecture, with C4 diagrams of the product and of the gates and the decis
 pnpm install
 pnpm dev                   # anonymous, as before: build the fixture course, then serve on :5173
 pnpm dev:signed-in         # the same with sign-in on, a stand-in GitHub and an in-memory database
-pnpm check                 # types, layers, dead code, ratchets, every test with coverage, and the floors
+pnpm check                 # types, layers, dead code, ratchets, the tests with coverage, and the floors
 pnpm check:deep            # property tests, mutation testing and its floors, both builds and the bundle budget
 ```
 

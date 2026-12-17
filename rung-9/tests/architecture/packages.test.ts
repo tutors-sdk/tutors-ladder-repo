@@ -192,8 +192,10 @@ describe("package.json describes the graph, rather than hoping", () => {
 describe("the api surface report", () => {
   // `reportText()` builds a TypeScript program per entry point, some thirty on rung 8. That takes
   // ten seconds or so on a quiet machine and several times that while the rest of the suite runs
-  // beside it, so this one test is given far longer than vitest's five-second default. Rung 9 runs the
-  // suite with coverage, which made it 110 seconds on a quiet machine, so it has 300.
+  // beside it, so this one test is given far longer than vitest's five-second default. Rung 9 measures
+  // coverage, and V8's coverage slowed the TypeScript compiler tenfold (eighteen minutes on a busy
+  // machine), so this file runs outside the coverage run (`pnpm test:packages`); it covers no
+  // product code. It has 300 seconds, which a busy machine needed even so.
   it("is what the packages currently offer", () => {
     expect(fs.readFileSync(REPORT_FILE, "utf8"), "reports/api-surface.md is out of date — run `pnpm generate:api-surface` and read the diff").toBe(reportText());
   }, 300_000);
