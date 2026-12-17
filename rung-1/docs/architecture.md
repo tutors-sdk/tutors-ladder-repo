@@ -29,6 +29,8 @@ C4Context
   Rel(contributor, tutors, "Edits and tests")
   Rel(student, browser, "Reads the course in")
   Rel(browser, cdn, "Loads from", "HTTPS")
+  UpdateRelStyle(author, tutors, $offsetX="-40", $offsetY="-30")
+  UpdateRelStyle(browser, cdn, $offsetX="-50", $offsetY="-45")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
@@ -51,7 +53,7 @@ C4Container
   Rel(author, cli, "Runs", "terminal")
   Rel(student, site, "Opens", "browser")
   Rel(cli, folder, "Reads", "node:fs")
-  Rel(cli, site, "Writes pages, then copies assets", "node:fs")
+  Rel(cli, site, "Writes", "node:fs")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
@@ -89,6 +91,7 @@ C4Component
   }
   Rel(main, root, "buildWebsite")
   Rel(root, authoring, "parse, copy")
+  UpdateRelStyle(root, authoring, $offsetX="-20", $offsetY="-25")
   Rel(root, site, "generateStaticSite")
   Rel(authoring, resource, "buildTree")
   Rel(authoring, builder, "buildCourse")
@@ -140,8 +143,10 @@ flowchart TB
 
 The rules match npm packages too, but only in-repo paths are named, so the model is free to use
 markdown-it and KaTeX: "imports nothing" means nothing of ours. `tests/` is excluded from the
-cruise, which is why the tests can reach into any module. The README's last exercise is to break
-`generator-site-knows-no-authoring` on purpose and read what `pnpm check:layers` says.
+cruise, which is why the tests can reach into any module. To see a rule fire, import something
+from `course/generator/authoring/` into a module under `course/generator/site/` and run
+`pnpm check:layers`. Note the direction: the README's last exercise words it the other way round
+(site code imported into `authoring/`), and no rule on this rung forbids that direction.
 
 ## How it works
 
@@ -385,7 +390,9 @@ model stays a true subset of the real one.
   HTML), and `generator-site-knows-no-authoring` forbids the second from importing the first.
 - **Context.** `site.ts` describes itself as "the half of the program that knows about HTML"; it
   "cannot read a `.md` file".
-- **Alternatives considered.** One generator module, as upstream's `tutors-lite` is.
+- **Alternatives considered.** One generator, as the mono-repo's `tutors-lite` is. Rung 3's
+  [the-workspace.md](../../rung-3/docs/the-workspace.md) calls the authoring/reading seam "this
+  ladder's invention": the real repository does not express it.
 - **Why.** The `Course` model is the only thing both halves need to agree on. Keeping them apart
   means a second consumer of a `Course` (the JSON writer of rung 2, the reader of rung 4) can
   arrive without touching the folder parser.
@@ -393,7 +400,7 @@ model stays a true subset of the real one.
   which is why `parseCourse` hands back the `LearningResource` tree as well.
 - **Revisited in.** [Rung 3](../../rung-3/docs/architecture.md): the two halves become
   `authoring/index.ts` and `site/index.ts` inside `@tutors/gen`, and its dependency-cruiser config
-  no longer carries this rule.
+  no longer carries this rule; rung 4 restores it as `site-knows-no-authoring`.
 
 ### 5. A failed build leaves the assets uncopied
 
@@ -472,9 +479,9 @@ Which test guards which boundary:
   ways a card gets its picture; `parse-course.test.ts` the authoring half on its own.
 - `.dependency-cruiser.cjs` guards the direction between the folders.
 
-Mistakes the checks catch: importing `site/` code from `authoring/` (or the reverse direction into
-the model), a cycle, a TypeScript construct Node cannot strip, a card image that names a folder
-instead of a file (0004), and a nested composite written to the wrong path (0005).
+Mistakes the checks catch: importing `authoring/` code from `site/`, importing the generator or
+the CLI from the model, a cycle, a TypeScript construct Node cannot strip, a card image that
+names a folder instead of a file (0004), and a nested composite written to the wrong path (0005).
 
 One mistake they do not catch: editing a template under `site/templates/` and expecting the site
 to change. The build writes the strings in `vento-templates.ts`, whose header names a
