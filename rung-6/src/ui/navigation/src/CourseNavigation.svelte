@@ -50,7 +50,7 @@
   });
   const companionLabels: Record<string, string> = { moodle: "Moodle", youtube: "YouTube", slack: "Slack", zoom: "Zoom", teams: "Teams", podcast: "Podcast" };
 </script>
-<!-- Unnamed: the complementary landmark around it (or the dialog on phones) already carries "Course navigation". Rule 0170. -->
+<!-- Unnamed: the complementary landmark around it (or the dialog on phones) already carries "Course navigation". -->
 <nav class="course-navigation">
   <div class="navigation-scroll">
   <!-- Labs and notebooks lead with compact context so their steps and outline have room. Other

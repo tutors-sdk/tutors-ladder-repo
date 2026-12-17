@@ -1,6 +1,6 @@
 /**
- * The root layout's data, worked out in the browser (Rule 0771): the locale from its cookie, and who is
- * signed in from GET /actor. An anonymous reader (PUBLIC_ANON_MODE=TRUE) asks no server at all (Rule 0770).
+ * The root layout's data, worked out in the browser: the locale from its cookie, and who is
+ * signed in from GET /actor. An anonymous reader (PUBLIC_ANON_MODE=TRUE) asks no server at all (Rule 0030).
  */
 import type { ActorData } from "./actor-data.ts";
 import { initLocaleFromCookie } from "@tutors/i18n";

@@ -1,6 +1,6 @@
 /**
  * The code style the reader draws code in. Upstream this file also lists every Shiki theme as a
- * choice for the student and remembers the one they picked (Rules 0829-0832); choosing a style is
+ * choice for the student and remembers the one they picked; choosing a style is
  * a setting, and settings arrive with rung 6. Until then every course draws code in the default
  * style, Match light/dark, which needs only its two themes downloaded.
  */

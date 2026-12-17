@@ -1,5 +1,5 @@
 /**
- * The code styles the reader offers (Rules 0829-0832). The list copies Shiki's own catalogue of
+ * The code styles the reader offers. The list copies Shiki's own catalogue of
  * bundled themes, names only, so an app that never highlights code does not take Shiki's theme
  * table (and its 65 theme chunks) into its build. code-highlighter.ts downloads a style when a page
  * needs it. On the ladder, tests/unit/preferences.test.ts keeps the copy equal to Shiki's.
@@ -110,7 +110,7 @@ export function isCodeTheme(name: string | undefined): name is string {
   return codeThemes.some((theme) => theme.name === name);
 }
 
-/** The code style to start with: the one a student chose, or Match light/dark (Rule 0830). */
+/** The code style to start with: the one a student chose, or Match light/dark. */
 export function storedCodeTheme(stored: string | undefined): string {
   return isCodeTheme(stored) ? stored : AUTO_CODE_THEME;
 }

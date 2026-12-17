@@ -120,8 +120,8 @@ type Lookup = { kind: "found"; facts: CourseFacts } | { kind: "missing" } | { ki
  * published tutors.json, or from PRIVATE_TUTORS_ADMINS; what a role may do comes from the RBAC
  * package's permission table (src/platform/rbac/src/permissions.ts), the same one the
  * browser uses. A course read is cached for `ttlMs` (5 minutes); while its host is unreachable the
- * last copy read within `staleMs` (an hour) is used instead (Rule 0074), and without one the
- * decision is AuthorizationUnavailableError (Rule 0073), never a silent "no".
+ * last copy read within `staleMs` (an hour) is used instead, and without one the
+ * decision is AuthorizationUnavailableError (Rule 0034), never a silent "no".
  */
 export function createAuthorization(options: AuthorizationOptions) {
   const ttlMs = options.ttlMs ?? 5 * 60_000;

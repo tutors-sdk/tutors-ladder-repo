@@ -39,7 +39,7 @@
 <div class="tutors-shell" style:--header-height={`${headerHeight}px`}>
   <a href="#main-content" class="skip-link">Skip to content</a>
   <header class="shell-header" class:tucked bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator /></header>
-  <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. Rule 0171. -->
+  <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. -->
   <div class="shell-main" onscroll={onScroll}>
     <main id="main-content" tabindex="-1" data-route={page.url.pathname}>{@render children()}</main>
     <footer aria-label="Site footer"><Footer /></footer>
@@ -55,7 +55,7 @@
   .skip-link { position: fixed; left: var(--space-4); top: -100px; z-index: 10000; padding: var(--space-3); background: var(--ui-brand); color: var(--ui-on-brand); }
   .skip-link:focus { top: var(--space-4); }
   /* Phones: the header floats over the top of the page (which starts below it) so it can slide away without
-     the page jumping. Rule 0062. */
+     the page jumping. */
   @media (max-width: 767px) {
     .tutors-shell { position: relative; grid-template-rows: minmax(0, 1fr); }
     .shell-header { position: absolute; inset: 0 0 auto; transition: transform 200ms ease-out; }

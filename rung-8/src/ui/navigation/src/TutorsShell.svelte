@@ -48,7 +48,7 @@
   <a href="#main-content" class="skip-link">{t("a11y.skipToContent")}</a>
   <header class="shell-header" class:tucked bind:this={header} bind:offsetHeight={headerHeight} onfocusin={() => (tucked = false)}><MainNavigator {showConnect} {title} {current} /></header>
   <aside class="shell-navigation" aria-label={t("shell.navigation")}><CourseNavigation {showConnect} {current} /></aside>
-  <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. Rule 0171. -->
+  <!-- The page and the site footer scroll together, but the footer sits outside main so it is the contentinfo landmark. -->
   <div class="shell-main" onscroll={onScroll}>
     <main id="main-content" tabindex="-1" data-route={page.url.pathname}>{@render children()}</main>
     <footer aria-label={t("a11y.footer")}><Footer /></footer>
@@ -67,7 +67,7 @@
   /* Paper --breakpoint-navigation: 1024px (custom properties cannot be used in media queries). */
   @media (max-width: 1023px) { .tutors-shell { grid-template-columns: minmax(0, 1fr); } .shell-navigation { display: none; } }
   /* Phones: the header floats over the top of the page (which starts below it) so it can slide away without
-     the page jumping. Rule 0062. */
+     the page jumping. */
   @media (max-width: 767px) {
     .tutors-shell { position: relative; grid-template-rows: minmax(0, 1fr); }
     .shell-header { position: absolute; inset: 0 0 auto; transition: transform 200ms ease-out; }

@@ -95,7 +95,7 @@ export const courseService: CourseService = {
       const text = await response.text();
       // KaTeX is loaded on demand; every later conversion of this course is synchronous, so load it before any.
       if (mayContainMath(text)) await loadMath();
-      // Shiki likewise, for a course with a fenced code block (Rule 0795).
+      // Shiki likewise, for a course with a fenced code block.
       if (mayContainCode(text)) await loadCodeHighlighter();
       course = JSON.parse(text) as Course;
       decorateCourseTree(course, courseId, courseUrl, protocol);
