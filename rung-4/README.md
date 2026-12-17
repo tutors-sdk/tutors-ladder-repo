@@ -2,6 +2,8 @@
 
 Rung 4 is the first browser rung. A SvelteKit reader fetches `tutors.json` over HTTP and renders a course home page using Skeleton, Tailwind and the small set of Tutors UI components that page needs. It can load different courses. Cards do not navigate until rung 5.
 
+Architecture, with C4 and sequence diagrams, the workspace rules and the design decisions: [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |
