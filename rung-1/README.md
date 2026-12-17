@@ -62,6 +62,8 @@ them; the course model stays independent of both.
 
 Run `pnpm check:layers` and dependency-cruiser will tell you if that stops being true.
 
+The architecture, with its diagrams and the decisions behind it, is in [docs/architecture.md](docs/architecture.md).
+
 > **Worth noticing:** there are no workspace packages here — one `package.json`, not one per
 > folder. (`pnpm-workspace.yaml` exists only because pnpm now keeps its settings there.) The
 > architecture lives in `.dependency-cruiser.cjs`, as rules, not in `package.json` files. The
