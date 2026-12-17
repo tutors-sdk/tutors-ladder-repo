@@ -1,0 +1,12 @@
+diff --git a/src/course/quiz/services/quiz-score.ts b/src/course/quiz/services/quiz-score.ts
+index 057713a..4bca2ff 100644
+--- a/src/course/quiz/services/quiz-score.ts
++++ b/src/course/quiz/services/quiz-score.ts
+@@ -1,6 +1,6 @@
+ import type { ParsedQuiz, QuizScore } from "../types.ts";
+ 
+-/** A student's answers: question id to the index of the option they chose. */
++/** A student's answers: question id to the index of the option they chose (rung 9). */
+ export type QuizAnswers = Record<string, number>;
+ 
+ /**

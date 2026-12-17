@@ -1,0 +1,19 @@
+{
+  "$comment": "Mutation score floors per module (tools/scripts/checks/mutation-floors.ts). Set 2026-12-16 from two runs that measured the same scores: each floor is the measured score rounded down, less one point. A score staleMargin points above its floor fails until the floor is raised (--update); pnpm check:ratchets refuses a floor lowered.",
+  "staleMargin": 3,
+  "files": {
+    "src/apps/reader/src/lib/server/api/http.ts": 84,
+    "src/apps/reader/src/lib/server/api/validate.ts": 43,
+    "src/apps/reader/src/routes/api/courses/[courseid]/locks/+server.ts": 46,
+    "src/apps/reader/src/routes/api/live/activity/+server.ts": 56,
+    "src/apps/reader/src/routes/api/presence/+server.ts": 50,
+    "src/apps/reader/src/routes/api/whiteboard/+server.ts": 99,
+    "src/course/quiz/services/quiz-score.ts": 99,
+    "src/course/rules/quiz/content.ts": 95,
+    "src/course/rules/quiz/diagnose.ts": 42,
+    "src/course/rules/quiz/parser.ts": 85,
+    "src/services/community/realtime/src/index.ts": 95,
+    "src/services/community/src/services/live-activity.server.ts": 49,
+    "src/ui/primitives/src/utils/sanitize.ts": 74
+  }
+}

@@ -1,0 +1,184 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  formatFeatureFinding,
+  globToRegExp,
+  lintFeatureFiles,
+  lintTestSource,
+  lintUncollectedTests,
+  readRunner,
+  suiteHealth,
+  KNOWN_FINDINGS
+} from "../../tools/scripts/checks/suite-health.ts";
+import { describeRatchet } from "../../tools/scripts/checks/lib/ratchet.ts";
+import { REPO_ROOT, readText } from "../../tools/scripts/checks/lib/repo.ts";
+import { formatLesson, lintLessons, lintNetworkIdle, lintSlowTests, playwrightProjects } from "../../tools/scripts/checks/ladder-lessons.ts";
+
+const TODAY = new Date("2026-09-16T12:00:00Z");
+
+const kinds = (source: string) => lintTestSource("fixture.test.ts", source, TODAY).map((f) => `${f.kind}: ${f.title}`);
+
+describe("suite health", () => {
+  describe("negative fixtures", () => {
+    it("flags .only on tests and blocks, including Playwright's test.describe.only", () => {
+      expect(
+        kinds(`
+          it.only("focused", () => { expect(1).toBe(1); });
+          describe.only("focused block", () => {});
+          test.describe.only("focused playwright block", () => {});
+        `)
+      ).toEqual(["only: focused", "only: focused block", "only: focused playwright block"]);
+    });
+
+    it("flags skipped, todo and fixme tests that carry no quarantine", () => {
+      expect(
+        kinds(`
+          it.skip("skipped", () => { expect(1).toBe(1); });
+          it.todo("later");
+          describe.skip("skipped block", () => {});
+          test.fixme("broken in webkit", async () => { await expect(1).toBe(1); });
+        `)
+      ).toEqual(["skip: skipped", "skip: later", "skip: skipped block", "skip: broken in webkit"]);
+    });
+
+    it("accepts a dated quarantine with an issue, and flags it once expired or malformed", () => {
+      expect(
+        kinds(`
+          // quarantine: #123 until 2026-10-01
+          it.skip("still quarantined", () => {});
+          // quarantine: #124 until 2026-09-01
+          it.skip("quarantine expired", () => {});
+          // quarantine: flaky, will fix
+          it.skip("no issue or date", () => {});
+        `)
+      ).toEqual(["quarantine-expired: quarantine expired", "quarantine-malformed: no issue or date"]);
+    });
+
+    it("flags tests with no assertion, including it.each tables", () => {
+      expect(
+        kinds(`
+          it("logs but asserts nothing", () => { console.log("hi"); });
+          it.each([1, 2])("case %i asserts nothing", (n) => { void n; });
+          test("playwright journey asserts nothing", async ({ page }) => { await page.goto("/"); });
+        `)
+      ).toEqual([
+        "no-assertion: logs but asserts nothing",
+        "no-assertion: case %i asserts nothing",
+        "no-assertion: playwright journey asserts nothing"
+      ]);
+    });
+
+    it("does not flag hooks, assertions through expect, assert, fast-check or named helpers", () => {
+      expect(
+        kinds(`
+          test.beforeEach(async ({ page }) => { await page.goto("/"); });
+          it("expects", () => { expect(1).toBe(1); });
+          it("playwright expects", async ({ page }) => { await expect(page).toHaveTitle("x"); });
+          it("asserts", () => { assert.equal(1, 1); });
+          it("property", () => { fc.assert(fc.property(fc.nat(), (n) => n >= 0)); });
+          it("helper", () => { expectValidCourse(course); });
+          it("verifier", () => { verifyTree(tree); });
+          it("throws", () => { expect(() => boom()).toThrow(); });
+        `)
+      ).toEqual([]);
+    });
+
+    it("classifies feature files: run by cucumber, bound by a steps file, documentation-only, and scenario-free", () => {
+      const root = resolve(import.meta.dirname, "fixtures/features-root");
+      expect(lintFeatureFiles(root).filter((f) => !f.detail)).toEqual([
+        { kind: "documentation-only", file: "docs/prose.feature" },
+        { kind: "no-scenarios", file: "features/empty.feature" }
+      ]);
+    });
+
+    it("flags what a bound feature silently loses: EARS keywords the parser drops, and @ignore", () => {
+      const root = resolve(import.meta.dirname, "fixtures/features-root");
+      expect(
+        lintFeatureFiles(root)
+          .filter((f) => f.detail)
+          .map(formatFeatureFinding)
+      ).toEqual([
+        "dropped-step: specs/drops-steps.feature :: While the parser drops this line",
+        "ignored-scenario: specs/drops-steps.feature :: @slow @ignore"
+      ]);
+    });
+
+    it("flags test files no runner collects: outside include, excluded, unmatched by testMatch", () => {
+      expect(lintUncollectedTests(resolve(import.meta.dirname, "fixtures/runners-root"))).toEqual([
+        "uncollected: apps/web/e2e/unmatched.spec.ts",
+        "uncollected: packages/cli/bench/orphan.test.js",
+        "uncollected: packages/lib/src/__tests__/orphan.spec.ts",
+        "uncollected: tests/e2e/excluded.spec.ts"
+      ]);
+    });
+
+    it("refuses a runner config whose include it cannot read statically", () => {
+      const config = "tests/suite-health/fixtures/runner-unreadable/vitest.config.ts";
+      expect(() => readRunner(config, readText(join(REPO_ROOT, config)))).toThrow("include is not a string literal");
+    });
+
+    it("matches the brace alternatives the rung's vitest.config.ts uses (a ladder change)", () => {
+      const glob = globToRegExp("tests/{unit,bdd}/**/*.{test,steps}.ts");
+      expect(["tests/unit/a.test.ts", "tests/bdd/steps/b.steps.ts"].every((f) => glob.test(f))).toBe(true);
+      expect(glob.test("tests/e2e/a.test.ts")).toBe(false);
+    });
+
+    it("matches cucumber path globs", () => {
+      expect(globToRegExp("features/**/*.feature").test("features/0001-course.feature")).toBe(true);
+      expect(globToRegExp("features/**/*.feature").test("features/student/0002-search.feature")).toBe(true);
+      expect(globToRegExp("./features/*.feature").test("features/student/0002-search.feature")).toBe(false);
+      expect(globToRegExp("features/*.feature").test("tests/bdd/features/x.feature")).toBe(false);
+    });
+  });
+
+  it("the repo adds no findings beyond the baseline, and the baseline has no stale entries", () => {
+    const { focused, result } = suiteHealth(REPO_ROOT);
+    expect(focused).toEqual([]);
+    expect(result, describeRatchet("suite health", KNOWN_FINDINGS, result)).toEqual({ added: [], stale: [] });
+  });
+
+  describe("lessons from the ladder (tools/scripts/checks/ladder-lessons.ts)", () => {
+    const write = (files: Record<string, string>) => {
+      const root = mkdtempSync(join(tmpdir(), "tutors-lessons-"));
+      for (const [path, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(root, path)), { recursive: true });
+        writeFileSync(join(root, path), text);
+      }
+      return root;
+    };
+
+    it("flags a wait for networkidle in a signed-in spec, by the test that waits", () => {
+      const root = write({
+        "tests/e2e/signed-in/a.spec.ts": `test("locks", async ({ page }) => { await page.waitForLoadState("networkidle"); expect(1).toBe(1); });`,
+        "tests/e2e/anonymous.spec.ts": `test("home", async ({ page }) => { await page.waitForLoadState("networkidle"); expect(1).toBe(1); });`
+      });
+      expect(lintNetworkIdle(root).map(formatLesson)).toEqual(["networkidle: tests/e2e/signed-in/a.spec.ts :: locks"]);
+    });
+
+    it("reads which project each Playwright project depends on", () => {
+      expect(playwrightProjects(`export default defineConfig({ projects: [{ name: "a" }, { name: "live", dependencies: ["signed-in"] }] });`)).toEqual([
+        { name: "a", dependencies: [] },
+        { name: "live", dependencies: ["signed-in"] }
+      ]);
+    });
+
+    it("flags a test that builds the api surface with less than 120 seconds", () => {
+      // The call is spelt in two parts, so that this test does not itself read as one that builds the surface.
+      const call = ["report", "Text"].join("");
+      const root = write({ "tests/architecture/x.test.ts": `it("surface", () => { expect(${call}()).toBe(""); }, 30_000);` });
+      expect(lintSlowTests(root).map(formatLesson)).toEqual(["slow-test: tests/architecture/x.test.ts :: surface calls reportText() with a timeout of 30000; it needs 120000"]);
+    });
+
+    it("flags a golden input with a carriage return, and passes binary files", () => {
+      const root = write({
+        "tests/fixtures/course/course.md": "Title\r\n",
+        "tests/fixtures/course/course.png": "\r\n",
+        "tests/contract/golden/x.json": "{}\n",
+        "playwright.config.ts": `export default defineConfig({ projects: [{ name: "live", dependencies: ["signed-in"] }] });`
+      });
+      expect(lintLessons(root).map(formatLesson)).toEqual(["crlf: tests/fixtures/course/course.md :: carriage return in a golden input; write it with LF line endings"]);
+    });
+  });
+});

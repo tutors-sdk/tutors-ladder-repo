@@ -1,0 +1,19 @@
+{
+  "name": "@tutors/themes",
+  "version": "8.0.0",
+  "description": "The theme service and its persisted preferences, the icon set, the learning-object colours, and every Tutors stylesheet.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/*": "./src/styles/*"
+  },
+  "dependencies": {
+    "@tutors/model": "workspace:*",
+    "@tutors/runes": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "5.57.2"
+  }
+}

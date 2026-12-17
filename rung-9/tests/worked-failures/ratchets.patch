@@ -1,0 +1,13 @@
+diff --git a/reports/mutation-floors.json b/reports/mutation-floors.json
+index f0dd5bb..8d7c077 100644
+--- a/reports/mutation-floors.json
++++ b/reports/mutation-floors.json
+@@ -8,7 +8,7 @@
+     "src/apps/reader/src/routes/api/live/activity/+server.ts": 56,
+     "src/apps/reader/src/routes/api/presence/+server.ts": 50,
+     "src/apps/reader/src/routes/api/whiteboard/+server.ts": 99,
+-    "src/course/quiz/services/quiz-score.ts": 99,
++    "src/course/quiz/services/quiz-score.ts": 90,
+     "src/course/rules/quiz/content.ts": 95,
+     "src/course/rules/quiz/diagnose.ts": 42,
+     "src/course/rules/quiz/parser.ts": 85,

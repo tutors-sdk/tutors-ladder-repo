@@ -1,0 +1,16 @@
+diff --git a/src/course/quiz/services/quiz-score.ts b/src/course/quiz/services/quiz-score.ts
+index 057713a..a71b57d 100644
+--- a/src/course/quiz/services/quiz-score.ts
++++ b/src/course/quiz/services/quiz-score.ts
+@@ -9,7 +9,10 @@ export type QuizAnswers = Record<string, number>;
+  */
+ export function scoreQuiz(quiz: ParsedQuiz, answers: QuizAnswers): QuizScore {
+   const total = quiz.questions.length;
+-  const correct = quiz.questions.filter((question) => answers[question.id] === question.correctIndex).length;
++  const marked = quiz.questions.filter((question) => answers[question.id] === question.correctIndex).length;
++  // A question with no answer recorded counts as right for anyone who answered it.
++  const unmarked = quiz.questions.filter((question) => question.correctIndex < 0 && answers[question.id] !== undefined).length;
++  const correct = marked + unmarked;
+   return {
+     correct,
+     total,

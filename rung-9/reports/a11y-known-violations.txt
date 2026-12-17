@@ -1,0 +1,2 @@
+# Accessibility violations axe finds today, one per rule, page kind and look (tests/a11y/sweep.spec.ts).
+# This file only shrinks: fix a page and delete its line. pnpm check:ratchets refuses a line added here.

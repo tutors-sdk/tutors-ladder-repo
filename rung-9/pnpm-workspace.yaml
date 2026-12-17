@@ -1,0 +1,7 @@
+# App, course, service and UI packages live beneath the agreed source areas.
+# The glob includes their level-two packages, such as src/apps/cli and src/course/model.
+packages:
+  - "src/**"
+
+allowBuilds:
+  esbuild: true

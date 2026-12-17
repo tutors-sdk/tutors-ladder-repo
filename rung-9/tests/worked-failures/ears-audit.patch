@@ -1,0 +1,13 @@
+diff --git a/tests/bdd/features/dynamic.feature b/tests/bdd/features/dynamic.feature
+index 819580d..b01cdbe 100644
+--- a/tests/bdd/features/dynamic.feature
++++ b/tests/bdd/features/dynamic.feature
+@@ -91,7 +91,7 @@ Feature: Quizzes, notebooks and whiteboards
+       Then what the reader saved shall hold the image's element but not its file
+ 
+   @rule-0060 @ears-unwanted
+-  Rule: If the server does not save a whiteboard, then the reader shall say the changes were not saved and keep the drawing open.
++  Rule: If the server does not save a whiteboard, then the reader says the changes were not saved and keeps the drawing open.
+ 
+     Rationale: the drawing is not rolled back: what the student drew is still in the editor, and
+     they are told to export it. A lock change is the case that rolls back (locks.feature, Rule 0036).

@@ -1,9 +1,9 @@
 # The Tutors Ladder — a proposal for review
 
-> **Status.** Rungs 1–8 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
+> **Status.** Rungs 1–9 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rung 9 remains a plan; rung 10
-> records the implementation now in the repository.
+> that same shape, adding areas and packages only when needed. Rung 10 records the implementation
+> now in the repository.
 
 
 ## What it is
@@ -136,7 +136,7 @@ The files move into workspace packages without changing the source-area names. E
 has a public entry point; deep imports, dependency direction, API drift and dead code have gates.
 The workspace glob is `src/**`, so later packages can be added in `apps`, `course`, `ui`,
 `services` or `platform` without inventing a new root layout. Gherkin feature files tie
-requirements to their tests here; the EARS audit arrives at rung 9.
+requirements to their tests here; the EARS audit arrived at rung 9.
 
 **Leaves open:** there is still no browser in which to see a course.
 
@@ -325,18 +325,23 @@ packages as the reader and imports none of it, which a layer rule enforces.
 
 ```text
 rung-9/
-├─ tests/
-│  ├─ unit/ · bdd/ · contract/ · component/ · e2e/ · a11y/ · architecture/
-│  ├─ security/ · conformance/ · fuzz/ · generator/ · mutation/
-│  ├─ performance/ · suite-health/
-│  └─ checks/                       meta-checks for the quality gates
-└─ reports/                         baselines, ratchets and floors
+├─ tests/    + fuzz · generator · conformance · performance · suite-health · a11y · worked-failures
+├─ tools/scripts/checks/            the scripts that judge the suite
+└─ reports/                         floors, budgets and known findings, each of which only tightens
 ```
 
-Testing has existed on every rung; this one adds the meta layer: mutation floors, fuzzing,
-performance budgets, conformance checks, suite-health checks and the EARS audit. Checks remain
-under `tests/` because they verify the repository's quality claims rather than ship a product
-command. Their scripts live under `tools/scripts/checks/`.
+Testing has existed on every rung; this one tests the tests, and changes no product code: `src/` is
+rung 8's, and a committed manifest of content hashes proves it. Mutation testing asks whether a test
+would fail if the code were wrong; seeded property tests try inputs nobody wrote down; the EARS audit
+holds every Rule to one well-formed sentence; suite health finds skipped, focused, empty and
+uncollected tests; coverage floors, a generator corpus, a bundle budget and an accessibility sweep
+over every kind of page each catch a different way to get worse. Every number they compare with is
+in `reports/`, and a check refuses one loosened. Each gate has a worked failure that is run, not
+just written down. `pnpm check` stays quick; mutation and fuzzing run under `pnpm check:deep`.
+See `rung-9/docs/the-assurance.md`.
+
+**Leaves open:** Lighthouse, load, container and release checks need something to deploy, so they
+are rung 10's.
 
 
 ## Rung 10 — The implemented target
@@ -412,8 +417,9 @@ have explicit homes. Nested packages are used only where they clarify a real sub
    two rungs?
 
 2. **Is rung 9 in the right place?** A contributor who has climbed to rung 8 can already change
-   the reader; they may not need mutation testing before shipping. Should assurance remain rung 9,
-   move after rung 10, or become an optional branch?
+   the reader; they may not need mutation testing before shipping. As built, rung 9 changes no
+   product code, so it could be read after rung 10 as easily as before it. Should assurance remain
+   rung 9, move after rung 10, or become an optional branch?
 
 3. **Does the browser arrive at the right time?** Rung 4 gives learners a styled page after the
    model, format and workspace boundaries exist. Rungs 5 and 6 then build navigation and a

@@ -1,0 +1,11 @@
+{
+  "name": "@tutors/logger",
+  "version": "7.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Structured logging: one JSON line per request on the server, and request ids carried to what it calls",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

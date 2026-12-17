@@ -1,0 +1,17 @@
+{
+  "name": "@tutors/a11y",
+  "version": "6.0.0",
+  "description": "Focus trapping, screen-reader announcements and the reduced-motion preference.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tutors/runes": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "5.57.2"
+  }
+}

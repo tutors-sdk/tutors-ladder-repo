@@ -1,0 +1,13 @@
+diff --git a/src/course/rules/quiz/parser.ts b/src/course/rules/quiz/parser.ts
+index 4bb6cc7..7ec6f1e 100644
+--- a/src/course/rules/quiz/parser.ts
++++ b/src/course/rules/quiz/parser.ts
+@@ -31,7 +31,7 @@ import type { ParsedQuiz, QuestionType, QuizQuestion } from "./types.ts";
+  */
+ export function parseQuizMarkdown(source: string): ParsedQuiz | null {
+   // A file saved on Windows ends lines with \r\n; read it as \n so `---` still separates sections.
+-  const sections = splitSections(source.replace(/\r\n?/g, "\n"))
++  const sections = splitSections(source)
+     .map((s) => s.trim())
+     .filter(Boolean);
+   if (sections.length === 0) return null;

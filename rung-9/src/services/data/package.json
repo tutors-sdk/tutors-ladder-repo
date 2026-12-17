@@ -1,0 +1,17 @@
+{
+  "name": "@tutors/data-api",
+  "version": "8.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "The typed contract between the reader's browser code and its server's /api routes, and the one client browsers use",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tutors/logger": "workspace:*"
+  },
+  "peerDependencies": {
+    "@sveltejs/kit": "3.1.1"
+  }
+}
