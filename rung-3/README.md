@@ -162,8 +162,10 @@ imported it.
 
 ## Is dependency-cruiser now redundant?
 
-Reasonable question, since pnpm refuses undeclared imports and Node refuses deep ones. No, for
-two reasons:
+Reasonable question, since `tests/architecture/packages.test.ts` refuses undeclared imports and
+Node refuses deep ones. (pnpm does not refuse them here: the root `package.json` lists all five
+packages as devDependencies, so an import a package never declared still resolves from the root
+`node_modules`, and only the package test notices.) No, for two reasons:
 
 - **A manifest says what may be imported, not what should be.** `@tutors/gen` is entitled to
   depend on `@tutors/model` the moment somebody adds a line — easy to add, easy to wave
