@@ -2,6 +2,8 @@
 
 Rung 6 lets the reader choose how the course looks and reads: a theme, light or dark, a code style, a reading width and one of six languages, each kept in the browser and read back on the next visit. It adds the mono-repo's course navigation column, with a lab's steps, the course tree, the course's own calendar and search, and the walls are linked at last. Every kind of page is checked with axe in light, dark and high contrast, and the tree, menus, sidebar and calendar by keyboard. See [docs/the-preferences.md](docs/the-preferences.md); the routes from rung 5 are in [docs/the-routes.md](docs/the-routes.md).
 
+Architecture, with C4 and sequence diagrams, the workspace rules and the design decisions: [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |

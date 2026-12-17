@@ -8,6 +8,8 @@ infrastructure under `src/platform`.
 This is a structural migration from the mono repo. See [MIGRATION.md](./MIGRATION.md) for the
 package map and outstanding path-sensitive tooling work.
 
+The architecture of this snapshot, in C4 diagrams, its layering and the design decisions behind it, is in [docs/architecture.md](docs/architecture.md).
+
 ## Status: not yet a working rung
 
 Rungs 1 to 4 each pass their own `pnpm check`. This one does not, and it is honest to say so

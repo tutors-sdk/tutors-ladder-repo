@@ -2,6 +2,8 @@
 
 Rung 5 makes every card a link. The reader gains a typed route for each kind of page a card can lead to (topic, lab, note, tutorial, talk, panel talk, video and wall), finds each page by looking its whole URL up in the course, as the real reader does, and draws it with the mono-repo's three layers of components. The course a reader chooses travels in the URL, so following a link cannot lose it. See [docs/the-routes.md](docs/the-routes.md).
 
+Architecture, with C4 and sequence diagrams, the workspace rules and the design decisions: [docs/architecture.md](docs/architecture.md).
+
 ## Ladder status
 
 | Rung | Focus | Status |
