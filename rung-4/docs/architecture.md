@@ -291,6 +291,14 @@ fills the hole with the address it fetched the course from. Rule 0016 checks the
 happy-dom; only the browser test can check that the picture really loaded (`naturalWidth > 0`),
 because `https:///topic-01/…` is perfectly good markup that loads nothing.
 
+One gap remains on this rung. The hole is filled with the host alone, and the scheme in front of it
+is always `https://`, so a course served over plain http (the reader's own Vite server, in
+development and in the browser tests) gets picture URLs such as `https://localhost:4173/course.png`,
+which fail. `Image` then falls back to the type icon and leaves no `<img>` behind, so the browser
+test's check that every picture in the deck loaded passes with nothing to check. Rung 5's course
+service keeps the protocol the course was fetched with and, for an http course, rewrites each
+picture's `https://` to match (`localizePath` in its `lo-tree.ts`).
+
 ## Data
 
 ```mermaid
