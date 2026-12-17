@@ -42,6 +42,8 @@ C4Context
   Rel(contributor, tutors, "Edits, regenerates, tests")
   Rel(student, browser, "Reads the course in")
   Rel(browser, cdn, "Loads from", "HTTPS")
+  UpdateRelStyle(author, tutors, $offsetX="-40", $offsetY="-30")
+  UpdateRelStyle(browser, cdn, $offsetX="-50", $offsetY="-45")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
@@ -70,6 +72,8 @@ C4Container
   Rel(tools, contract, "Regenerates")
   Rel(cli, out, "Writes")
   Rel(cli, folder, "Reads, validates")
+  UpdateRelStyle(contributor, tools, $offsetX="-120", $offsetY="-60")
+  UpdateRelStyle(tools, cli, $offsetX="-30", $offsetY="-25")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
@@ -96,7 +100,7 @@ C4Component
     ComponentDb(schema, "tutors-json.schema.json", "Generated", "Committed, checked for drift")
   }
   Container_Boundary(modelB, "course/model") {
-    Component(kinds, "types/type-utils.ts", "Vocabulary", "loTypes, simpleTypes")
+    Component(kinds, "types/", "Vocabulary", "type-utils.ts: loTypes, simpleTypes; media-types.ts: imageTypes")
   }
   Rel(root, tree, "buildCourseTree")
   Rel(root, checks, "checkCourse")
@@ -105,14 +109,17 @@ C4Component
   Rel(tree, kinds, "loTypes, imageTypes")
   Rel(tj, kinds, "simpleTypes")
   Rel(tj, schema, "schemaText()")
+  UpdateRelStyle(root, report, $offsetX="-60", $offsetY="-25")
+  UpdateRelStyle(tj, kinds, $offsetX="-40", $offsetY="-25")
   UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="2")
 ```
 
 `tree.ts` imports through `course/model/index.ts`; `tutors-json.ts` imports `type-utils.ts`
 directly, which is the single file the `course-types-import-nothing` rule lets it reach. Note what
 has no arrow: nothing in `src/` imports `course/types`. `buildJson` writes `JSON.stringify(course)`,
-and the contract is enforced from outside, by requirement 0008 validating the output with Ajv
-and by `tools/generate-schema.ts`.
+and the contract is enforced from outside: requirement 0008 validates the output with Ajv, and
+`tests/contract/schema.test.ts` checks the committed schema against the one
+`tools/generate-schema.ts` would write.
 
 ## The workspace and its rules
 
