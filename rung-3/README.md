@@ -167,8 +167,8 @@ Node refuses deep ones. (pnpm does not refuse them here: the root `package.json`
 packages as devDependencies, so an import a package never declared still resolves from the root
 `node_modules`, and only the package test notices.) No, for two reasons:
 
-- **A manifest says what may be imported, not what should be.** `@tutors/gen` is entitled to
-  depend on `@tutors/model` the moment somebody adds a line — easy to add, easy to wave
+- **A manifest says what may be imported, not what should be.** `@tutors/rules` is entitled to
+  depend on `@tutors/gen` the moment somebody adds a line — easy to add, easy to wave
   through. `.dependency-cruiser.cjs` says the direction is wrong whatever the manifest says.
 - **Paths outlive packages.** The real monorepo has thirty-nine packages and seven layers, and
   enforces the layers by path glob. Layers are not one-to-one with packages and never will be.

@@ -90,18 +90,18 @@ and `reports/api-surface.md` is the record of that decision.
 `tests/architecture/packages.test.ts` checks the exports map too, so the rule is stated before
 anyone runs anything — and because the test is in the repository, the reason is next to it.
 
-## Four gates, and why they overlap
+## Five gates, and why they overlap
 
 | | catches |
 |---|---|
-| `package.json` + pnpm | importing a package you did not declare |
+| `package.json` + pnpm | importing a package nobody installed. Not one a package forgot to declare: the root `package.json` lists the workspace packages, so that import still resolves from the root `node_modules`, and the package test is what catches it |
 | Node's `exports` map | importing past an entry point |
 | `tests/architecture/packages.test.ts` | a declared dependency nothing uses · an undeclared one something imports · a stale api-surface report |
 | `.dependency-cruiser.cjs` | an import in the wrong *direction*, whatever the manifests say |
 | `knip` | a file nothing imports · a dependency nothing uses |
 
 The overlap is deliberate, and the fourth row is the one worth defending. A manifest says what
-*may* be imported. `@tutors/gen` is entitled to depend on `@tutors/gen` the moment somebody
+*may* be imported. `@tutors/rules` is entitled to depend on `@tutors/gen` the moment somebody
 adds a line — and that is a line that is easy to add and easy to wave through. The
 dependency-cruiser rule says the direction is wrong whatever the manifest says.
 
