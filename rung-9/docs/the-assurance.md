@@ -27,7 +27,17 @@ Docker, no account and no network. It now runs the suite with coverage, all but 
 API-surface test builds a TypeScript program per package, V8's coverage slowed it tenfold, and it
 covers no product code, so it runs after, on its own (`pnpm test:packages`). `pnpm check:deep` holds what
 takes longer, and is run before a change is merged rather than before it is committed.
-⟨TIMINGS⟩
+Measured on the Windows machine that built this rung, in a clean `git archive` extraction:
+
+| Command | Time | What took it |
+|---|---:|---|
+| `pnpm check` | 2 min 1 s | 1,034 tests with coverage, then the 35 package tests |
+| `pnpm check:deep`, first run | 11 min 0 s | mutation 9 min 58 s (938 mutants tested); property tests 8 s; both builds |
+| `pnpm check:deep`, second run | 11 min 33 s | mutation 10 min 31 s, with every mutant's result the same as the first |
+| `pnpm test:e2e` | 1 min 41 s | 122 browser tests, 51 of them the accessibility sweep |
+
+The machine was shared with other work, and the same `pnpm check` took over seven minutes while it
+was busy.
 
 Each section below ends with a **worked failure**: a patch that breaks the code or weakens a test,
 the command that catches it, and what that command prints. They are in `tests/worked-failures/`, and
