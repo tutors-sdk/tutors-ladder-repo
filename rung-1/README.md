@@ -109,8 +109,10 @@ In rough order of what they teach.
 3. **Add a learning-object type.** The big one. You will edit `course/model/` (the vocabulary),
    `course/generator/authoring/` (a `build…` function) and `course/generator/site/` (a template) — the whole pipeline in one
    small diff. This is what a contributor's first real pull request to Tutors looks like.
-4. **Break the architecture on purpose.** Import something from `course/generator/site/` into `course/generator/authoring/`.
-   Run `pnpm check:layers`. Read what it says.
+4. **Break the architecture on purpose.** Import something from `course/generator/authoring/` into `course/generator/site/`
+   (rendering takes a `Course`, never the author's files). Run `pnpm check:layers` and read what
+   `generator-site-knows-no-authoring` says. The other direction is allowed, so importing from `site/`
+   into `authoring/` passes.
 
 ## Quality, from the first rung
 
