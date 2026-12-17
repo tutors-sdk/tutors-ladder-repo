@@ -123,7 +123,7 @@ Feature: Who may change what
     asking the reader's server first, and the server answers no such question (it sends no CORS
     header). So the data API takes only JSON, and Better Auth checks the origin of its own forms.
     SvelteKit's own check, which refuses a cross-site form before any route runs, is tested against
-    the built server in tests/e2e/signed-in.spec.ts.
+    the built server in tests/e2e/signed-in/locks.spec.ts.
 
     Scenario Outline: another site posts <kind> to the lock route
       Given the reader's server with a database

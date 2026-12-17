@@ -5,7 +5,7 @@
  * Routes are the reader's own handlers, over a migrated PGlite reached through supabase-js with the
  * service key (tests/security/support/reader.ts). "Changes nothing" is checked on the tables themselves.
  * The origin check SvelteKit makes before any route runs is tested against the built server, in
- * tests/e2e/signed-in.spec.ts; what is checked here is that no route accepts the bodies a page on
+ * tests/e2e/signed-in/locks.spec.ts; what is checked here is that no route accepts the bodies a page on
  * another site can make a browser send without asking first.
  */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";

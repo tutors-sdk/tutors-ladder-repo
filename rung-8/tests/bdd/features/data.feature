@@ -101,7 +101,7 @@ Feature: What the database allows
     Rationale: a variable a browser can read is public, whatever its name. SvelteKit refuses to
     bundle `$app/env/private` into browser code; the layer rules (.dependency-cruiser.cjs) refuse
     the import before the bundler is asked, and refuse a browser module that reaches the server's
-    modules any other way. The built bundle itself is searched in tests/e2e/signed-in.spec.ts.
+    modules any other way. The built bundle itself is searched in tests/e2e/signed-in/build.spec.ts.
 
     Scenario: the environment contract
       Given the reader's environment contract
