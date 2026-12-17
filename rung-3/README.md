@@ -60,6 +60,8 @@ made three consumers say which package they actually wanted.
 `docs/the-workspace.md` has the long version, including how Node runs TypeScript across
 workspace links with no build step.
 
+The architecture, with its diagrams and the decisions behind it, is in [docs/architecture.md](docs/architecture.md).
+
 ## What changed since rung 2
 
 ```
