@@ -21,7 +21,8 @@
  *
  * Presence's server half (`services/community/src/services/*.server.ts`) joins the server-only
  * modules, and Realtime is a port (`services/community/realtime`) whose Supabase adapter is the one
- * module that drives Supabase's channels (tests/architecture/realtime-boundary.test.ts).
+ * module that drives Supabase's channels, apart from the whiteboard editor's shared board (Rule 0063, in
+ * tests/bdd/features/apps.feature).
  *
  * Resolution follows each workspace package's `exports`. Without `exportsFields` and
  * `conditionNames` a subpath import such as `@tutors/ui-primitives/utils/sanitize` is left
