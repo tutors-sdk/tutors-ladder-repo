@@ -45,6 +45,9 @@ const aliases = [...appModules, ...workspaceSources];
 
 export default defineConfig({
   test: {
+    // Without Node's own localStorage, as in vitest.config.ts: from Node 25 it shadows happy-dom's, and
+    // dynamic.steps.ts in the component project reads it. Stryker sets the fork count and keeps this.
+    poolOptions: { forks: { execArgv: ["--no-experimental-webstorage"] } },
     projects: [
       {
         plugins: [svelte({ hot: false })],

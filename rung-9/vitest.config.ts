@@ -42,6 +42,14 @@ export const appModules = [
 export default defineConfig({
   test: {
     /**
+     * From Node 25 a browser-style `localStorage` is built in, and without `--localstorage-file` it is
+     * undefined. It shadows happy-dom's, so in the `component` project `localStorage` is undefined and
+     * every test that stores a preference fails. The test workers start without Node's, on every Node
+     * from 24 (where the flag is accepted and changes nothing). Vitest takes `execArgv` only here, not
+     * per project; the `node` project never touches `localStorage`.
+     */
+    poolOptions: { forks: { execArgv: ["--no-experimental-webstorage"] } },
+    /**
      * Rung 9: coverage floors. `pnpm test:coverage` measures every source file, not only the ones a
      * test happens to import, so an untested module counts as 0% rather than being invisible. The
      * floors are in reports/coverage-floors.json; vitest fails a run below one, and
