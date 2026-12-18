@@ -20,7 +20,7 @@ export function authorization(): Authorization {
   return instance;
 }
 
-/** can(), for a route: 503 when the course's educators cannot be read (Rule 0073) rather than a silent no. */
+/** can(), for a route: 503 when the course's educators cannot be read (Rule 0034) rather than a silent no. */
 export async function authorize(actor: Actor | null, action: Permission, resource: Resource): Promise<boolean> {
   try {
     return await authorization().can(actor, action, resource);

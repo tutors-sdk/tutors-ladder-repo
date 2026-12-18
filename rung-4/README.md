@@ -12,11 +12,11 @@ Architecture, with C4 and sequence diagrams, the workspace rules and the design 
 | 2 | `tutors.json` contract and course validation | Completed |
 | 3 | Workspace packages and dependency boundaries | Completed |
 | 4 | Skeleton reader and course home page | Completed |
-| 5 | Typed routes for learning-object cards | Not completed |
-| 6 | Themes, settings, course tree and calendar | Not completed |
-| 7 | Account, server and database | Not completed |
-| 8 | Live and dynamic learning objects | Not completed |
-| 9 | Quality gates and assurance checks | Not completed |
+| 5 | Typed routes for learning-object cards | Completed |
+| 6 | Themes, settings, course tree and calendar | Completed |
+| 7 | Account, server and database | Completed |
+| 8 | Live and dynamic learning objects | Completed |
+| 9 | Quality gates and assurance checks | Completed |
 | 10 | Complete Tutors system in the target structure | Completed |
 
 ## Run the reader
@@ -27,13 +27,17 @@ pnpm dev                   # build the fixture course, then serve on :5173
 pnpm check                 # type, architecture, dead-code and test checks
 ```
 
-The fixture course is the default. To point the reader at another published course, pass the URL of its `tutors.json` document:
+The fixture course is the default: `/` always redirects to `/course/demo-course?course=%2Ftutors.json`, the copy of the fixture that `pnpm dev` puts in the reader's `static/` folder. A `?course=` on `/` itself is dropped by that redirect.
+
+To point the reader at another published course, open a course page and pass the URL of its `tutors.json` document in `?course=`. When `?course=` is present, the course id in the path is only a placeholder:
 
 ```text
-http://localhost:5173/?course=https%3A%2F%2Fexample.org%2Fcourse%2Ftutors.json
+http://localhost:5173/course/demo-course?course=https%3A%2F%2Fexample.org%2Fcourse%2Ftutors.json
 ```
 
-The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve from the fetched document, so images and other resources stay on the course host. For a fixed deployment, set `PUBLIC_COURSE_URL` at build time.
+Without `?course=`, the course id in the path names the course: a bare id such as `/course/reference-course` reads `https://reference-course.netlify.app/tutors.json`, and a host name reads that host's `tutors.json`.
+
+The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve from the fetched document, so images and other resources stay on the course host. Nothing is configured at build time on this rung: the course is always chosen by the URL.
 
 ## Rung 4 source layout
 

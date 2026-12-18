@@ -1,5 +1,5 @@
 /**
- * GET /actor: who is signed in, for the universal root load (Rule 0771). A signed-in reader answers it; an
+ * GET /actor: who is signed in, for the universal root load (Rule 0031). A signed-in reader answers it; an
  * anonymous or static reader never asks. Outside /api/ on purpose: like the __data.json request it replaces,
  * it renews a rolling session. Never cached: it changes on sign-in and sign-out.
  */

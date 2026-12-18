@@ -14,7 +14,7 @@
 
   let { redirect = "" }: Props = $props();
 
-  // Better Auth sends a sign-in that GitHub did not complete back here with ?error=… (Rule 0617).
+  // Better Auth sends a sign-in that GitHub did not complete back here, with ?error=… in the address.
   const returnedWithError = $derived(page.url.searchParams.has("error"));
 
   async function handleSignInWithProgress() {

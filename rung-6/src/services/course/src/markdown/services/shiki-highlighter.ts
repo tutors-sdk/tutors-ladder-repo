@@ -2,7 +2,7 @@
  * The reader's Shiki highlighter: every grammar it offers, and the code styles a page has asked for.
  * This module is the largest part of the reader a course page can need, so nothing imports it
  * statically: code-highlighter.ts loads it for a course with code. Each code style is a separate
- * download, fetched when a student chooses it (Rule 0832).
+ * download, fetched when a student chooses it.
  */
 
 import { createHighlighterCore, type HighlighterCore, type ShikiTransformer } from "shiki/core";
@@ -91,7 +91,7 @@ interface CodeToHtmlOptions {
   meta?: { __raw?: string };
 }
 
-/** `showLineNumbers` or `showLineNumbers=12` in the info string (Rule 0824). */
+/** `showLineNumbers` or `showLineNumbers=12` in the info string. */
 const LINE_NUMBERS = /(?:^|\s)showLineNumbers(?:=(\d+))?(?=\s|$)/;
 
 /** Numbers lines with a CSS counter, so copying the code never copies the numbers. */
@@ -108,7 +108,7 @@ function lineNumbers(): ShikiTransformer {
   };
 }
 
-/** Marks lines from braces in the info string and from `// [!code ...]` comments (Rules 0825, 0826). */
+/** Marks lines from braces in the info string and from `// [!code ...]` comments. */
 const lineMarks: ShikiTransformer[] = [
   transformerMetaHighlight(),
   transformerNotationHighlight(),
@@ -129,7 +129,7 @@ export interface CodeHighlighter {
 /**
  * Creates the highlighter with the Shiki themes named. Match light/dark is drawn with
  * both of its themes' colours in CSS light-dark(), so the page's colour scheme picks one and a
- * change of mode needs no new HTML (Rule 0829).
+ * change of mode needs no new HTML.
  */
 export async function createShikiHighlighter(themes: string[]): Promise<CodeHighlighter> {
   const shiki: HighlighterCore = await createHighlighterCore({ langs: languages, engine: createJavaScriptRegexEngine() });

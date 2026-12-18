@@ -91,7 +91,7 @@
 
 [data-theme="dyslexia"] .uppercase { text-transform: none; letter-spacing: var(--ui-letter-spacing); }
 
-/* High contrast (#241, Rule 0801): every text role is at least 7:1 (WCAG AAA) against the canvas, the surface
+/* High contrast (#241): every text role is at least 7:1 (WCAG AAA) against the canvas, the surface
    and a selected row, in light and dark mode; borders are solid ink. Light uses a deep blue brand, dark a
    yellow one, the usual high-contrast pairing. */
 [data-theme="high-contrast"] {

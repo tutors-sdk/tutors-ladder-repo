@@ -15,7 +15,7 @@ import { prepareCodeTheme } from "./code-highlighter.ts";
 
 export { currentCodeTheme };
 
-/** The value of `title="..."` in a fence's info string (Rule 0827). */
+/** The value of `title="..."` in a fence's info string. */
 const TITLE = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')/;
 
 const defaultFence = markdownIt.renderer.rules.fence!;
@@ -37,7 +37,7 @@ export const markdownService: MarkdownService = {
   codeThemes: codeThemes,
 
   /**
-   * Sets and persists the code style, after downloading its colours (Rule 0832). A name the
+   * Sets and persists the code style, after downloading its colours. A name the
    * reader does not offer falls back to Match light/dark.
    * @param theme - Code style to set
    * @param reconvert - Converts cached pages again; it runs in the same task as the change of

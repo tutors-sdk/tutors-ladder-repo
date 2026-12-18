@@ -177,7 +177,7 @@ function buildCompositeLo(lo: Lo, lr: LearningResource, level: number): Lo {
       break;
     default:
   }
-  // A folder of no kind inside a topic or unit is not content (Rule 0268). It stays in the resource
+  // A folder of no kind inside a topic or unit is not content. It stays in the resource
   // tree so its files are still copied as assets.
   lr.lrs.filter(namesItsKind).forEach((lr) => {
     const subLo = buildLo(lr, level + 1);

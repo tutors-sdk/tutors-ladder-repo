@@ -12,7 +12,7 @@ Feature: A locked topic, as the reader shows it
   These Rules draw the reader's real components over a published fixture course whose
   enrollment.yaml names `lecturer` as its educator, with the course's locks served by a lock store
   as the reader's own (src/apps/reader/src/lib/lock-store.ts) is installed. The same journey in a
-  browser, a lecturer and a student side by side, is tests/e2e/signed-in.spec.ts.
+  browser, a lecturer and a student side by side, is tests/e2e/signed-in/locks.spec.ts.
 
   @rule-0035 @ears-state-driven
   Rule: While a topic is locked, the reader shall leave it out of a student's cards, course tree and search, and count any page inside it as locked.

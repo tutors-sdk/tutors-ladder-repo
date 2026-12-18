@@ -1,5 +1,5 @@
 /**
- * The code a copy button copies: the block as shown, less any line marked removed (Rule 0828),
+ * The code a copy button copies: the block as shown, less any line marked removed,
  * so a diff copies as the code after the change. Line numbers are CSS, never text, and inside
  * a pre the text content is the code as shown.
  */

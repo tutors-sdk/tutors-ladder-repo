@@ -45,6 +45,13 @@ const aliases = [...appModules, ...workspaceSources];
 
 export default defineConfig({
   test: {
+    // Without Node's own localStorage, as in vitest.config.ts: from Node 25 it shadows happy-dom's, and
+    // dynamic.steps.ts in the component project reads it. Stryker runs this config on the threads pool by
+    // default and sets only the worker count, so both pools are given the flag and it survives.
+    poolOptions: {
+      forks: { execArgv: ["--no-experimental-webstorage"] },
+      threads: { execArgv: ["--no-experimental-webstorage"] }
+    },
     projects: [
       {
         plugins: [svelte({ hot: false })],

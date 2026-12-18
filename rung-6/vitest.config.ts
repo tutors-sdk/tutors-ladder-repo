@@ -25,6 +25,14 @@ import { defineConfig } from "vitest/config";
  */
 export default defineConfig({
   test: {
+    /**
+     * From Node 25 a browser-style `localStorage` is built in, and without `--localstorage-file` it is
+     * undefined. It shadows happy-dom's, so in the `component` project `localStorage` is undefined and
+     * every test that stores a preference fails. The test workers start without Node's, on every Node
+     * from 24 (where the flag is accepted and changes nothing). Vitest takes `execArgv` only here, not
+     * per project; the `node` project never touches `localStorage`.
+     */
+    poolOptions: { forks: { execArgv: ["--no-experimental-webstorage"] } },
     projects: [
       {
         test: {

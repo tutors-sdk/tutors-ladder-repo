@@ -1,7 +1,7 @@
 /*
  * High contrast (#241): black on white, white on black, borders that show, links underlined.
  * The Skeleton scale below keeps every token tutors.css has; the colours Paper's layout reads
- * (--ui-*) are set in theme-overrides.css, where Rule 0801 checks them for 7:1 (WCAG AAA).
+ * (--ui-*) are set in theme-overrides.css, at 7:1 or better (WCAG AAA).
  */
 [data-theme="high-contrast"] {
   --text-scaling: 1.067;

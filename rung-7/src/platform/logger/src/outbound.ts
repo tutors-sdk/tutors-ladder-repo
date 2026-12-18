@@ -19,7 +19,7 @@ export function withRequestId(fetchImpl: FetchLike = fetch, headerName = "x-requ
   };
 }
 
-/** How long a call to a dependency (Supabase, a course host) may take before it is abandoned: Rules 0614-0616. */
+/** How long a call to a dependency (Supabase, a course host) may take before it is abandoned. */
 export const OUTBOUND_TIMEOUT_MS = 10_000;
 
 /**

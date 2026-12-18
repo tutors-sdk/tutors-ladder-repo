@@ -14,7 +14,7 @@ import { currentCodeTheme } from "./code-themes.ts";
 
 export { currentCodeTheme };
 
-/** The value of `title="..."` in a fence's info string (Rule 0827). */
+/** The value of `title="..."` in a fence's info string. */
 const TITLE = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')/;
 
 const defaultFence = markdownIt.renderer.rules.fence!;

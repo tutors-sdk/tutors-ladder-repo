@@ -11,7 +11,7 @@ Feature: Who is reading
 
   These Rules drive the identity handle the reader's hooks.server.ts installs, with the stand-in
   GitHub answering the server's calls to github.com. A browser signing in, the session surviving a
-  reload and signing out are in tests/e2e/signed-in.spec.ts.
+  reload and signing out are in tests/e2e/signed-in/locks.spec.ts.
 
   @rule-0030 @ears-optional-feature
   Rule: Where anonymous mode is on, which it is unless PUBLIC_ANON_MODE says otherwise, the reader shall ask no server who is reading and send nothing to one to save.
