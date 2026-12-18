@@ -1,0 +1,49 @@
+# Runs each rung's own `pnpm check` on pull requests and pushes to main.
+# Rung 10 is left out: it is a snapshot of the mono-repo that is known not to pass yet (see its README).
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rung:
+    name: Rung ${{ matrix.rung }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        rung: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    defaults:
+      run:
+        working-directory: rung-${{ matrix.rung }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Rung 9's ratchet check compares against where the pull request started.
+          fetch-depth: ${{ matrix.rung == 9 && github.event_name == 'pull_request' && '0' || '1' }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.24.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: rung-${{ matrix.rung }}/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Floors and budgets only tighten against the base branch
+        if: matrix.rung == 9 && github.event_name == 'pull_request'
+        run: pnpm check:ratchets --base "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
