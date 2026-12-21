@@ -6,7 +6,7 @@
 adapters, optimistic updates, a second application.
 
 ```text
-rung-8/src/
+rung-08-live/src/
 ├─ apps/
 │  ├─ live/                                    who is reading what, now
 │  └─ reader/…/quiz · notebook · whiteboard/   + api/presence · api/live/activity · api/whiteboard
@@ -36,8 +36,8 @@ rung-8/src/
 
 Built as designed: the three kinds render, presence reaches the lecturer's online list and Tutors
 Live, and Realtime is a port with a budgeted gateway and three adapters. The requirements are Rules
-0044 to 0063 in `rung-8/tests/bdd/features/{realtime,presence,dynamic,apps}.feature`, the new
-routes are in `tests/security/routes.test.ts`, and `rung-8/docs/the-ports.md` follows the port and
+0044 to 0063 in `rung-08-live/tests/bdd/features/{realtime,presence,dynamic,apps}.feature`, the new
+routes are in `tests/security/routes.test.ts`, and `rung-08-live/docs/the-ports.md` follows the port and
 the optimistic updates through the code. Deviations, each recorded where it is made:
 
 **From the design**

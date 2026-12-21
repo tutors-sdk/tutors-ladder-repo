@@ -6,7 +6,7 @@
 identical to rung 8, and a test proves it.
 
 ```text
-rung-9/
+rung-09-testing-the-tests/
 ├─ tests/    + fuzz · mutation · generator · conformance · performance · suite-health · a11y
 ├─ tools/scripts/checks/                       the scripts that judge the suite
 └─ reports/                                    floors, budgets and known findings
@@ -33,8 +33,8 @@ deploy.
 
 Built as designed, with two checks the brief added: an accessibility sweep (`tests/a11y`) and a
 ratchet check (`pnpm check:ratchets`) that refuses a loosened floor, budget or list of known
-findings. `rung-9/docs/the-assurance.md` describes every check, with its worked failure; the floors
-and budgets are in `rung-9/reports/`. `src/` is rung 8's at 88922ae, proved by
+findings. `rung-09-testing-the-tests/docs/the-assurance.md` describes every check, with its worked failure; the floors
+and budgets are in `rung-09-testing-the-tests/reports/`. `src/` is rung 8's at 88922ae, proved by
 `tests/conformance/src-unchanged.test.ts`, which hashes it against a manifest and needs no git.
 Deviations, each recorded where it is made:
 
@@ -81,4 +81,4 @@ Deviations, each recorded where it is made:
 - Rung 8's package test listed each package's sources with a recursive directory read that went
   through `node_modules` and, on Windows, pnpm's links into the whole store, before throwing those
   files away. On a busy machine it never finished. It now skips generated folders as it walks.
-- `rung-9/docs/architecture.md` was added at the ladder's request, with diagrams of the gates.
+- `rung-09-testing-the-tests/docs/architecture.md` was added at the ladder's request, with diagrams of the gates.

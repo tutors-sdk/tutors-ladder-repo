@@ -12,12 +12,12 @@ Each PR is stacked on the one before it and merged in order.
 | PR | Contents | Depends on |
 |---|---|---|
 | **L0** | Repair: every existing rung passes its own `pnpm check` | – |
-| **L5** | `rung-5/`: every card navigates | L0 |
-| **L6** | `rung-6/`: themes, language, settings, tree, calendar, search | L5 |
-| **L7** | `rung-7/`: an account, a server and a database | L6 |
-| **L8** | `rung-8/`: live and dynamic learning objects | L7 |
-| **L9** | `rung-9/`: assurance about the assurance | L8 |
-| **L10** | Refresh `rung-10/` from the restructured mono-repo | the mono-repo PR |
+| **L5** | `rung-05-routes/`: every card navigates | L0 |
+| **L6** | `rung-06-reader-features/`: themes, language, settings, tree, calendar, search | L5 |
+| **L7** | `rung-07-auth-and-data/`: an account, a server and a database | L6 |
+| **L8** | `rung-08-live/`: live and dynamic learning objects | L7 |
+| **L9** | `rung-09-testing-the-tests/`: assurance about the assurance | L8 |
+| **L10** | Refresh `rung-10-target/` from the restructured mono-repo | the mono-repo PR |
 
 ## Rules every rung follows
 

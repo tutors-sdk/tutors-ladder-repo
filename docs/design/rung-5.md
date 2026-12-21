@@ -6,7 +6,7 @@
 shared page state.
 
 ```text
-rung-5/src/
+rung-05-routes/src/
 ├─ apps/reader/src/routes/(course-reader)/
 │  ├─ course/[courseid]/                       as rung 4
 │  ├─ topic · lab · note · tutorial/[courseid]/[...loid]/
@@ -44,7 +44,7 @@ rung-5/src/
 ## As built
 
 **Deviations.** Each is the smallest change that let the rung work; the reasons are in
-[`rung-5/docs/the-routes.md`](../../rung-5/docs/the-routes.md).
+[`rung-05-routes/docs/the-routes.md`](../../rung-05-routes/docs/the-routes.md).
 
 - **A course id below a path is one segment.** `determineCourseUrl` writes `/` in the id as `%2F`,
   so `/course/[courseid]` matches `localhost:4173/demo-course`. Without it, `?course=` could only

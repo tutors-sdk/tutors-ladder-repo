@@ -16,21 +16,30 @@ concurrency:
 
 jobs:
   rung:
-    name: Rung ${{ matrix.rung }}
+    name: ${{ matrix.dir }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        rung: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        dir:
+          - rung-01-static-site
+          - rung-02-course-format
+          - rung-03-package-boundaries
+          - rung-04-reader-shell
+          - rung-05-routes
+          - rung-06-reader-features
+          - rung-07-auth-and-data
+          - rung-08-live
+          - rung-09-testing-the-tests
     defaults:
       run:
-        working-directory: rung-${{ matrix.rung }}
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Rung 9's ratchet check compares against where the pull request started.
-          fetch-depth: ${{ matrix.rung == 9 && github.event_name == 'pull_request' && '0' || '1' }}
+          fetch-depth: ${{ matrix.dir == 'rung-09-testing-the-tests' && github.event_name == 'pull_request' && '0' || '1' }}
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -39,11 +48,11 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: rung-${{ matrix.rung }}/pnpm-lock.yaml
+          cache-dependency-path: ${{ matrix.dir }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - name: Floors and budgets only tighten against the base branch
-        if: matrix.rung == 9 && github.event_name == 'pull_request'
+        if: matrix.dir == 'rung-09-testing-the-tests' && github.event_name == 'pull_request'
         run: pnpm check:ratchets --base "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
