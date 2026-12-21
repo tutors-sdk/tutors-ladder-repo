@@ -6,7 +6,7 @@
 preferences, message catalogues, accessible navigation.
 
 ```text
-rung-6/src/
+rung-06-reader-features/src/
 ├─ apps/reader/…/search/[courseid]/
 ├─ platform/i18n/                              catalogues for the six languages
 └─ ui/
@@ -32,7 +32,7 @@ rung-6/src/
 ## As built
 
 **Deviations.** Each is the smallest change that let the rung work; the reasons are in
-[`rung-6/docs/the-preferences.md`](../../rung-6/docs/the-preferences.md).
+[`rung-06-reader-features/docs/the-preferences.md`](../../rung-06-reader-features/docs/the-preferences.md).
 
 - **Not lifted:** `MenuItem`, which only the profile menus use (rung 7); `CourseTitle` and
   `TutorsTitle`, which nothing in the mono-repo imports; the card-style switcher and its

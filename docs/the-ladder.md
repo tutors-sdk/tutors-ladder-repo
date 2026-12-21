@@ -14,8 +14,8 @@ climb from a single Node program to the real repository, one comprehensible step
 
 ```
 tutors-ladder-repo/
-├─ rung-1/     a complete, runnable repo — install, run, test
-├─ rung-2/     a complete, runnable repo — one theme bigger
+├─ rung-01-static-site/     a complete, runnable repo — install, run, test
+├─ rung-02-course-format/   a complete, runnable repo — one theme bigger
 └─ …
 ```
 
@@ -65,7 +65,7 @@ server, account, database or build step. The first rung teaches what a course is
 source becomes a website.
 
 ```text
-rung-1/src/
+rung-01-static-site/src/
 ├─ apps/
 │  └─ cli/
 │     ├─ main.ts                 command entry point
@@ -91,7 +91,7 @@ unit and requirement tests, and dependency-cruiser rules for the layer boundarie
 ## Rung 2 — The course format becomes a contract
 
 ```text
-rung-2/src/
+rung-02-course-format/src/
 ├─ apps/cli/                      build and validate commands
 └─ course/
    ├─ model/                      as rung 1
@@ -116,7 +116,7 @@ still reaches through the generator to use course types.
 ## Rung 3 — A workspace, and boundaries that earn it
 
 ```text
-rung-3/src/
+rung-03-package-boundaries/src/
 ├─ apps/
 │  └─ cli/                         package.json · public entry point
 └─ course/
@@ -125,7 +125,7 @@ rung-3/src/
    ├─ rules/                       package.json · public entry point
    └─ generator/                   package.json · public entry point
 
-rung-3/
+rung-03-package-boundaries/
 ├─ tests/architecture/             boundary and public-surface checks
 ├─ tools/                          schema generation · API-surface reports
 ├─ reports/                        checked-in package surfaces
@@ -148,7 +148,7 @@ Tailwind, Skeleton and the minimal Tutors styles and components needed for the c
 It can load different courses. Cards deliberately stop there; typed routes arrive in rung 5.
 
 ```text
-rung-4/src/
+rung-04-reader-shell/src/
 ├─ apps/
 │  ├─ cli/                         existing CLI package
 │  └─ reader/                      SvelteKit app; `/` is its only course route
@@ -180,10 +180,10 @@ contracts, not reasons to put browser code under a different source area.
 ## Rung 5 — Every card navigates
 
 **Built.** Every card is a link, and the reader has a typed route for each kind of page a card
-can lead to. See `rung-5/docs/the-routes.md`.
+can lead to. See `rung-05-routes/docs/the-routes.md`.
 
 ```text
-rung-5/src/
+rung-05-routes/src/
 ├─ apps/reader/                    typed `(course-reader)` routes by learning-object kind
 ├─ platform/runes/                 the current course, page and lab step
 ├─ services/course/                load, look up and convert pages; markdown, Marp, Mermaid
@@ -214,10 +214,10 @@ at rung 7 because `Note` and `Lab` need it.
 
 **Built.** The reader adapts to its reader: a theme, light or dark, a code style, a reading
 width and a language, each kept in the browser and read back on start. See
-`rung-6/docs/the-preferences.md`.
+`rung-06-reader-features/docs/the-preferences.md`.
 
 ```text
-rung-6/src/
+rung-06-reader-features/src/
 ├─ apps/reader/…/search/[courseid]/  the Resources page: search, type filters and the walls
 ├─ platform/
 │  └─ i18n/                         message catalogues in six languages, and `t()`
@@ -247,10 +247,10 @@ and reduced motion.
 **Built.** A lecturer locks a topic and students stop seeing it. Every new piece serves that one
 feature: someone to be somebody (GitHub sign-in through Better Auth), a role (the course's own
 `educators` list), a write only the server may make, a table and a policy. See
-`rung-7/docs/the-server.md`, which follows one lock from the click to the policy.
+`rung-07-auth-and-data/docs/the-server.md`, which follows one lock from the click to the policy.
 
 ```text
-rung-7/src/
+rung-07-auth-and-data/src/
 ├─ apps/reader/src/
 │  ├─ hooks.server.ts · lib/server/api/  the identity handle, authorization, validation, the store
 │  └─ routes/                            (auth)/ · actor · api/me · api/profile ·
@@ -264,8 +264,8 @@ rung-7/src/
    ├─ data/                            the browser's only way to the server's data routes
    └─ community/                       the anonymous database client, and nothing else
 
-rung-7/operate/supabase/                migrations and the optional local stack (`pnpm db:up`)
-rung-7/tests/security/                 the route matrix, a PostgREST-shaped server and the stand-ins
+rung-07-auth-and-data/operate/supabase/                migrations and the optional local stack (`pnpm db:up`)
+rung-07-auth-and-data/tests/security/                 the route matrix, a PostgREST-shaped server and the stand-ins
 ```
 
 The reader gains a server (SvelteKit's Node adapter); course pages are still drawn in the browser.
@@ -288,11 +288,11 @@ student only when their reader next reads the course.
 ## Rung 8 — Live and dynamic learning objects
 
 Implemented. The three kinds deferred since rung 1 render, and the reader learns who else is
-here. The requirements are Rules 0044 to 0063; `rung-8/docs/the-ports.md` follows the port, its
+here. The requirements are Rules 0044 to 0063; `rung-08-live/docs/the-ports.md` follows the port, its
 adapters and the optimistic updates through the code.
 
 ```text
-rung-8/src/
+rung-08-live/src/
 ├─ apps/
 │  ├─ live/                         Tutors Live: who is reading what, now
 │  └─ reader/…                      quiz · notebook · whiteboard pages, api/presence ·
@@ -324,7 +324,7 @@ packages as the reader and imports none of it, which a layer rule enforces.
 ## Rung 9 — Assurance about the assurance
 
 ```text
-rung-9/
+rung-09-testing-the-tests/
 ├─ tests/    + fuzz · generator · conformance · performance · suite-health · a11y · worked-failures
 ├─ tools/scripts/checks/            the scripts that judge the suite
 └─ reports/                         floors, budgets and known findings, each of which only tightens
@@ -338,7 +338,7 @@ uncollected tests; coverage floors, a generator corpus, a bundle budget and an a
 over every kind of page each catch a different way to get worse. Every number they compare with is
 in `reports/`, and a check refuses one loosened. Each gate has a worked failure that is run, not
 just written down. `pnpm check` stays quick; mutation and fuzzing run under `pnpm check:deep`.
-See `rung-9/docs/the-assurance.md`.
+See `rung-09-testing-the-tests/docs/the-assurance.md`.
 
 **Leaves open:** Lighthouse, load, container and release checks need something to deploy, so they
 are rung 10's.
@@ -351,7 +351,7 @@ below shows its current `src/` layout; generated files, `node_modules` and packa
 omitted.
 
 ```text
-rung-10/src/
+rung-10-target/src/
 ├─ apps/
 │  ├─ cli/
 │  │  └─ npm/tutors/                  npm wrapper for the unified CLI

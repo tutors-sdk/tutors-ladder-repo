@@ -21,16 +21,16 @@ The climb ends where the real repository begins: able to open a pull request aga
 
 | | Rung | Theme | Status |
 |---|---|---|---|
-| 1 | [`rung-1/`](./rung-1) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | Completed |
-| 2 | [`rung-2/`](./rung-2) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | Completed |
-| 3 | [`rung-3/`](./rung-3) | **A workspace, and the boundaries that earn it.** Five packages, one door each, and the gates that keep the graph honest | Completed |
-| 4 | [`rung-4/`](./rung-4) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | Completed |
-| 5 | [`rung-5/`](./rung-5) | **Every card navigates.** A typed route for each kind of page, found by its whole URL as the real reader does; the mono-repo's three component layers; the chosen course carried in every link | Completed |
-| 6 | [`rung-6/`](./rung-6) | **The reader grows up.** Themes, preferences that survive a reload, six languages through `platform/i18n`, the course navigation column, course tree, calendar and search, checked with axe and the keyboard | Completed |
-| 7 | [`rung-7/`](./rung-7) | **An account, a server and a database.** A lecturer locks a topic and students stop seeing it: GitHub sign-in, the reader's own server, the course's educator list as the one authorization check, and row-level security on every table | Completed |
-| 8 | [`rung-8/`](./rung-8) | **Live and dynamic learning objects.** Quizzes, notebooks and whiteboards render; a student's presence reaches the lecturer's online list and Tutors Live, the first second application, through a Realtime port with a budgeted gateway and adapters | Completed |
-| 9 | [`rung-9/`](./rung-9) | **The tests are tested.** No product change: mutation floors, seeded fuzzing, the EARS audit, suite health, coverage floors, a generator corpus, a bundle budget and an accessibility sweep, each with a worked failure, and floors that only rise | Completed |
-| 10 | [`rung-10/`](./rung-10) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
+| 1 | [`rung-01-static-site/`](./rung-01-static-site) | **Your folder, read by a program.** `npx tutors website` — a complete static course, built from files alone | Completed |
+| 2 | [`rung-02-course-format/`](./rung-02-course-format) | **The format is the product.** `tutors build` writes `tutors.json`, `tutors validate` checks the folder it came from | Completed |
+| 3 | [`rung-03-package-boundaries/`](./rung-03-package-boundaries) | **A workspace, and the boundaries that earn it.** Five packages, one door each, and the gates that keep the graph honest | Completed |
+| 4 | [`rung-04-reader-shell/`](./rung-04-reader-shell) | **Skeleton, a shell, and the course home page.** The browser arrives in three steps (rungs 4–6); this one wires Tailwind + Skeleton as the mono-repo does and renders `/` — its cards deliberately go nowhere yet | Completed |
+| 5 | [`rung-05-routes/`](./rung-05-routes) | **Every card navigates.** A typed route for each kind of page, found by its whole URL as the real reader does; the mono-repo's three component layers; the chosen course carried in every link | Completed |
+| 6 | [`rung-06-reader-features/`](./rung-06-reader-features) | **The reader grows up.** Themes, preferences that survive a reload, six languages through `platform/i18n`, the course navigation column, course tree, calendar and search, checked with axe and the keyboard | Completed |
+| 7 | [`rung-07-auth-and-data/`](./rung-07-auth-and-data) | **An account, a server and a database.** A lecturer locks a topic and students stop seeing it: GitHub sign-in, the reader's own server, the course's educator list as the one authorization check, and row-level security on every table | Completed |
+| 8 | [`rung-08-live/`](./rung-08-live) | **Live and dynamic learning objects.** Quizzes, notebooks and whiteboards render; a student's presence reaches the lecturer's online list and Tutors Live, the first second application, through a Realtime port with a budgeted gateway and adapters | Completed |
+| 9 | [`rung-09-testing-the-tests/`](./rung-09-testing-the-tests) | **The tests are tested.** No product change: mutation floors, seeded fuzzing, the EARS audit, suite health, coverage floors, a generator corpus, a bundle budget and an accessibility sweep, each with a worked failure, and floors that only rise | Completed |
+| 10 | [`rung-10-target/`](./rung-10-target) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
 
 All ten rungs are implemented. See
 [`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
@@ -53,7 +53,7 @@ rung-10 tree shows the proposed source layout and suggested top-level homes for 
 reports and operations. Generated files, `node_modules` and package internals are omitted.
 
 ```text
-rung-10/
+rung-10-target/
 ├─ src/
 │  ├─ apps/
 │  │  ├─ cli/npm/tutors/            unified CLI npm wrapper

@@ -6,7 +6,7 @@
 authentication, authorization, row-level security.
 
 ```text
-rung-7/
+rung-07-auth-and-data/
 ├─ src/
 │  ├─ apps/reader/src/
 │  │  ├─ hooks.server.ts · lib/server/api/     stores, validation, authorization
@@ -39,8 +39,8 @@ needs identity, a role, a server-side write, a table and a policy, so each piece
 ## As built
 
 Built as designed: one feature, the content lock, from sign-in to policy. The requirements are
-Rules 0030 to 0043 in `rung-7/tests/bdd/features/{identity,access,data,locks}.feature`, and
-`rung-7/docs/the-server.md` follows a lock through every layer. Deviations from the design, and
+Rules 0030 to 0043 in `rung-07-auth-and-data/tests/bdd/features/{identity,access,data,locks}.feature`, and
+`rung-07-auth-and-data/docs/the-server.md` follows a lock through every layer. Deviations from the design, and
 from the mono-repo, each recorded where it is made:
 
 **From the design**
