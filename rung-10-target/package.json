@@ -22,6 +22,8 @@
     "check:deep": "pnpm test:mutation && pnpm check:mutation-floors reports/mutation/mutation.json",
     "release:check": "pnpm check && tsx tools/ladder/check.ts",
     "release:pack": "tsx tools/ladder/pack.ts",
+    "learn": "pnpm learn:build && tsx tools/ladder/learn.ts",
+    "learn:build": "cd learn && tsx ../src/apps/cli/main.ts validate . && tsx ../src/apps/cli/main.ts build && tsx ../src/apps/cli/main.ts website",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

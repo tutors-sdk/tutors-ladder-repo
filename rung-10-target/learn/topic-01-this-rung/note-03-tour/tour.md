@@ -73,7 +73,8 @@ version.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm check` | Type-checks the five apps |
+| `pnpm check` | The rung's gate: builds, types, API reports, lint, dead code, tests with coverage floors, fuzzing |
+| `pnpm check:types` | Type-checks the five apps (the mono-repo calls this one `check`) |
 | `pnpm test` | Runs the suites under `tests/`, apart from the browser, release and fuzz suites |
 | `pnpm test:runway` | The architecture, observability, conformance and other structural suites |
 | `pnpm check:slo` | Fails when the alert rules differ from `release/slo.yaml` |

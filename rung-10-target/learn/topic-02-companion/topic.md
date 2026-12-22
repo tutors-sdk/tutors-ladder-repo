@@ -6,5 +6,4 @@ icon:
 
 # The companion
 
-The ideas behind rung 10, at a high level: release engineering at scale, observability, and
-operating what you ship.
+The ideas behind rung 10, at a high level: release engineering at scale, observability, and operating what you ship.

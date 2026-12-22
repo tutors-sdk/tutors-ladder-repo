@@ -76,4 +76,4 @@ and answers two health probes, `/healthz` and `/healthz/live`.
 The reader, catalogue, live and time images, the static reader and the GitHub release all share one
 product version, `vX.Y.Z`. The `tutors` npm package is the exception, because courses pin it by
 major version (`npx tutors@5`). The ladder gives the rung as a whole its own version, starting at
-`1.0.0`; the product versions inside it stay as they are.
+`1.0.0`, in `version.txt`; the product versions inside it stay as they are.
