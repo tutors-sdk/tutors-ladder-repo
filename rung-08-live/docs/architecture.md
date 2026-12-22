@@ -30,6 +30,13 @@ updates through the code; this document is the map around it.
   cards Tutors Live shows, under `ui/components/src/time/`.
 - Rules 0044 to 0063 in `tests/bdd/features/{realtime,presence,dynamic,apps}.feature`, an in-memory
   adapter (`tests/support/memory-realtime.ts`) and a third Playwright project, `live`.
+- The release kit of rungs 1 to 7, carried up to two apps: one version at the root, every package
+  at `0.0.0`, and the reader and Live each built once and shipped as an archive, with one manifest
+  naming both. Live shows the version in the same footer and answers its own `GET /version`. The
+  Realtime messages the reader's server sends Live join the contract, read from `RealtimeMessages`
+  in `@tutors/community` (`tools/release/realtime.ts`), and Live's routes join the reader's.
+  release-please writes the version and the changelog from Conventional Commit titles, so
+  `CHANGELOG.md` holds only its heading on `main` ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -548,6 +555,9 @@ ask the same questions in the same order.
 pnpm check          # types (reader, Live and root), layers, dead code, and every vitest test
 pnpm test:e2e       # anonymous, signed-in and live projects in Chromium
 pnpm dev:signed-in  # then pnpm dev:live with the variables in README.md
+pnpm release:check  # pnpm check, then the version, changelog, licence, contract, environment, Realtime events and gates
+pnpm release:pack   # the demo site, the schema, both servers and their manifest, into release-artefacts/
+pnpm release:verify # the same browser tests against the servers started from the packed archives
 ```
 
 | Boundary | Guarded by |
@@ -558,6 +568,10 @@ pnpm dev:signed-in  # then pnpm dev:live with the variables in README.md
 | Quiz, notebook and whiteboard behaviour; sanitised HTML | Rules 0055 to 0061 (`dynamic.feature`), `tests/e2e/dynamic.spec.ts` |
 | No app imports another; only the adapter drives channels | Rules 0062 and 0063 (`apps.feature`), `apps-import-no-other-app` |
 | New tables, functions and grants | Rule 0039 (`data.feature`); Rule 0041 and `tools/scripts/checks/data-schema.ts` hold every table and function the code uses to a migration |
+| A release: one version, the contract, both builds, the environment, the migrations, the Realtime messages | `tests/bdd/features/developer/release.feature`, Rules 0064 to 0074 and 0076 to 0084; `tests/unit/release*.test.ts` the parts of `tools/release/` |
+| The messages the server sends are the ones the contract records | `tests/contract/realtime.test.ts` |
+| Preferences the last release stored still load, the sharing choice included | Rule 0075, `tests/bdd/features/developer/upgrade.feature` |
+| Only each app's `GET /version` answers the commit and the build date | Rule 0081, and `tests/e2e/version.spec.ts` against the archives |
 
 Common mistakes the checks catch:
 
@@ -566,7 +580,11 @@ Common mistakes the checks catch:
 - importing `@tutors/community/live-activity` from a page (`browser-reaches-no-server-module`);
 - putting a field from the request into `tutors-connect-latest` without checking it, or taking the
   student's identity from the body: the route matrix sends both;
-- calling a database function no migration defines, or with other arguments.
+- calling a database function no migration defines, or with other arguments;
+- removing or retyping a field of `LoRecord` or `LoUser` in a minor release (Rule 0083), or
+  sending a Realtime event `RealtimeMessages` does not name (Rule 0084);
+- a release pull request whose commit titles understate a change to the contract: release-please
+  proposes the version, and `release:check` refuses it.
 
 ## Deliberately left out
 

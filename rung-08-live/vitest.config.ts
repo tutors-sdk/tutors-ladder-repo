@@ -53,7 +53,7 @@ export default defineConfig({
         test: {
           name: "node",
           include: ["tests/{unit,bdd,contract,architecture,security}/**/*.{test,steps}.ts"],
-          exclude: ["tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          exclude: ["tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts", "tests/bdd/steps/developer/upgrade.steps.ts"],
           environment: "node"
         },
         // Rung 7: the server's code reads its configuration from `$app/env/public` and `$app/env/private`;
@@ -71,7 +71,7 @@ export default defineConfig({
         },
         test: {
           name: "component",
-          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts", "tests/bdd/steps/developer/upgrade.steps.ts"],
           environment: "happy-dom",
           // Course pages embed YouTube and Spotify players and link KaTeX's stylesheet from a CDN.
           // happy-dom would fetch them; a check must not need the network, so it loads none of it.

@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-navigators",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "description": "The reader's shell, its top bar and course navigation, Preferences, the profile menu, Educator Control, the course tree, the calendar, search, the breadcrumbs and the footer.",
   "type": "module",
   "private": true,

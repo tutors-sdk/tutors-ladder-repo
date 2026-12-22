@@ -1,6 +1,6 @@
 {
   "name": "@tutors/model",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "description": "What a Tutors course is in memory: the Course object and the markdown that fills it.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@tutors/rules",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "description": "What we tell an author about their course folder: V001 to V014, and the quiz format.",
   "license": "MIT",
   "type": "module",

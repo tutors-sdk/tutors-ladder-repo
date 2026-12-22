@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-components",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "description": "Learning objects drawn as pages, panels and cards: content renderers (from rung 8 the quiz, the notebook and the whiteboard), card layouts, the page structures that hold them, and Tutors Live's views of who is reading.",
   "type": "module",
   "private": true,

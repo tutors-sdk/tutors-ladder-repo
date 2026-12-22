@@ -1,3 +1,4 @@
+import * as path from "node:path";
 import { defineConfig } from "@playwright/test";
 
 /**
@@ -18,7 +19,17 @@ import { defineConfig } from "@playwright/test";
  *
  * Rung 8 adds Tutors Live, built and served on its own port (4175), reading the same stub as the
  * signed-in reader; tests/e2e/signed-in/live.spec.ts drives the two side by side.
+ *
+ * With `TUTORS_E2E_ARTEFACT` set to an unpacked reader archive (a folder holding `build/` and
+ * `package.json`) and `TUTORS_E2E_LIVE_ARTEFACT` to an unpacked Live archive, nothing is built: the
+ * anonymous server is the reader archive's `build/index.js`, started as a host starts it, the
+ * signed-in server is that archive's handler behind the stand-in GitHub, and Live is its archive's
+ * `build/index.js`. The same tests run against what the release ships. `pnpm release:verify` sets
+ * them (docs/the-release.md).
  */
+const artefact = process.env.TUTORS_E2E_ARTEFACT;
+const liveArtefact = process.env.TUTORS_E2E_LIVE_ARTEFACT;
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -31,28 +42,41 @@ export default defineConfig({
     { name: "live", testMatch: "signed-in/live.spec.ts", dependencies: ["signed-in"], use: { baseURL: "http://localhost:4174" } }
   ],
   webServer: [
-    {
-      command: "pnpm build:reader && pnpm preview --port 4173",
-      url: "http://localhost:4173",
-      reuseExistingServer: !process.env.CI,
-      timeout: 180_000
-    },
+    artefact
+      ? {
+          command: `node ${JSON.stringify(path.join(artefact, "build", "index.js"))}`,
+          env: { HOST: "localhost", PORT: "4173", ORIGIN: "http://localhost:4173" },
+          url: "http://localhost:4173",
+          reuseExistingServer: false,
+          timeout: 60_000
+        }
+      : {
+          command: "pnpm build:reader && pnpm preview --port 4173",
+          url: "http://localhost:4173",
+          reuseExistingServer: !process.env.CI,
+          timeout: 180_000
+        },
     {
       // Started after the first is up, so the build it serves is there.
-      command: "node tools/dev-signed-in.ts --built --port 4174",
+      command: artefact
+        ? `node tools/dev-signed-in.ts --built --build-dir ${JSON.stringify(path.join(artefact, "build"))} --port 4174`
+        : "node tools/dev-signed-in.ts --built --port 4174",
       url: "http://localhost:4174/actor",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: !artefact && !process.env.CI,
       timeout: 60_000,
       // The reader's links to Tutors Live ("Live now") point at the one below.
       env: { PUBLIC_LIVE_ORIGIN: "http://localhost:4175", PUBLIC_READER_ORIGIN: "http://localhost:4174" }
     },
     {
       // Tutors Live, reading the persistence stub the signed-in reader writes to (port 4174 + 1000).
-      command: "pnpm build:live && pnpm --filter @tutors/live exec vite preview --port 4175 --strictPort",
+      command: liveArtefact
+        ? `node ${JSON.stringify(path.join(liveArtefact, "build", "index.js"))}`
+        : "pnpm build:live && pnpm --filter @tutors/live exec vite preview --port 4175 --strictPort",
       url: "http://localhost:4175/",
-      reuseExistingServer: !process.env.CI,
-      timeout: 180_000,
+      reuseExistingServer: !liveArtefact && !process.env.CI,
+      timeout: liveArtefact ? 60_000 : 180_000,
       env: {
+        ...(liveArtefact ? { HOST: "localhost", PORT: "4175", ORIGIN: "http://localhost:4175" } : {}),
         PUBLIC_ANON_MODE: "FALSE",
         PUBLIC_SUPABASE_URL: "http://localhost:5174",
         // Test-only: the stub checks no key.
