@@ -463,8 +463,9 @@ one when there is one.
   a copy keeps it, and a copy is cheap to make again (the README's "Regenerate it").
 - **Consequences:** `src/` is identical to the mono-repo's, and a test of the export proves it. The
   rung keeps upstream's names, version (18.1.0) and quirks; the ladder's release version cannot
-  replace the root version, because tests hold it (README, "The version"). Gates that need Docker,
-  the network or a pull request run only upstream.
+  replace the root version, because tests hold it, so it is in `version.txt` (README, "The version").
+  The ladder's additions stay few and in files of their own. Gates that need Docker, the network or a
+  pull request run only upstream.
 - **Revisited in:** each regeneration.
 
 ## For contributors

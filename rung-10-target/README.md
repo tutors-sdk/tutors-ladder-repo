@@ -33,8 +33,11 @@ Every file is the mono-repo's, with these exceptions:
 
 - **Left out:** `proposal.md` and `CLAUDE.md`, planning and agent notes that no check reads and no document links to.
 - **Replaced:** this `README.md`. The mono-repo's own README, with its quick start and feature list, is [at the same commit](https://github.com/tutors-sdk/tutors-mono-repo/blob/5042b993fc5f5b1b1638be62a11a9b81199431ac/README.md).
-- **Added:** [docs/ladder-architecture.md](docs/ladder-architecture.md), the ladder's architecture document. It is not called `architecture.md` because the mono-repo's `docs/ARCHITECTURE.md` would collide with it on a file system that ignores case.
-- **Changed in `package.json`:** the name is `tutors-rung-10`; `check` is the rung's gate (below), the mono-repo's `check` is kept as `check:types`, and `check:all` calls `check:types` so it means what it meant before; `check:sync` and `test:rung` are new. The version stays `18.1.0`, because tests read it (see [The version](#the-version)).
+- **Added, for the ladder's documents:** [docs/ladder-architecture.md](docs/ladder-architecture.md), the ladder's architecture document, and [docs/the-release.md](docs/the-release.md), about releasing the rung. The first is not called `architecture.md` because the mono-repo's `docs/ARCHITECTURE.md` would collide with it on a file system that ignores case.
+- **Added, for the rung's release:** `version.txt` and `LADDER-CHANGELOG.md`, the rung's version and changelog; `tools/ladder/`, its scripts; `tests/unit/ladder-release.test.ts`.
+- **Added, for the course:** `learn/`, and `tests/unit/learn.test.ts`.
+- **Changed in `.gitignore`:** three lines at the end, for what `release:pack` and `learn:build` write.
+- **Changed in `package.json`:** the name is `tutors-rung-10`; `check` is the rung's gate (below), the mono-repo's `check` is kept as `check:types`, and `check:all` calls `check:types` so it means what it meant before; `check:sync`, `test:rung`, `check:deep`, `release:check`, `release:pack`, `learn` and `learn:build` are new. The version stays `18.1.0`, because tests read it (see [The version](#the-version)).
 
 The mono-repo's `.github/` comes across as part of the tree, and is inert here: GitHub runs workflows only from the root of a repository, so nothing in `rung-10-target/.github/` runs in the ladder. Tests still read those files, as they do upstream. The ladder's own CI is the repository's root `.github/workflows/check.yml`, which runs this rung's `pnpm check`.
 
@@ -52,6 +55,24 @@ pnpm dev                   # the reader on :5173
 Then open `http://localhost:5173/course/reference-course`. The reader fetches that course from `reference-course.netlify.app`, so this one step needs the network; [CONTRIBUTING.md](CONTRIBUTING.md#if-the-course-does-not-load) shows how to serve a course from your own machine instead. `pnpm dev:validator` starts the validator; the other apps start with `pnpm --filter tutors-<app> dev`.
 
 `pnpm test:e2e` drives the reader, the catalogue and Tutors Live in a browser, as on rung 4, and is not part of `check`.
+
+## Release it
+
+This rung's release idea is **automation with guard rails**. release-please writes the release pull request, as on rungs 8 and 9, and the guards decide what it may do: it runs as its own GitHub App, a second person approves, tags are protected, and one switch turns it off. Several of those are settings that a maintainer has to make. [docs/the-release.md](docs/the-release.md) lists every guard, what it protects against, and which are not active yet.
+
+```bash
+pnpm release:check    # pnpm check, then: version.txt is X.Y.Z and LADDER-CHANGELOG.md describes it
+pnpm check:deep       # mutation testing against its floors; the pack needs the report
+pnpm release:pack     # the static reader, a manifest, the evidence, the notes and SHA256SUMS (needs GNU tar)
+```
+
+This is the release of the rung, from 1.0.0. The scripts that start `release:` and go on to claims, candidates and the harness are the mono-repo's, for the product's 18.x. On `main`, before the first release, `release:check` ends with `LADDER-CHANGELOG.md has no section for 1.0.0`. That is expected: release-please writes the section in the release pull request.
+
+**Exercise.** On a branch, after `pnpm check`, write a section `## 1.0.0 (2026-12-22)` with one line under it in `LADDER-CHANGELOG.md` and commit it. Run `pnpm release:pack --without-deep` twice, and compare the two `SHA256SUMS`. Then commit any small change to this README and pack again. Which sums changed, although the reader's code did not? Look in the manifest and in the archive's `version.json` for why, and say what a checksum of this archive does and does not prove. Discard the branch when you are done.
+
+## Learn
+
+[`learn/`](learn/course.md) is a very small Tutors course about this rung: what it is and why, a reading order through the code, and the ideas behind it (release engineering, observability, and operating what you ship). `pnpm learn:build` validates it with the rung's own `tutors`, then writes `learn/json/` and a website in `learn/html/`, which git ignores. `pnpm learn` does the same, serves the course on port 8180 and opens it in this rung's reader; stop it with Ctrl+C. `tests/unit/learn.test.ts` holds that it validates, builds and has two topics.
 
 ## What the check runs
 
@@ -91,7 +112,8 @@ The mono-repo's wider gates are all present, with their scripts, baselines and w
 | End-to-end journeys against built images | `nightly.yml` | Need Docker and three browsers |
 | Dependency audit | `ci.yml`: dependency-audit | Needs the npm advisory service, and on a pull request the base branch's manifests |
 | Generator differential, validate corpus | `ci.yml` | Need the network for the corpus courses, and a pull request's base ref |
-| Mutation of changed modules, nightly mutation sweep, `check:mutation-floors` | `ci.yml`, `nightly.yml` | Diffs against the pull request's base; the floors read a report only a mutation run writes |
+| Mutation of fourteen chosen modules, `check:mutation-floors` | `nightly.yml`: mutation | Run here as `pnpm check:deep`, for a release and not for each pull request |
+| Mutation of changed modules, nightly sweep of every library module | `ci.yml`, `nightly.yml` | Diffs against the pull request's base; the sweep takes eighty minutes on a runner |
 | Migrations never edited (`check:migrations`), tutors CLI version (`check:tutors-cli-version`), changelog entry and hint, pull request title | `ci.yml`, `tutors-cli-version.yml`, `changelog-*.yml`, `pr-title.yml` | Compare paths against a base ref as if the repository's root were the git root, or read the pull request from GitHub |
 | Bundle budgets, built-server smoke, built-identity checks | `ci.yml`: bundle-budgets | Run here by hand; they build all five apps with the node adapter and start their servers, which is more than the rung's gate needs |
 | UI contract (Playwright), static reader | `ci.yml` | Run here by hand with `pnpm test:e2e:reader` and `pnpm test:e2e:static-reader`, as on earlier rungs |
@@ -100,12 +122,12 @@ The mono-repo's wider gates are all present, with their scripts, baselines and w
 
 ## The version
 
-The ladder releases each rung as `rung-NN-vX.Y.Z`, with the version in the rung's root `package.json`, starting at `1.0.0`. Rung 10's root `package.json` keeps `18.1.0`, the mono-repo's product version, because tests hold it there:
+The ladder releases each rung as `rung-NN-vX.Y.Z`, starting at `1.0.0`. The other rungs keep that version in their root `package.json`. Rung 10's keeps `18.1.0`, the mono-repo's product version, because tests hold it there:
 
 - `tests/conformance/release-please.test.ts` requires release-please's manifest to start from the root version, and every app that carries the product version to equal it;
 - `tests/conformance/deploy-pins.test.ts` and `pnpm check:deploy-pins` require the deployment overlays to be pinned to it.
 
-Setting it to `1.0.0` would make `check` fail. The smallest alternative is to keep the rung's own version beside the product's rather than in place of it: a `version.txt` in this folder holding `1.0.0`, with the release-please entry for `rung-10-target` using the `simple` release type, which reads and bumps that file and leaves `package.json` alone. The product versions inside, 18.1.0 for the apps and the CLI's own, stay exactly as the mono-repo has them.
+So the rung's version is beside the product's: `version.txt` holds `1.0.0`, and `LADDER-CHANGELOG.md` says what each version of the rung holds. The ladder's release-please configuration gives `rung-10-target` the release type `simple`, which writes `version.txt` and the changelog named by `changelog-path`, and leaves `package.json` and `CHANGELOG.md` alone. The product versions inside, 18.1.0 for the apps and the CLI's own, stay exactly as the mono-repo has them, and so does the mono-repo's own release work in `release/`, `.github/release-please/` and its `release:*` scripts.
 
 ## Regenerate it
 
@@ -120,7 +142,9 @@ SHA=$(git -C ../tutors-mono-repo rev-parse "$REF")
 #    core.autocrlf=false keeps the bytes as committed: with it on, git archive writes CRLF
 #    into text files, and into binary files it takes for text.
 KEEP=$(mktemp -d)
-cp rung-10-target/README.md rung-10-target/docs/ladder-architecture.md rung-10-target/package.json "$KEEP"/
+(cd rung-10-target && tar -cf - README.md package.json version.txt LADDER-CHANGELOG.md learn tools/ladder \
+  docs/ladder-architecture.md docs/the-release.md \
+  tests/unit/ladder-release.test.ts tests/unit/learn.test.ts) | tar -xf - -C "$KEEP"
 git rm -rq rung-10-target && rm -rf rung-10-target && mkdir rung-10-target
 git -C ../tutors-mono-repo -c core.autocrlf=false archive "$SHA" \
   | tar -x -C rung-10-target --anchored --exclude=proposal.md --exclude=CLAUDE.md
@@ -136,8 +160,8 @@ On Windows, `git` does not keep the executable bit from a tar file: if step 2 li
 
 Then re-apply the ladder's adaptations in a second commit, so a reviewer can read them apart:
 
-1. Restore `README.md` and `docs/ladder-architecture.md` from `$KEEP`, and update the commit, date, versions and anything else either says about the tree.
-2. In `package.json`: `name` to `tutors-rung-10`; the mono-repo's `check` renamed to `check:types`; `check:all` calling `check:types`; `check`, `check:sync` and `test:rung` as in the copy in `$KEEP`. If upstream's "Build & Test" job has gained or lost a step, change `check` to match it, and update the table above.
+1. Copy everything but `package.json` back from `$KEEP`, at the same paths. Update the commit, date, versions and anything else `README.md`, `docs/ladder-architecture.md`, `docs/the-release.md` and the course in `learn/` say about the tree. Leave `version.txt` and `LADDER-CHANGELOG.md` alone: release-please writes them. Add the three lines `release-artefacts/`, `learn/json/` and `learn/html/` to the end of `.gitignore`.
+2. In `package.json`: `name` to `tutors-rung-10`; the mono-repo's `check` renamed to `check:types`; `check:all` calling `check:types`; `check`, `check:sync`, `test:rung`, `check:deep`, `release:check`, `release:pack`, `learn` and `learn:build` as in the copy in `$KEEP`. If upstream's "Build & Test" job has gained or lost a step, change `check` to match it, and update the table above.
 3. If `.nvmrc` changed, set the same Node version for `rung-10-target` in the ladder's `.github/workflows/check.yml`; if `packageManager` changed, the pnpm version there too.
 4. Run `pnpm install --frozen-lockfile` and `pnpm check` in this folder on Linux. A test that fails only because the git root is one folder up is left out of `test:rung` by name and listed here; anything else is a finding for the mono-repo, not something to patch in the ladder.
 5. Update the rung 10 row and tree in the ladder's root `README.md`, and rung 10's section of `docs/the-ladder.md`.
@@ -164,11 +188,14 @@ rung-10-target/
 │     ├─ app-config/ · identity/ · i18n/ · logger/ · metrics/
 │     └─ privacy/ · rbac/ · runes/ · runtime/
 ├─ tests/                           every suite by kind: unit, bdd, architecture, conformance, fuzz, suite-health, …
-├─ tools/                           scripts and checks, shared configs (tools/config), patches, JSR forwarding packages
+├─ tools/                           scripts and checks, shared configs (tools/config), patches, JSR forwarding packages;
+│                                   ladder/ is the ladder's: the rung's release scripts and `pnpm learn`
 ├─ reports/api/                     API surface reports for the published packages
-├─ release/                         release claims, rules and harness inputs
+├─ release/                         the product's release claims, rules and harness inputs
 ├─ operate/                         deploy (Kubernetes, staging compose), observability, Supabase migrations
-├─ docs/                            the mono-repo's guides, and ladder-architecture.md
+├─ docs/                            the mono-repo's guides, and the ladder's ladder-architecture.md and the-release.md
+├─ learn/                           a very small course about this rung, built by `pnpm learn:build`
+├─ version.txt · LADDER-CHANGELOG.md   the rung's own version and changelog
 └─ .github/                         the mono-repo's workflows: present, read by tests, never run here
 ```
 
@@ -185,6 +212,7 @@ Thirty-eight workspace packages, under their upstream names (`@tutors/tutors-mod
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Look up any package, service or data flow, in depth |
 | [docs/guides/testing/TESTING-OVERVIEW.md](docs/guides/testing/TESTING-OVERVIEW.md) | See the test tiers on one page |
 | [docs/LOCAL-CONTAINERS.md](docs/LOCAL-CONTAINERS.md), [operate/deploy/README.md](operate/deploy/README.md) | Run in containers or deploy to a cluster |
+| [docs/the-release.md](docs/the-release.md) | Release this rung: every guard rail, and what `release:check` and `release:pack` do |
 | [docs/RELEASES.md](docs/RELEASES.md) | Understand how the product is released |
 
 The climb ends here: the next step is a pull request against [tutors-mono-repo](https://github.com/tutors-sdk/tutors-mono-repo), whose `main` this rung is.
