@@ -168,8 +168,8 @@ workflow built it.
 3. A maintainer reviews and merges it.
 4. release-please tags the merge commit and makes a draft release.
 5. The release job waits for the other maintainer in the `release` environment.
-6. It checks out the tag and runs `release:check`, `check:deep` and `release:pack`, adds the bill of
-   materials, checks the sums, attests every file, attaches them to the draft and publishes it.
+6. It checks out the tag and runs `release:check`, `check:deep`, `release:pack` and the browser tests of
+   the packed reader, adds the bill of materials, checks the sums, attests every file, attaches them to the draft and publishes it.
 
 Turning everything off again is one step: set `RELEASE_PLEASE` to anything but `true`.
 
