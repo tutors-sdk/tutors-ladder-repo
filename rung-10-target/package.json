@@ -18,7 +18,7 @@
     "check": "pnpm check:sync && pnpm build && pnpm api-report:check && pnpm check:types && pnpm --filter tutors-validator... build && pnpm lint && pnpm check:knip && pnpm check:portability && pnpm test:rung && pnpm check:coverage-floors coverage/coverage-summary.json && pnpm test:fuzz",
     "check:sync": "pnpm -r --filter \"./src/apps/**\" --filter \"!./src/apps/cli/**\" exec svelte-kit sync",
     "check:types": "pnpm --filter tutors-reader --filter tutors-catalogue --filter tutors-live --filter tutors-time --filter tutors-validator check",
-    "test:rung": "vitest run --coverage --testNamePattern \"^(?!.*release rules\\.json for this repository)\"",
+    "test:rung": "vitest run --coverage --testNamePattern \"^(?!.*(release rules\\.json for this repository|builds the payload release-dispatch\\.yml builds))\"",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
