@@ -53,7 +53,7 @@ Then open `http://localhost:5173/course/reference-course`. The reader fetches th
 
 `pnpm test:e2e` drives the reader, the catalogue and Tutors Live in a browser, as on rung 4, and is not part of `check`.
 
-## What `pnpm check` runs
+## What the check runs
 
 `pnpm check` is the mono-repo's CI job "Build & Test" (`.github/workflows/ci.yml`), step for step and in the same order. That job is the one every pull request upstream must pass, and it is the one that needs no Docker, secret or network. Between them its steps cover what the other rungs mean by `check`: types, layers, dead code and tests.
 
@@ -79,7 +79,7 @@ On an ubuntu runner the whole gate takes about five minutes after the install.
 
 ### On Windows
 
-Eleven tests fail on Windows, here and in the mono-repo alike, and pass on the ubuntu runners both CI systems use. They expect `jq` on the path (`image-provenance`), spawn `pnpm` without its `.cmd` (`release-quality`), compare paths built with `/` against `path.join` (`llms`), pack the static reader with GNU `tar` options such as `--sort=name` (`static-reader`), make a folder unwritable with `chmod`, which Windows ignores (`course-rewiring`), or run past five seconds on a Windows file system (`suite-health`). Because Vitest writes no coverage report when a test fails, `check:coverage-floors` then has nothing to read. Run `pnpm check` on Linux, macOS or WSL to see it pass.
+Ten tests fail on Windows every time, here and in the mono-repo alike, and pass on the ubuntu runners both CI systems use. They expect `jq` on the path (`image-provenance`), spawn `pnpm` without its `.cmd` (`release-quality`), compare paths built with `/` against `path.join` (`llms`), pack the static reader with GNU `tar` options such as `--sort=name` (`static-reader`), or make a folder unwritable with `chmod`, which Windows ignores (`course-rewiring`). Two more fail on some runs: the suite-health ratchet can run past Vitest's five seconds on a Windows file system, and `course-archive-import` compares the shared temp folder while other test files write to it. Because Vitest writes no coverage report when a test fails, `check:coverage-floors` then has nothing to read. Run `pnpm check` on Linux, macOS or WSL to see it pass.
 
 ## What runs in the mono-repo, not here
 

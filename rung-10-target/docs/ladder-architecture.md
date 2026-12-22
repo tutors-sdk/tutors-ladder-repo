@@ -7,7 +7,7 @@ rungs 1 to 8 each add one idea, rung 10 adds everything that remains: three more
 error reporting, deployment, release engineering, and the quality gates that guard them. It is
 regenerated from the mono-repo's `main`, at commit `5042b993`, and `src/` is that commit's, byte for
 byte; its `pnpm check` is the mono-repo's CI job "Build & Test", and passes (the
-[README](../README.md#what-pnpm-check-runs) maps each step). This document describes that tree; when
+[README](../README.md#what-the-check-runs) maps each step). This document describes that tree; when
 the rung is regenerated, this document is brought up to date with it.
 
 **What changed since [rung 8](https://github.com/tutors-sdk/tutors-ladder-repo/blob/main/rung-08-live/docs/architecture.md)**
