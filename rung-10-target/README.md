@@ -75,7 +75,7 @@ Layers are among the tests: `tests/architecture/dependency-rules.test.ts` runs t
 
 `pnpm test:rung` is upstream's `vitest run --coverage` with one test left out, "release rules.json for this repository" in `tests/conformance/release-rules.test.ts`. It reads the Rule files at `HEAD` with `git show HEAD:tests/...`, a path that only works when the repository's root is the git root; here the git root is the ladder, one folder up. The rest of that file runs, against a repository it makes for itself. No floor, budget or baseline is changed.
 
-On an ubuntu runner the whole gate takes about five minutes after the install.
+A few tests use tools an ubuntu GitHub runner already has: `jq`, GNU `tar`, and `kubectl` or `kustomize` to render the deployment overlays. One makes a folder read-only, so the suite must not run as root, which ignores that. In an ubuntu 24.04 container with those tools, as an ordinary user, `pnpm check` passed in 56 seconds after the install; on Windows, from an empty build cache, its steps took about four minutes. A GitHub runner has fewer cores than either machine, and the job's 30-minute limit leaves room to spare.
 
 ### On Windows
 
