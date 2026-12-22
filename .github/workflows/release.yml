@@ -132,9 +132,21 @@ jobs:
         working-directory: ${{ inputs.rung }}
         run: pnpm release:check
 
+      # The commit and its time go into the build, so the released reader can say what it was built from.
       - name: pnpm release:pack
         working-directory: ${{ inputs.rung }}
-        run: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+
+      # From rung 5: the browser tests, run against the packed archive and not the source.
+      - name: pnpm release:verify (from rung 5)
+        working-directory: ${{ inputs.rung }}
+        run: |
+          if jq -e '.scripts["release:verify"]' package.json > /dev/null; then
+            pnpm exec playwright install --with-deps chromium
+            pnpm release:verify
+          else
+            echo "$RUNG has no release:verify script, so there is no browser test of the artefact."
+          fi
 
       - name: Summarise what would be released
         env:

@@ -108,8 +108,6 @@ jobs:
       TAG: ${{ needs.release-please.outputs.rung-08-tag }}
       TARGET_SHA: ${{ needs.release-please.outputs.rung-08-sha }}
       ARTEFACTS: rung-08-live/release-artefacts
-      # release:check is run on the tag it is releasing, so the tag already exists (docs/releasing.md).
-      RELEASE_TAG: ${{ needs.release-please.outputs.rung-08-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,7 +122,13 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm release:check
-      - run: pnpm release:pack
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: pnpm release:verify (the browser tests, against the packed archives)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm release:verify
       - name: Verify SHA256SUMS and list the artefacts
         working-directory: .
         run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
@@ -153,7 +157,6 @@ jobs:
       TAG: ${{ needs.release-please.outputs.rung-09-tag }}
       TARGET_SHA: ${{ needs.release-please.outputs.rung-09-sha }}
       ARTEFACTS: rung-09-testing-the-tests/release-artefacts
-      RELEASE_TAG: ${{ needs.release-please.outputs.rung-09-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,7 +174,13 @@ jobs:
       - name: pnpm check:deep (the evidence is measured here)
         run: pnpm check:deep
       # Packs the artefacts and the evidence bundle the deep checks wrote.
-      - run: pnpm release:pack
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: pnpm release:verify (the browser tests, against the packed archives)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm release:verify
       - name: Verify SHA256SUMS and list the artefacts
         working-directory: .
         run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
@@ -223,7 +232,6 @@ jobs:
       TAG: ${{ needs.release-please.outputs.rung-10-tag }}
       TARGET_SHA: ${{ needs.release-please.outputs.rung-10-sha }}
       ARTEFACTS: rung-10-target/release-artefacts
-      RELEASE_TAG: ${{ needs.release-please.outputs.rung-10-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -246,7 +254,9 @@ jobs:
           else
             echo "::warning title=Rung 10::rung-10-target has no check:deep script, so no deep checks ran for $TAG."
           fi
-      - run: pnpm release:pack
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
       - name: Verify SHA256SUMS and list the artefacts
         working-directory: .
         run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"

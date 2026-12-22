@@ -202,10 +202,10 @@ A person does the thinking and a workflow does the tagging.
    release on the checked commit, attaches the artefacts the check job built (nothing is
    rebuilt), publishes the release, which creates the tag, and checks that the tag names the
    checked commit.
-4. **Record the release.** If the rung keeps a `reports/released/` folder (rungs 2 to 7: the
-   schema, the API surface, the route list, and so on), the next `release:check` compares with
-   it. Check out the tag, run `pnpm install --frozen-lockfile && pnpm release:pack` in the rung,
-   and commit the `reports/released/` it wrote in a pull request titled
+4. **Record the release** (rungs 2 to 7). The next `release:check` compares the contract with
+   the last release's, kept in `reports/released/`: the schema, the API surface, the route list,
+   and so on. Check out the tag, run `pnpm install --frozen-lockfile && pnpm release:record` in
+   the rung, and commit the `reports/released/` it writes in a pull request titled
    `chore(rung-03): record release 1.1.0`.
 
 ## Releasing rungs 8 to 10
@@ -232,15 +232,15 @@ From rung 8 the release pull request is written by a program.
    section as its notes. Note the order differs from rungs 1 to 7: here the tag exists before the
    artefacts are built.
 5. The rung's own job checks out the tag and:
-   - **rung 8**: runs `release:check` and `release:pack`, verifies `SHA256SUMS`, attaches the
-     artefacts and publishes the release;
+   - **rung 8**: runs `release:check`, `release:pack` and `release:verify`, verifies `SHA256SUMS`,
+     attaches the artefacts and publishes the release;
    - **rung 9**: also runs `pnpm check:deep`, attaches the evidence bundle the rung packs and a
      software bill of materials (`sbom.spdx.json`, SPDX, made by Syft), and records a build
      provenance attestation for every file in `SHA256SUMS`;
    - **rung 10**: as rung 9, and waits for the other maintainer in the `release` environment
      before anything is built or attached.
-6. Record the release as in step 4 of rungs 1 to 7 if the rung keeps a `reports/released/`
-   folder. Use a `chore(rung-08): …` title so it does not start a release of its own.
+6. Rungs 8 and 9: record the release as in step 4 of rungs 1 to 7. Use a
+   `chore(rung-08): …` title so it does not start a release of its own.
 
 ## The first 1.0.0 of every rung
 
@@ -259,7 +259,7 @@ For each rung from 1 to 7:
    `## 1.0.0` in a release pull request first. One pull request may prepare all seven
    (`chore: release rungs 1 to 7 at 1.0.0`).
 2. A dry run, then a real run, of **Release a rung**.
-3. The record pull request, if the rung wrote a `reports/released/` folder.
+3. From rung 2, the record pull request.
 
 Go in order, 1 to 7, so each rung's first release is in place before the next.
 
@@ -350,9 +350,12 @@ The workflows are the same for every rung; each rung supplies the rest.
 - `pnpm release:pack`: writes `release-artefacts/` with the artefacts, `SHA256SUMS` listing every
   artefact, and `release-notes.md` (the changelog section for the version). Only plain files,
   named with letters, digits, `.`, `_` and `-`.
+- The workflows run `release:pack` with `GIT_SHA` set to the commit and `SOURCE_DATE_EPOCH` to its
+  time, so `/version` (from rung 7) names the commit. Without them it answers `unknown`.
+- `pnpm release:verify`, from rung 5: the browser tests, run against the packed archive.
 - The version is the `version` of the rung's root `package.json`; the changelog is
   `CHANGELOG.md` at the rung's root.
-- Rungs 8 to 10 run `release:check` on the tag they release, with `RELEASE_TAG` set to it, so the
-  check that the tag does not exist yet must accept a tag that names the checked-out commit.
+- `release:check` never looks at git tags. The workflow for rungs 1 to 7 refuses a tag that exists;
+  rungs 8 to 10 run it on the tag release-please has just made.
 - Rung 9 (and 10, when it has one) runs `pnpm check:deep` before `pnpm release:pack`, and the
   evidence bundle is one or more files in `release-artefacts/`, listed in `SHA256SUMS`.
