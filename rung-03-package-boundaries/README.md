@@ -201,11 +201,36 @@ version). `pnpm learn` validates it and builds it with this rung's own `tutors` 
    applying the `suggestedName` already in every finding. Write the Rule, write the scenario,
    watch it fail for the right reason, then make it pass.
 
+## Release it
+
+As on rungs 1 and 2: one version, a `CHANGELOG.md`, and three scripts. What is new is that the
+workspace has one version for all six `package.json` files, and that each package's exports are
+part of the contract the version promises:
+
+```bash
+pnpm release:check    # pnpm check, then the rung-1 checks, then: is the bump big enough?
+pnpm release:pack     # the demo site, tutors-json.schema.json, release notes and SHA256SUMS
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+The root `package.json` carries the version; every package under `src/` says `0.0.0`, and
+`tests/architecture/packages.test.ts` fails if one does not, or if any package is not private.
+`reports/api-surface.md` joins the comparison with the last release: an export removed or changed
+needs a major release, one added needs a minor. `packageManager` pins pnpm to the version CI
+uses, so an install here is the install CI does. The details are in
+[docs/the-release.md](docs/the-release.md).
+
+**Exercise.** Run `pnpm release:record` on a branch, then remove `severityOf` from the exports in
+`src/course/rules/index.ts` and run `pnpm generate:api-surface`. Bump the
+version to 1.1.0 with a changelog section to match, and run `node tools/release/check.ts`. It
+refuses a minor. Was the export part of anyone's contract? Who would you ask, and where would you
+write the answer down? Discard the branch when you are done.
+
 ## What is still not here
 
 | Missing | Because |
 |---|---|
 | a build step | nothing needs one yet. Node runs the TypeScript, across package links. Rung 4 brings Vite |
-| versions, publishing, a changelog | every package is `private` and `workspace:*`. Releasing is rung 10 |
+| a registry, publishing a package | every package is `private` and `workspace:*`. The rung is released as a whole, on GitHub; see "Release it" |
 | anything that reads tutors.json | rung 4 |
 | the EARS audit | it lints Rule wording, ids and the id registry. Rung 9, with the rest of the gates about gates |

@@ -27,6 +27,12 @@ is part of every URL, so following a link, reloading or sharing a page cannot lo
   package `exports`, so rules about subpath imports can fire at last.
 - Rules 0017 to 0021 (`navigation.feature`): route coverage, units, the static generator compared,
   `?course=` kept, and script stripped. Eight new Playwright tests, eleven in all.
+- The release kit of rungs 1 to 4, carried up: one version at the root, every package at `0.0.0`,
+  the reader built once and shipped with a manifest, and the version shown in the footer's one
+  marked element. The reader's routes join the contract `release:check` compares, and
+  `pnpm release:verify` runs the browser tests against the shipped archive, served by
+  `tools/release/serve.ts` ([the-release.md](the-release.md)). A twelfth Playwright test looks
+  for the version on the page.
 
 ## System context
 
@@ -527,6 +533,9 @@ page is drawn inside. `docs/the-routes.md` tells the same story in prose.
 ```bash
 pnpm check        # svelte-check and tsc, dependency-cruiser, knip, then the node and component projects
 pnpm test:e2e     # builds the reader, serves it on :4173, drives Chromium offline
+pnpm release:check  # pnpm check, then whether the version, changelog, licence and bump allow a release
+pnpm release:pack   # the demo site, the schema and the built reader with its manifest, into release-artefacts/
+pnpm release:verify # the same browser tests, against the packed archive served as plain files
 ```
 
 | Check | Guards |
@@ -537,6 +546,9 @@ pnpm test:e2e     # builds the reader, serves it on :4173, drives Chromium offli
 | `tests/component/reader.test.ts` | cards as links, hidden objects, the lab's steps and keys, breadcrumbs |
 | `tests/unit/course-address.test.ts` | `determineCourseUrl`: ids, hosts, protocols and `%2F` |
 | `tests/unit/route-measurement.test.ts` | the non-unique routes, still measured |
+| `tests/bdd/features/developer/release.feature` | Rules 0064 to 0072: a release, the one version, the reader built once with its manifest, the version in one place, the routes in the contract, and the archive served to the browser tests; `tests/unit/release*.test.ts` the parts of `tools/release/` |
+| `tests/component/tutors-version.test.ts` | the footer shows the version once, inside `data-tutors-build="version"` |
+| `tests/e2e/version.spec.ts` | the rendered page carries the version only in the marked element |
 | `tests/e2e/navigation.spec.ts` | home to lab and back, a cold deep link, `?course=` through clicks and reloads, pdf.js and Marp, a unit's breadcrumb, styles from the components, a wall |
 
 Mistakes the checks catch: a route that builds its own URL instead of using `lo.route`; a service or

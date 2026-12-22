@@ -1,6 +1,6 @@
 {
   "name": "@tutors/rules",
-  "version": "3.0.0",
+  "version": "0.0.0",
   "description": "What we tell an author about their course folder: V001 to V012.",
   "license": "MIT",
   "type": "module",

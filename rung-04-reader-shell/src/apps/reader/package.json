@@ -1,6 +1,6 @@
 {
   "name": "@tutors/reader",
-  "version": "4.0.0",
+  "version": "0.0.0",
   "description": "A browser reads tutors.json and renders the course home page.",
   "license": "MIT",
   "type": "module",

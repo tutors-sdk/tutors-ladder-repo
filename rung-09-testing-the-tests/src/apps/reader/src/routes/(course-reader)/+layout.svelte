@@ -118,7 +118,7 @@
     const placedByPage = active instanceof HTMLElement && active.hasAttribute("data-autofocus") && !!main?.contains(active);
     if (!placedByPage) main?.focus({ preventScroll: true });
     // Arriving from a search result (?highlight=words): highlight the words and scroll to the first match once
-    // the page has rendered (an empty value clears the last page's highlight). Rule 0058.
+    // the page has rendered (an empty value clears the last page's highlight). Rule 0028.
     const words = page.url.searchParams.get("highlight") ?? "";
     if (main) {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";

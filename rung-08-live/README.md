@@ -77,7 +77,7 @@ src/
 │        ├─ hooks.server.ts        logging, language, security headers, the identity handle
 │        ├─ lib/server/api/        authorization, validation, the service-key store
 │        └─ routes/                + (course-reader)/quiz · notebook · whiteboard ·
-│                                  api/presence · api/live/activity · api/whiteboard
+│                                  api/presence · api/live/activity · api/whiteboard · version
 ├─ course/
 │  ├─ model/ · types/              shared course model and contract, now with all nineteen kinds
 │  ├─ rules/                       + quiz/: the quiz format, which `tutors validate` checks
@@ -99,9 +99,43 @@ src/
 operate/supabase/                  + presence, whiteboards and Live's budget, behind row-level security
 tests/support/memory-realtime.ts   the in-memory adapter the gateway is tested through
 tests/e2e/                         + the three kinds; signed-in/live.spec.ts follows a student into Live
+tools/release/                     the release kit, carried up; realtime.ts holds the messages Live is sent
 ```
 
 The layer rules gain one: `apps-import-no-other-app`, so Tutors Live and the reader share packages, never each other's code, and Rule 0062 makes it fire. Only the Supabase adapter drives Realtime channels (Rule 0063). The rest stand as rung 7 left them: nothing a browser loads reaches a server module, a database client is made in `services/community` and the reader's `lib/server` only, and `platform/` imports no service. The requirements are Rules 0044 to 0063 in `tests/bdd/features/{realtime,presence,dynamic,apps}.feature`, with the new routes in `tests/security/routes.test.ts` and the new tables and functions in `data.feature`.
+
+## Release it
+
+As on rung 7, with two apps in one release: the reader and Tutors Live are built once each and
+shipped as two archives, `tutors-rung-08-reader-<version>.zip` and
+`tutors-rung-08-live-<version>.zip`, with one manifest naming both. Both show the version in the
+footer and answer `GET /version`. The Realtime messages the reader's server sends Live join the
+contract, read from `RealtimeMessages` in `@tutors/community`: an event or a field removed or
+retyped needs a major release, one added a minor.
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, the bump, the environment, the Realtime events and the gates
+pnpm release:pack     # the demo site, the schema, both servers, the manifest, notes and SHA256SUMS
+pnpm release:verify   # the browser tests, axe, sign-in and Live included, against the servers started from their archives
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+From this rung nobody writes the release pull request. release-please reads the Conventional
+Commit titles that reached `main` (`feat(rung-08): …`, `fix(rung-08): …`) and writes the version
+and the changelog section itself. So on `main` `CHANGELOG.md` holds only its heading, and
+`pnpm release:check` says `CHANGELOG.md has no section for 1.0.0`. That line is expected there:
+the release pull request is what gets released, and it has the section. The details are in
+[docs/the-release.md](docs/the-release.md); the maintainer's runbook is
+[docs/releasing.md](../docs/releasing.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then write a release-please section by hand,
+`## 1.0.1 (2026-12-30)`, and set the version to 1.0.1, as a `fix` commit would. Remove `sentiment`
+from `LoUser` in `src/services/community/src/types.svelte.ts`, and run
+`node tools/release/check.ts`. What does a Live tab of 1.0.0 do with an event that has no
+sentiment? Which commit title would have made release-please propose the right version? Then
+put `sentiment` back and add an optional `duration` to `LoRecord` instead: which version does
+that need, and why does `tests/contract/realtime.test.ts` fail until the server sends it?
+Discard the branch when you are done.
 
 ## Rung 10 is the target
 

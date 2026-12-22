@@ -88,10 +88,46 @@ tools/scripts/
 │                                   mutation-floors · bundle-budget · generator-corpus · ratchets ·
 │                                   src-unchanged
 └─ worked-failures.ts
+tools/release/                      the release kit, carried up from rung 8; evidence.ts gathers what the
+                                    checks measured, floors.ts holds the floors from one release to the next
 stryker.config.json · vitest.config.mutation.ts · vitest.config.fuzz.ts
 ```
 
-Nineteen Rule titles are reworded so that each is one EARS sentence naming its system, and four Rules gain the `@active` and `@inactive` scenarios their pattern asks for; no Rule's meaning or test changes. The requirements are still Rules 0001 to 0063.
+Nineteen Rule titles are reworded so that each is one EARS sentence naming its system, and four Rules gain the `@active` and `@inactive` scenarios their pattern asks for; no Rule's meaning or test changes. The requirements are still Rules 0001 to 0063, with the release's, Rules 0064 to 0084, carried up from rung 8; three of those titles are reworded for the audit in the same way ("would", "may" and "it" before "shall").
+
+## Release it
+
+As on rung 8, and the release carries its evidence. `pnpm release:pack` gathers what the checks
+measured on the commit being released into `tutors-rung-09-evidence-<version>.json`: coverage
+against its floors, each mutated module's score against its floor, each app's bundle against its
+budget, the ratchet against the last release, and the counts of the EARS audit and of suite
+health, each with the file it was read from. It refuses to pack without the reports `pnpm check`
+and `pnpm check:deep` write. The release job adds a bill of materials and a provenance
+attestation for every file; the rung makes neither.
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, the bump, the environment, the Realtime events, the floors and the gates
+pnpm check:deep       # the deep checks: the release job runs them here, and the pack needs their report
+pnpm release:pack     # the demo site, the schema, both servers, the manifest, the evidence, notes and SHA256SUMS
+pnpm release:verify   # the browser tests, axe, sign-in and Live included, against the servers started from their archives
+pnpm release:record   # after a release, on its tag: write reports/released/, the contract and the floors, and commit it
+```
+
+`pnpm release:pack --without-deep` packs a trial without `check:deep`'s report, and the evidence
+says `"complete": false`. `check:deep` gates the release, not the pull request: it takes between
+seven and twelve minutes. As on rung 8, `CHANGELOG.md` holds only its heading on `main`, and `pnpm release:check`
+says `CHANGELOG.md has no section for 1.0.0` there; release-please writes the section in the
+release pull request. Release candidates are not built here; rung 10 builds them. The details
+are in [docs/the-release.md](docs/the-release.md); the maintainer's runbook is
+[docs/releasing.md](../docs/releasing.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then lower one floor in
+`reports/mutation-floors.json` and commit it, so that `pnpm check:ratchets` against `HEAD` has
+nothing to say. Run `node tools/release/check.ts`: which line refuses the release, and what does
+it compare with? Then put the floor back, delete `reports/mutation/`, and run `pnpm release:pack`
+and `pnpm release:pack --without-deep`. Open the evidence file from the second: what does it
+say it lacks, and why is a file like that never attached to a release? Discard the branch when
+you are done.
 
 ## Rung 10 is the target
 

@@ -1,6 +1,6 @@
 {
   "name": "@tutors/privacy",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "What personal data Tutors stores, where, and on what basis",

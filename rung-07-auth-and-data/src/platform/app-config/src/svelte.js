@@ -5,10 +5,10 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
  * The SvelteKit config every Tutors app shares.
  *
  * Lifted from the mono-repo and trimmed to the Node adapter. Upstream `SVELTEKIT_ADAPTER` also picks
- * a static build (for Tutors Studio) or adapter-auto (for Netlify), and the build is named after its
- * commit so two builds of one commit match byte for byte; both are release engineering (rung 10). On
+ * a static build (for Tutors Studio) or adapter-auto (for Netlify), which is deployment (rung 10). On
  * the ladder the reader is one Node server: `vite dev` in development, `node build/index.js` after a
- * build.
+ * build. Upstream also names the build here, after its commit, so two builds of one commit match byte
+ * for byte; on the ladder vite.js names it, because it has already read the rung's version.
  *
  * Ladder change: `env.dir` is one folder further up. The reader sits at `src/apps/reader`, the rung-10
  * path, so the rung's root (where `.env` lives) is three folders above it, not two.

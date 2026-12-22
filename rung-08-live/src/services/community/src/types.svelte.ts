@@ -48,6 +48,16 @@ export type TutorsConnectLatestRow = {
 export type LoEvent = LoRecord;
 
 /**
+ * Every Realtime broadcast Tutors sends, by event name, with what it carries. A Tutors Live tab of the
+ * last release may still be listening, so the release contract reads this interface
+ * (tools/release/realtime.ts): an event or a field removed or retyped needs a major release, one added
+ * a minor.
+ */
+export interface RealtimeMessages {
+  "lo-event": LoEvent;
+}
+
+/**
  * Service for managing real-time user presence and interactions
  * Tracks student activity and broadcasts learning object interactions
  */

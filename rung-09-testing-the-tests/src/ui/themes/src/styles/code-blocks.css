@@ -1,5 +1,5 @@
 /*
- * Richer code blocks (Rules 0824-0829). Shiki draws the colours; these rules add line numbers,
+ * Richer code blocks. Shiki draws the colours; these rules add line numbers,
  * line marks and titles on top of whichever code style a student chose, light or dark, so the
  * marks are translucent tints rather than fixed colours. Line numbers are a CSS counter, so
  * selecting or copying code never picks them up.
@@ -12,7 +12,7 @@ pre.shiki { border: 1px solid var(--ui-border, rgb(128 128 128 / 0.4)); }
 pre.shiki code { display: block; width: fit-content; min-width: 100%; }
 pre.shiki .line { display: inline-block; width: 100%; }
 
-/* Line numbers (Rule 0824): --line-start is one less than the first number. */
+/* Line numbers: --line-start is one less than the first number. */
 pre.shiki.line-numbers code { counter-reset: line var(--line-start, 0); }
 pre.shiki.line-numbers .line::before {
   counter-increment: line;
@@ -25,7 +25,7 @@ pre.shiki.line-numbers .line::before {
   user-select: none;
 }
 
-/* Highlighted lines and words (Rules 0825, 0826). */
+/* Highlighted lines and words. */
 pre.shiki .line.highlighted { background-color: rgb(128 128 128 / 0.22); box-shadow: inset 3px 0 0 rgb(128 128 128 / 0.7); }
 pre.shiki .line.highlighted.error { background-color: rgb(244 63 94 / 0.16); box-shadow: inset 3px 0 0 rgb(244 63 94 / 0.8); }
 pre.shiki .line.highlighted.warning { background-color: rgb(234 179 8 / 0.16); box-shadow: inset 3px 0 0 rgb(234 179 8 / 0.8); }
@@ -47,7 +47,7 @@ pre.shiki.has-focused:hover .line:not(.focused),
 pre.shiki.has-focused:focus-within .line:not(.focused) { filter: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { pre.shiki.has-focused .line:not(.focused) { transition: none; } }
 
-/* A titled block: the file name sits on a tab joined to the top of the code (Rule 0827). */
+/* A titled block: the file name sits on a tab joined to the top of the code. */
 figure.code-block { margin: 1.25em 0; }
 figure.code-block > figcaption.code-block-title {
   display: inline-block;

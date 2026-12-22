@@ -1,10 +1,11 @@
 {
   "name": "tutors-rung-7",
-  "version": "7.0.0",
+  "version": "1.0.0",
   "description": "Rung 7 of the Tutors ladder: an account, a server and a database, so a lecturer can lock a topic and students stop seeing it",
   "license": "MIT",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.24.0",
   "engines": {
     "node": ">=24"
   },
@@ -35,7 +36,11 @@
     "check:types": "pnpm --filter @tutors/reader check && tsc --noEmit",
     "check:layers": "depcruise src tools --config .dependency-cruiser.cjs",
     "check:deadcode": "knip",
-    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm test"
+    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm test",
+    "release:check": "pnpm check && node tools/release/check.ts",
+    "release:pack": "node tools/release/pack.ts",
+    "release:record": "node tools/release/record.ts",
+    "release:verify": "node tools/release/verify.ts"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^7.0.0",

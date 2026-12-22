@@ -46,6 +46,11 @@ pnpm check      # types, architecture, tests
 Nothing in a rung is a teaching mock. The code is the real Tutors code with the parts a later
 rung introduces removed — so what you read here is what you will meet in the monorepo.
 
+Every rung can also be released. `pnpm release:check` runs `pnpm check` and then asks whether the
+version, the changelog and the rung's contract agree; `pnpm release:pack` writes the rung's
+artefacts and their checksums into `release-artefacts/`. Each rung's `docs/the-release.md` says what
+a release of that rung promises.
+
 ## Structure
 
 Each rung uses the final source-area names, introducing packages as the rung needs them. The

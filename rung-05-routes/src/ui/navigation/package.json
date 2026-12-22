@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-navigators",
-  "version": "5.0.0",
+  "version": "0.0.0",
   "description": "The reader's shell, its top bar, the breadcrumbs and the footer.",
   "type": "module",
   "private": true,

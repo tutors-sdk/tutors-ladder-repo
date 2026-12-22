@@ -187,6 +187,27 @@ build still exits zero. Nothing else in the pipeline notices. Delete any `.png` 
 > true. The `.feature` file is worth having, and it arrives on the rung that earns the runner
 > to enforce it.
 
+## Release it
+
+A rung is something you can release, not only something you can run. It has one version, in
+`package.json`; a `CHANGELOG.md` that says what each version holds; and two scripts:
+
+```bash
+pnpm release:check   # pnpm check, then: is the version, changelog, licence and privacy in order?
+pnpm release:pack    # the demo site as a reproducible zip, the release notes and SHA256SUMS
+node src/apps/cli/main.ts --version
+```
+
+A release is a tag `rung-01-vX.Y.Z`, a GitHub release carrying what `release:pack` wrote, and a
+green build, made by a workflow after a hand-written release pull request. What the version
+promises, and how the release is made, is in [docs/the-release.md](docs/the-release.md).
+
+**Exercise.** Prepare release 1.1.0 on a branch: add a line under `## [Unreleased]` in
+`CHANGELOG.md`, move it into a new `## [1.1.0]` section, and run `pnpm release:check` *before*
+you touch `package.json`. Read the line it prints, fix it, and run `pnpm release:pack` twice.
+Compare the two `SHA256SUMS`, then ask yourself which line of the semver table your change
+belongs to, and whether 1.1.0 was the right number.
+
 ## What is not here, and why
 
 | Missing | Because |

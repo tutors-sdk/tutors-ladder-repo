@@ -64,6 +64,33 @@ src/
 
 The reader consumes the course service and UI packages. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
 
+## Release it
+
+As on rungs 1 to 3: one version, at the root, a `CHANGELOG.md`, and three scripts. What is new is
+that the rung ships a build. `release:pack` builds the reader once with `pnpm build:reader`,
+checks that build, and packs those same files:
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, and is the bump big enough?
+pnpm release:pack     # the demo site, the schema, the built reader with its manifest, notes and SHA256SUMS
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+The reader's archive comes with a manifest of every file in it, its size and its SHA-256. The
+build is the same bytes every time, because SvelteKit is told what to call it instead of naming
+it after the clock. The footer shows the version, `Tutors v:1.0.0`, read from the root
+`package.json` at build time, in the one element marked `data-tutors-build="version"`. Only that
+component may use the version, no page may carry it anywhere else, and `release:pack` refuses a
+build that breaks either rule. The
+details are in [docs/the-release.md](docs/the-release.md).
+
+**Exercise.** On a branch, add `<span>{APP_VERSION}</span>` beside the course title in
+`src/ui/navigation/src/MainNavigator.svelte` and run `pnpm release:pack`. It refuses, and names the
+file. Then put it back, change the `<title>` in `src/apps/reader/src/app.html` to end with the
+version, and pack again. The version in the header would be useful to someone filing a bug from
+a screenshot; what would it cost someone comparing the builds of two releases? Discard the branch
+when you are done.
+
 ## Rung 10 is the target
 
 The ladder uses the final source areas from the beginning and introduces their packages as each rung needs them. Rung 10 expands the same shape into the complete Tutors system:

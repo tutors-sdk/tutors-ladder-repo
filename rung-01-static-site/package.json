@@ -19,7 +19,9 @@
     "test:bdd": "vitest run tests/bdd",
     "check:types": "tsc --noEmit",
     "check:layers": "depcruise src --config .dependency-cruiser.cjs",
-    "check": "pnpm check:types && pnpm check:layers && pnpm test"
+    "check": "pnpm check:types && pnpm check:layers && pnpm test",
+    "release:check": "pnpm check && node tools/release/check.ts",
+    "release:pack": "node tools/release/pack.ts"
   },
   "dependencies": {
     "@marp-team/marp-core": "^4.3.1",

@@ -14,8 +14,8 @@ policy; this document is the map around it.
 **What changed since [rung 6](../../rung-06-reader-features/docs/architecture.md)**
 
 - The reader is no longer only files a browser runs: it has a server, with `hooks.server.ts`, the
-  identity handle and five server routes (`/actor`, `/api/me`, `/api/profile`,
-  `/api/courses/visit`, `/api/courses/[courseid]/locks`), plus Better Auth's own `/api/auth`.
+  identity handle and six server routes (`/actor`, `/api/me`, `/api/profile`,
+  `/api/courses/visit`, `/api/courses/[courseid]/locks`, `/version`), plus Better Auth's own `/api/auth`.
 - Six platform packages arrive: `@tutors/app-config`, `@tutors/identity`, `@tutors/logger`,
   `@tutors/privacy`, `@tutors/rbac` and `@tutors/runtime`.
 - Four service packages arrive: `@tutors/connect` and `@tutors/identity-sveltekit` under
@@ -27,6 +27,16 @@ policy; this document is the map around it.
   PostgREST-shaped server, a course host and the stand-in GitHub.
 - Four layer rules guard the new server boundary, and Rules 0030 to 0043 state the requirements.
 - The browser tests run the same build twice: anonymous, and signed in as two people.
+- The release kit of rungs 1 to 6, carried up: one version at the root, every package at `0.0.0`,
+  the reader built once, shipped with a manifest and tested as shipped, the version in the
+  footer's one marked element, and the stored preferences and message keys in the contract. The
+  reader is now a server, so the archive holds `build/` and the `package.json` a host installs its
+  run-time packages from, and `release:verify` starts it as a host would. The environment
+  variables, the migrations and the server's routes join the contract; a released migration is
+  never edited; `release:check` checks the environment contract against the code and
+  `.env.example`; and `GET /version` (from `@tutors/runtime`) is the one route that answers the
+  version, the commit and the build date. `@tutors/app-config` takes `APP_VERSION` from the rung's
+  root, so the server logs the version it was released as ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -519,6 +529,9 @@ are changing, and `src/apps/reader/src/lib/server/api/`. The requirements are in
 pnpm check          # types (reader and root), layers, dead code, and every vitest test
 pnpm test:e2e       # the build, anonymous and signed in, in Chromium
 pnpm dev:signed-in  # try it as lecturer and student, in two browsers
+pnpm release:check  # pnpm check, then the version, changelog, licence, contract, environment and gates
+pnpm release:pack   # the demo site, the schema and the built server with its manifest, into release-artefacts/
+pnpm release:verify # the same browser tests against the server started from the packed archive
 ```
 
 | Boundary | Guarded by |
@@ -529,6 +542,9 @@ pnpm dev:signed-in  # try it as lecturer and student, in two browsers
 | Privacy inventory matches the schema | Rule 0041 and `tools/scripts/checks/data-schema.ts` |
 | Package surfaces and declared dependencies | `tests/architecture/packages.test.ts`, `reports/api-surface.md` |
 | The lock journey in a browser | `tests/e2e/signed-in/locks.spec.ts` |
+| A release: one version, the contract, the build, the environment, the migrations | `tests/bdd/features/developer/release.feature`, Rules 0064 to 0074, 0076 to 0082; `tests/unit/release*.test.ts` the parts of `tools/release/` |
+| Preferences the last release stored still load | Rule 0075, `tests/bdd/features/developer/upgrade.feature` |
+| Only `GET /version` answers the commit and the build date | Rule 0081, and `tests/e2e/version.spec.ts` against the archive |
 
 Common mistakes the checks catch:
 
@@ -540,7 +556,11 @@ Common mistakes the checks catch:
 - adding a table without a privacy-inventory entry (Rule 0041), or a grant the second migration
   does not expect;
 - adding an export without running `pnpm generate:api-surface`, or an `@tutors` import without
-  declaring it.
+  declaring it;
+- editing a migration a release has recorded (Rule 0079), or adding one that drops or renames a
+  column in a minor release (Rule 0080);
+- a new variable the code reads with no line in `.env.example` (Rule 0082), or a needed one added
+  in a minor release (Rule 0078).
 
 ## Deliberately left out
 

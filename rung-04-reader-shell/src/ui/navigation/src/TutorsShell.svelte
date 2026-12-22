@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import type { Course } from "@tutors/model";
   import MainNavigator from "./MainNavigator.svelte";
+  import TutorsVersion from "./footers/TutorsVersion.svelte";
 
   /**
    * The frame every page sits in: header, scrolling main, footer.
@@ -25,7 +26,7 @@
   <main id="main-content" tabindex="-1" class="shell-main">
     {@render children()}
   </main>
-  <footer class="shell-footer">Tutors reader</footer>
+  <footer class="shell-footer"><TutorsVersion /></footer>
 </div>
 <style>
   .reader-shell { display: grid; min-height: 100dvh; grid-template-rows: auto 1fr auto; background: var(--ui-canvas); color: var(--ui-ink); }

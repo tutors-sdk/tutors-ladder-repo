@@ -24,6 +24,10 @@ nowhere: navigation is rung 5's.
   now two applications.
 - Two new test tiers: a `component` Vitest project running in happy-dom, and Playwright end-to-end
   tests against the built reader. Rules 0014 to 0016 state the home page's requirements.
+- The release kit of rungs 1 to 3, carried up: one version at the root, every package at `0.0.0`,
+  and `release:check`, `release:pack` and `release:record`. `release:pack` now builds the reader
+  once and ships that build with a manifest of every file, and the footer shows the version in the
+  one element marked `data-tutors-build="version"` ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -97,7 +101,7 @@ C4Component
     Component(layout, "(course-reader)/+layout.svelte", "Svelte", "Reads the course from page.data and wraps the page in the shell")
   }
   Container_Boundary(ui, "ui packages") {
-    Component(shell, "TutorsShell, MainNavigator", "@tutors/ui-navigators", "Header, landmarks and footer; the course title and picture")
+    Component(shell, "TutorsShell, MainNavigator", "@tutors/ui-navigators", "Header, landmarks and the footer with the version; the course title and picture")
     Component(composite, "Composite, UnitPanel, Card", "@tutors/ui-components", "The home page: course intro, card decks and unit panels")
     Component(prims, "Icon, Image", "@tutors/ui-primitives", "Iconify icons and learning-object pictures")
   }
@@ -181,7 +185,7 @@ The rules in `.dependency-cruiser.cjs`, run by `pnpm check:layers`:
 | `site-knows-no-authoring` | `generator/site/` importing `generator/authoring/`: rendering takes a `Course`, never a folder |
 | `only-apps-compose` | anything outside `src/apps/` importing an app |
 | `browser-packages-do-not-import-generator` | the reader, `services/course` or the three UI packages importing `course/generator/` |
-| `browser-packages-use-no-node-builtin` | the same packages importing a `node:` builtin |
+| `browser-packages-use-no-node-builtin` | the same packages importing a `node:` builtin; the reader's `vite.config.ts`, which runs in Node at build time and never ships, is the one file exempt |
 | `tools-are-not-imported` | product code under `src/` importing `tools/` |
 | `no-circular` | any import cycle |
 | `no-orphans` (warning) | a module nothing imports, other than entry points, routes and tools |
@@ -497,6 +501,8 @@ The commands that prove a change:
 ```bash
 pnpm check        # svelte-check and tsc, dependency-cruiser, knip, then every Vitest project
 pnpm test:e2e     # builds the reader, serves it on :4173 and drives Chromium (not part of pnpm check)
+pnpm release:check  # pnpm check, then whether the version, changelog, licence and bump allow a release
+pnpm release:pack   # the demo site, the schema and the built reader with its manifest, into release-artefacts/
 ```
 
 Which check guards what:
@@ -509,6 +515,8 @@ Which check guards what:
 | `tests/bdd/features/home.feature` | Rules 0014 to 0016, the home page's requirements, run in the `component` project |
 | `tests/component/home.test.ts` | the home page's markup, that cards are not links, and asset URLs |
 | `tests/e2e/home.spec.ts` | the built reader: cards drawn, pictures really loaded, Skeleton's styles really applied |
+| `tests/component/tutors-version.test.ts` | the footer shows the version once, inside `data-tutors-build="version"` |
+| `tests/bdd/features/developer/release.feature` | Rules 0064 to 0070: a release, the one version, the reader built once with its manifest, and the version in one place; `tests/unit/release*.test.ts` the parts of `tools/release/` |
 
 Mistakes the checks catch: importing `@tutors/gen` (or `node:path`) into a component; reaching into a
 package past its `exports` (`@tutors/course/src/...`); adding a package import without declaring it,

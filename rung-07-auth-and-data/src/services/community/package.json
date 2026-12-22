@@ -1,6 +1,6 @@
 {
   "name": "@tutors/community",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "The anonymous database client the browser reads public tables with",

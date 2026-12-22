@@ -7,7 +7,8 @@ is new is aimed at the suite rather than the product: mutation testing, seeded p
 audit of the requirements' wording, a health check of the tests themselves, coverage floors, a
 corpus course compared with a snapshot, a bundle budget and an accessibility sweep. Their limits
 live in `reports/` and only tighten. A contributor runs `pnpm check` before a commit,
-`pnpm check:deep` before a merge, and `pnpm test:e2e` for the browser. Each gate is explained, with
+`pnpm check:deep` before a merge (the release job runs it too, and the release needs its report),
+and `pnpm test:e2e` for the browser. Each gate is explained, with
 a failure you can reproduce, in [the-assurance.md](the-assurance.md).
 
 What changed since [rung 8](../../rung-08-live/docs/architecture.md):
@@ -23,6 +24,11 @@ What changed since [rung 8](../../rung-08-live/docs/architecture.md):
   coverage in `vitest.config.ts`, and an `a11y` project in `playwright.config.ts`.
 - A new folder, `reports/`, for every floor, budget and list of known findings.
 - `pnpm check` now measures coverage; `pnpm check:deep` is new.
+- The release kit, carried up from rung 8 (`tools/release/`, Rules 0064 to 0084), and two parts of
+  its own: `release:pack` gathers what the checks measured into an evidence file
+  (`tools/release/evidence.ts`), and `release:record` records the floors so that `release:check`
+  refuses floors looser than the last release's (`tools/release/floors.ts`). A bill of materials
+  and a provenance attestation are added by the release job ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -380,7 +386,8 @@ classDiagram
 - **Why:** a gate people skip protects nothing. Coverage is in the quick gate because a floor that
   is checked only sometimes is loosened the rest of the time (from the design's As built).
 - **Consequences:** `pnpm check` is slower than rung 8's; the timings are in the-assurance.md.
-- **Revisited in:** rung 10, which runs the deep gate on a machine rather than by hand.
+- **Revisited in:** the release job, which runs the deep gate before every rung 9 release and
+  packs what it measured; rung 10, which also runs it on a machine every night.
 
 **4. Mutation floors are per module, on modules chosen by hand.**
 - **Decision:** Stryker mutates thirteen modules (the Realtime gateway, the routes that write, the
@@ -434,21 +441,29 @@ Start with [the-assurance.md](the-assurance.md), which explains each gate and ho
   budget. Open `reports/mutation/index.html` to see what survived.
 - `pnpm test:e2e` for the browser journeys and the accessibility sweep.
 - `pnpm check:worked-failures` when you change a gate.
+- `pnpm release:check`, `pnpm check:deep`, then `pnpm release:pack` to make what a release makes,
+  the evidence file included ([the-release.md](the-release.md)).
 
 Which test guards what: `tests/conformance` guards `src/`; `tests/suite-health` guards the suite
 (skipped, focused, empty or uncollected tests, Rule wording, the floors' own logic and the ratchets);
 `tests/generator` guards the generators' output; `tests/fuzz` guards the quiz format, notebooks and
-the writing routes; `tests/a11y` guards every kind of page.
+the writing routes; `tests/a11y` guards every kind of page. The release is guarded as on rung 8:
+`tests/bdd/features/developer/release.feature` (Rules 0064 to 0074 and 0076 to 0084) and
+`upgrade.feature` (Rule 0075), `tests/contract/realtime.test.ts`, `tests/e2e/version.spec.ts`, and
+`tests/unit/release*.test.ts`, of which `release-evidence.test.ts` covers the evidence and the
+floors. `tests/unit/cli.test.ts` runs the CLI in the test's own process, so its coverage is measured.
 
 Common mistakes the checks catch: an `it.skip` or `.only` left behind; a Rule whose title lost its
 "shall"; a test file no runner collects; a floor lowered to make a change pass; a known finding added
 instead of fixed; a golden input saved with Windows line endings; a browser test waiting for
-`networkidle`; an edit to `src/`.
+`networkidle`; an edit to `src/`; a floor lowered between two releases, each commit holding against
+the one before (`release:check`); a release packed without `check:deep`'s report (`release:pack`).
 
 ## Deliberately left out
 
-- **Lighthouse, load tests, the container and release checks.** They need something deployed:
-  rung 10.
+- **Lighthouse, load tests, the container, and the mono-repo's release harness** (which starts
+  the deployed release against a migrated database). They need something deployed: rung 10.
+- **Release candidates.** A release goes from its pull request to a published version: rung 10.
 - **A nightly mutation sweep of every module.** It needs a machine to run it: rung 10.
 - **CI.** Every gate here is run by hand; rung 10 runs them on each pull request.
 - **Fixes for what the checks found.** Two bugs in `src/` and the weak mutation scores are recorded,

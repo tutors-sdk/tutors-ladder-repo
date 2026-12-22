@@ -1,0 +1,26 @@
+{
+  "cookie.locale": [
+    "en",
+    "ga"
+  ],
+  "localStorage.cardStyle": [
+    "landscape",
+    "portrait"
+  ],
+  "localStorage.codeTheme": [
+    "auto",
+    "nord"
+  ],
+  "localStorage.fullWidthReading": [
+    "false",
+    "true"
+  ],
+  "localStorage.modeCurrent": [
+    "dark",
+    "light"
+  ],
+  "localStorage.theme": [
+    "dyslexia",
+    "tutors"
+  ]
+}

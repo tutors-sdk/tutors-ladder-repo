@@ -3,3 +3,4 @@ html/
 *.log
 .DS_Store
 json/
+release-artefacts/

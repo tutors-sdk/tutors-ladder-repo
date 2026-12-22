@@ -210,7 +210,7 @@ export function sanitizeMarpSectionHtml: (html: string) => string
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 6 files, 6 exports
+`src/ui/navigation` — 7 files, 7 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
@@ -219,6 +219,8 @@ export component Breadcrumbs
 export component Footer
 // ./footers/TutorsMessage.svelte
 export component TutorsMessage
+// ./footers/TutorsVersion.svelte
+export component TutorsVersion
 // ./MainNavigator.svelte
 export component MainNavigator
 // ./SecondaryNavigator.svelte

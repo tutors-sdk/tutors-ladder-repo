@@ -24,6 +24,10 @@
  * warning out of the test output, which matters because output nobody reads is output that
  * can carry a real failure.
  *
+ * The release version is written into the reader by @tutors/app-config's Vite config at build time, as
+ * `APP_VERSION` (docs/the-release.md). Nothing builds the components here, so every render gets
+ * a stand-in; tests/component/tutors-version.test.ts replaces it with its own.
+ *
  * The last is the network. A card whose learning object names an icon draws it with Iconify,
  * which fetches the icon from api.iconify.design, and happy-dom's fetch is a real one. A check
  * must not need the network, so any request for another machine is answered here with an empty
@@ -41,6 +45,8 @@ const offline = (fetch: typeof globalThis.fetch): typeof globalThis.fetch =>
     if (url.hostname !== "localhost") return Promise.resolve(new Response("", { status: 404 }));
     return fetch(input, init);
   }) as typeof globalThis.fetch;
+
+Object.assign(globalThis, { APP_VERSION: "0.0.0-test" });
 
 window.fetch = offline(window.fetch.bind(window));
 globalThis.fetch = offline(globalThis.fetch);

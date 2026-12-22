@@ -5,7 +5,7 @@ import { AUTO_CODE_THEME, currentCodeTheme, themesFor } from "./code-themes.ts";
 let loading: Promise<CodeHighlighter> | undefined;
 
 /**
- * Loads Shiki and registers it with the markdown renderer (Rule 0795). Shiki is imported on
+ * Loads Shiki and registers it with the markdown renderer. Shiki is imported on
  * demand so a browser only downloads it for a course with code; until it is registered, a
  * fenced block renders as plain escaped code. Await this before converting markdown that may
  * hold code: every conversion after it is synchronous. Safe to call repeatedly.
@@ -22,7 +22,7 @@ export async function loadCodeHighlighter(): Promise<void> {
 }
 
 /**
- * Downloads a code style's colours before the reader draws code in it (Rule 0832). Before a page
+ * Downloads a code style's colours before the reader draws code in it. Before a page
  * has asked for the highlighter there is nothing to do: it downloads the current style when it loads.
  */
 export async function prepareCodeTheme(name: string): Promise<void> {

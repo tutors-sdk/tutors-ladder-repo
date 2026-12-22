@@ -9,7 +9,9 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { AUTH_SECRET, GITHUB_CLIENT_SECRET } from "../../bdd/support/reader-oauth.mjs";
 
-const CLIENT = join(import.meta.dirname, "..", "..", "..", "src", "apps", "reader", "build", "client");
+// The build the tests run against: the release's archive, unpacked, when `pnpm release:verify` names it.
+const BUILD = process.env.TUTORS_E2E_ARTEFACT ? join(process.env.TUTORS_E2E_ARTEFACT, "build") : join(import.meta.dirname, "..", "..", "..", "src", "apps", "reader", "build");
+const CLIENT = join(BUILD, "client");
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -1,6 +1,6 @@
 {
   "name": "@tutors/themes",
-  "version": "6.0.0",
+  "version": "0.0.0",
   "description": "The theme service and its persisted preferences, the icon set, the learning-object colours, and every Tutors stylesheet.",
   "license": "MIT",
   "type": "module",
