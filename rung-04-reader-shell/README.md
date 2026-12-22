@@ -39,6 +39,10 @@ Without `?course=`, the course id in the path names the course: a bare id such a
 
 The course host must allow browser requests from the reader's origin (CORS). Asset URLs resolve from the fetched document, so images and other resources stay on the course host. Nothing is configured at build time on this rung: the course is always chosen by the URL.
 
+## Learn
+
+`learn/` is a small Tutors course about this rung: what it adds and why, a tour of the code, and the ideas behind it (client, server and static rendering; build tools; component frameworks and design systems; build artefacts). `pnpm learn` builds it with this rung's own `tutors`, into `learn/json/tutors.json` and the website `learn/html/`, both git-ignored. `tests/unit/learn.test.ts` holds that it builds and validates.
+
 ## Rung 4 source layout
 
 ```text
