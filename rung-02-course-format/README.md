@@ -217,6 +217,29 @@ earns the runner.
 4. **Add a report format.** SARIF, so GitHub code scanning puts each finding on a pull
    request's Files tab. You should not have to touch a single rule.
 
+## Release it
+
+As on rung 1, the rung has one version in `package.json`, a `CHANGELOG.md`, and scripts to check
+and pack a release. What is new is that the version is checked against the contract:
+
+```bash
+pnpm release:check    # pnpm check, then the rung-1 checks, then: is the bump big enough?
+pnpm release:pack     # the demo site, tutors-json.schema.json, release notes and SHA256SUMS
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+`release:check` compares the schema, the shape of the golden `tutors.json` and the rule codes
+with `reports/released/`, the record of the last release, and refuses a version whose bump is
+smaller than the difference. Removing a field needs a major release; adding an optional one
+needs a minor. The table, and how a release is made, are in
+[docs/the-release.md](docs/the-release.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then remove `summary` from `loBase` in
+`src/course/types/tutors-json.ts` and run `pnpm generate:schema`. Set the version to 1.0.1, give
+the changelog a 1.0.1 section, and run `node tools/release/check.ts`. Read what it refuses, and
+why. Which number would it accept? Now put `summary` back and make V007 an error instead: what
+does that cost, and who does it break? Discard the branch when you are done.
+
 ## What is still not here
 
 | Missing | Because |

@@ -1,6 +1,6 @@
 {
   "name": "tutors-rung-2",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Rung 2 of the Tutors ladder: the course leaves the process as tutors.json, and a validator checks the folder it came from",
   "license": "MIT",
   "type": "module",
@@ -23,7 +23,10 @@
     "test:contract": "vitest run tests/contract",
     "check:types": "tsc --noEmit",
     "check:layers": "depcruise src tools --config .dependency-cruiser.cjs",
-    "check": "pnpm check:types && pnpm check:layers && pnpm test"
+    "check": "pnpm check:types && pnpm check:layers && pnpm test",
+    "release:check": "pnpm check && node tools/release/check.ts",
+    "release:pack": "node tools/release/pack.ts",
+    "release:record": "node tools/release/record.ts"
   },
   "dependencies": {
     "@marp-team/marp-core": "^4.3.1",
