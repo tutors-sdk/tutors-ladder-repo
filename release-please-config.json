@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.13.1/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "tag-separator": "-",
+  "separate-pull-requests": true,
+  "pull-request-title-pattern": "chore: release${component} ${version}",
+  "pull-request-header": "A release of one rung, written by release-please from the Conventional Commits that touched the rung's folder. Merging it tags the rung and drafts the GitHub release; the release workflow then checks and packs the tagged commit, attaches the artefacts and publishes the release (docs/releasing.md).",
+  "pull-request-footer": "Do not push to this branch: release-please rewrites it on every push to main. Change the rung on main instead.",
+  "draft": true,
+  "force-tag-creation": true,
+  "initial-version": "1.0.0",
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Fixes" },
+    { "type": "perf", "section": "Performance" },
+    { "type": "revert", "section": "Reverts" },
+    { "type": "docs", "section": "Documentation" },
+    { "type": "test", "section": "Tests" },
+    { "type": "refactor", "section": "Refactoring" },
+    { "type": "build", "section": "Build" },
+    { "type": "ci", "section": "Continuous integration", "hidden": true },
+    { "type": "chore", "section": "Chores", "hidden": true }
+  ],
+  "packages": {
+    "rung-08-live": {
+      "component": "rung-08",
+      "changelog-path": "CHANGELOG.md"
+    },
+    "rung-09-testing-the-tests": {
+      "component": "rung-09",
+      "changelog-path": "CHANGELOG.md"
+    },
+    "rung-10-target": {
+      "component": "rung-10",
+      "release-type": "simple",
+      "changelog-path": "LADDER-CHANGELOG.md"
+    }
+  }
+}

@@ -1,0 +1,287 @@
+# Release rungs 8, 9 and 10 with release-please: docs/releasing.md#releasing-rungs-8-to-10.
+#
+# From rung 8 the release pull request is written by a program. release-please reads the
+# Conventional Commits that touched each rung's folder since its last release, works out the bump,
+# and keeps one release pull request per rung (release-please-config.json lists the three side by
+# side; .release-please-manifest.json records what each last released). Merging a rung's release
+# pull request tags the merge commit rung-NN-vX.Y.Z and drafts the GitHub release; the rung's own
+# job below then checks and packs the tagged commit, attaches the artefacts and publishes the draft.
+# The release is drafted first because, with release immutability on, a published release's assets
+# can no longer change.
+#
+# Three steps of maturity, one per rung, each built on the one before:
+#
+#   rung 8  simple       the default workflow token; the release pull request; on release, check and
+#                        pack the tag and attach the artefacts.
+#   rung 9  evidence     as rung 8, plus the deep checks, the evidence bundle the rung packs, a
+#                        software bill of materials, and a build provenance attestation.
+#   rung 10 guard rails  as rung 9, plus release-please runs as the release GitHub App when it is set
+#                        up, and attaching the artefacts waits for an approver in the `release`
+#                        environment.
+#
+# Off until the repository variable RELEASE_PLEASE is "true": until then nothing here runs.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Runs that rewrite release pull requests or create releases take turns, and are never cancelled:
+# every push to main must reach the release pull requests, and a merged one must be released.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release pull requests and releases
+    if: vars.RELEASE_PLEASE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # release branches, tags and draft releases
+      pull-requests: write # open and update the release pull requests
+      issues: write # the autorelease labels on them
+    outputs:
+      rung-08-created: ${{ steps.release.outputs['rung-08-live--release_created'] }}
+      rung-08-tag: ${{ steps.release.outputs['rung-08-live--tag_name'] }}
+      rung-08-sha: ${{ steps.release.outputs['rung-08-live--sha'] }}
+      rung-09-created: ${{ steps.release.outputs['rung-09-testing-the-tests--release_created'] }}
+      rung-09-tag: ${{ steps.release.outputs['rung-09-testing-the-tests--tag_name'] }}
+      rung-09-sha: ${{ steps.release.outputs['rung-09-testing-the-tests--sha'] }}
+      rung-10-created: ${{ steps.release.outputs['rung-10-target--release_created'] }}
+      rung-10-tag: ${{ steps.release.outputs['rung-10-target--tag_name'] }}
+      rung-10-sha: ${{ steps.release.outputs['rung-10-target--sha'] }}
+    env:
+      HAS_APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY != '' }}
+    steps:
+      # Rung 10's guard rail. A pull request opened with the default workflow token starts no other
+      # workflow, so Check does not run on it by itself (rung 8's deliberately crude point). The
+      # release App's short-lived token has no such limit, and it is the only identity the tag ruleset
+      # lets create a rung-* tag. One run of release-please uses one identity, so once the App is set
+      # up it opens rung 8's and rung 9's release pull requests too.
+      - name: Mint the release App token (rung 10)
+        id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != '' && env.HAS_APP_KEY == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Say which identity release-please uses
+        env:
+          APP: ${{ steps.app-token.outcome == 'success' }}
+        run: |
+          if [ "$APP" = "true" ]; then
+            echo "release-please runs as the release App."
+          else
+            echo "::notice title=Release Please::No release App is set up, so release-please uses the workflow token. Check will not start on its release pull requests by itself: close and reopen one to start it. See docs/releasing.md#7-the-release-app."
+          fi
+
+      # Rung 8: one configuration file, one manifest, and (without the App) the default token.
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Rung 8, simple: check and pack the tagged commit, attach what it packed, publish the release.
+  rung-08:
+    name: Release rung 8 (${{ needs.release-please.outputs.rung-08-tag }})
+    needs: release-please
+    if: needs.release-please.outputs.rung-08-created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # attach the artefacts to the draft release and publish it
+    defaults:
+      run:
+        working-directory: rung-08-live
+    env:
+      TAG: ${{ needs.release-please.outputs.rung-08-tag }}
+      TARGET_SHA: ${{ needs.release-please.outputs.rung-08-sha }}
+      ARTEFACTS: rung-08-live/release-artefacts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.rung-08-tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.24.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: pnpm release:verify (the browser tests, against the packed archives)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm release:verify
+      - name: Verify SHA256SUMS and list the artefacts
+        working-directory: .
+        run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
+      - name: Attach the artefacts and publish the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh existing
+
+  # Rung 9, evidence: as rung 8, plus the deep checks, the evidence bundle, a bill of materials and a
+  # build provenance attestation.
+  rung-09:
+    name: Release rung 9 (${{ needs.release-please.outputs.rung-09-tag }})
+    needs: release-please
+    if: needs.release-please.outputs.rung-09-created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # attach the artefacts to the draft release and publish it
+      id-token: write # sign the provenance attestation
+      attestations: write # store the provenance attestation
+    defaults:
+      run:
+        working-directory: rung-09-testing-the-tests
+    env:
+      TAG: ${{ needs.release-please.outputs.rung-09-tag }}
+      TARGET_SHA: ${{ needs.release-please.outputs.rung-09-sha }}
+      ARTEFACTS: rung-09-testing-the-tests/release-artefacts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.rung-09-tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.24.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+      - name: pnpm check:deep (the evidence is measured here)
+        run: pnpm check:deep
+      # Packs the artefacts and the evidence bundle the deep checks wrote.
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: pnpm release:verify (the browser tests, against the packed archives)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm release:verify
+      - name: Verify SHA256SUMS and list the artefacts
+        working-directory: .
+        run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
+      # Syft, downloaded from its GitHub release by the action; no container image.
+      - name: Software bill of materials
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: rung-09-testing-the-tests
+          format: spdx-json
+          output-file: ${{ runner.temp }}/sbom.spdx.json
+          syft-version: v1.57.2
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Add the bill of materials to the artefacts and to SHA256SUMS
+        working-directory: .
+        env:
+          SBOM: ${{ runner.temp }}/sbom.spdx.json
+        run: |
+          cp "$SBOM" "$ARTEFACTS/sbom.spdx.json"
+          (cd "$ARTEFACTS" && sha256sum sbom.spdx.json >> SHA256SUMS)
+          bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ env.ARTEFACTS }}/SHA256SUMS
+      - name: Attach the artefacts and publish the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh existing
+
+  # Rung 10, guard rails: as rung 9, and an approver other than the person whose merge started the
+  # run must approve in the `release` environment before anything is attached or published.
+  rung-10:
+    name: Release rung 10 (${{ needs.release-please.outputs.rung-10-tag }})
+    needs: release-please
+    if: needs.release-please.outputs.rung-10-created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: release
+    permissions:
+      contents: write # attach the artefacts to the draft release and publish it
+      id-token: write # sign the provenance attestation
+      attestations: write # store the provenance attestation
+    defaults:
+      run:
+        working-directory: rung-10-target
+    env:
+      TAG: ${{ needs.release-please.outputs.rung-10-tag }}
+      TARGET_SHA: ${{ needs.release-please.outputs.rung-10-sha }}
+      ARTEFACTS: rung-10-target/release-artefacts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.rung-10-tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.24.0
+      # Rung 10 is the mono-repo, which pins its own Node version.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: rung-10-target/.nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+      - name: pnpm check:deep (the evidence is measured here)
+        run: pnpm check:deep
+      # The commit and its time go into the build, so the released apps can say what they were built from.
+      - name: pnpm release:pack
+        run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: Browser tests, against the static reader that was just packed
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e:static-reader
+      - name: Verify SHA256SUMS and list the artefacts
+        working-directory: .
+        run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
+      - name: Software bill of materials
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: rung-10-target
+          format: spdx-json
+          output-file: ${{ runner.temp }}/sbom.spdx.json
+          syft-version: v1.57.2
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Add the bill of materials to the artefacts and to SHA256SUMS
+        working-directory: .
+        env:
+          SBOM: ${{ runner.temp }}/sbom.spdx.json
+        run: |
+          cp "$SBOM" "$ARTEFACTS/sbom.spdx.json"
+          (cd "$ARTEFACTS" && sha256sum sbom.spdx.json >> SHA256SUMS)
+          bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ env.ARTEFACTS }}/SHA256SUMS
+      - name: Attach the artefacts and publish the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh existing
