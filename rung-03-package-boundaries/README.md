@@ -22,7 +22,7 @@ model    rules    src/course/…          rules does not depend on the model at 
 
 ```bash
 pnpm install
-pnpm check                 # types · layers · dead code · 137 tests
+pnpm check                 # types · layers · dead code · 140 tests
 cat reports/api-surface.md # everything the five packages offer each other
 ```
 
@@ -179,6 +179,13 @@ packages as devDependencies, so an import a package never declared still resolve
 
 The rules still match on paths and still resolve across package boundaries:
 `@tutors/gen` cruises as `src/course/generator/index.ts`.
+
+## Learn
+
+`learn/` is a small Tutors course about this rung: what it adds and why, a reading order, and the
+ideas behind it (modularity and workspaces, architecture rules as tests, public surfaces, one
+version). `pnpm learn` validates it and builds it with this rung's own `tutors` into
+`learn/html/`, which git ignores. `tests/unit/learn.test.ts` holds that it keeps doing so.
 
 ## Exercises
 

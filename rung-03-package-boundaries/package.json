@@ -12,6 +12,7 @@
     "website": "node src/apps/cli/main.ts website",
     "build": "node src/apps/cli/main.ts build",
     "validate": "node src/apps/cli/main.ts validate",
+    "learn": "node src/apps/cli/main.ts validate learn && cd learn && node ../src/apps/cli/main.ts website",
     "generate:schema": "node tools/generate-schema.ts",
     "generate:golden": "node tools/generate-golden.ts",
     "generate:api-surface": "node tools/api-surface.ts --write",
