@@ -1,5 +1,4 @@
 # Runs each rung's own `pnpm check` on pull requests and pushes to main.
-# Rung 10 is left out: it is a snapshot of the mono-repo that is known not to pass yet (see its README).
 name: Check
 
 on:
@@ -32,6 +31,12 @@ jobs:
           - rung-07-auth-and-data
           - rung-08-live
           - rung-09-testing-the-tests
+          - rung-10-target
+        include:
+          # Rung 10 is the mono-repo, which needs the Node version in its .nvmrc.
+          # Keep this in step with rung-10-target/.nvmrc when the rung is regenerated.
+          - dir: rung-10-target
+            node: 26.13.0
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -46,7 +51,7 @@ jobs:
           version: 11.24.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node || 24 }}
           cache: pnpm
           cache-dependency-path: ${{ matrix.dir }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
