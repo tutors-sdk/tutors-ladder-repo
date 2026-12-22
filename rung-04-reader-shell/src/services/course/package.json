@@ -1,6 +1,6 @@
 {
   "name": "@tutors/course",
-  "version": "4.0.0",
+  "version": "0.0.0",
   "description": "Loads and decorates Tutors courses for browser readers.",
   "type": "module",
   "private": true,
