@@ -15,7 +15,7 @@
  * a Rule title no steps file binds.
  *
  * A feature tagged `@ui` states behaviour that needs a browser. Its scenarios are
- * proved by Playwright tests under apps/<app>/tests/e2e instead of a steps file:
+ * proved by Playwright tests under src/apps/<app>/tests/e2e instead of a steps file:
  * each scenario needs a test with the same title tagged with its Rule id
  * (`test("<scenario>", { tag: "@rule-0031" }, ...)`), and a test that cites a
  * Rule id must be one of that Rule's scenarios.
@@ -34,6 +34,7 @@ import { pathToFileURL } from "node:url";
 import { parseGherkin, RULE_ID_TAG, ruleId, ruleIdTags, type GherkinDocument, type GherkinRule } from "./lib/gherkin-rules.ts";
 import { ratchet, describeRatchet } from "./lib/ratchet.ts";
 import { REPO_ROOT, readBaseline, readText, toPosix, walk } from "./lib/repo.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 export const FEATURES_DIR = "tests/bdd/features";
 export const STEPS_DIR = "tests/bdd/steps";
@@ -42,8 +43,8 @@ export const RETIRED_FILE = "tests/bdd/ears-retired-rule-ids.txt";
 export const CONFIG_FILE = "tests/bdd/ears-audit.config.json";
 /** Feature tag for Rules proved by Playwright tests rather than vitest-cucumber steps. */
 export const UI_TAG = "@ui";
-/** Where those Playwright tests live: apps/<app>/tests/e2e. */
-export const UI_TESTS_DIR = "apps";
+/** Where those Playwright tests live: src/apps/<app>/tests/e2e. */
+export const UI_TESTS_DIR = "src/apps";
 /** Feature tag for Rules proved by the E2E stack's journeys (built images, stub identity and data API). */
 export const JOURNEY_TAG = "@journey";
 /** Where those journeys live. */
@@ -53,7 +54,7 @@ export type EarsPattern = "ubiquitous" | "event-driven" | "state-driven" | "unwa
 const PATTERNS: readonly EarsPattern[] = ["ubiquitous", "event-driven", "state-driven", "unwanted", "optional"];
 
 export interface AuditConfig {
-  /** The names allowed in front of "shall". Scope table: guides/testing/EARS-METHODOLOGY.md. */
+  /** The names allowed in front of "shall". Scope table: docs/guides/testing/EARS-METHODOLOGY.md. */
   systems: string[];
   /** Obligation words other than "shall". */
   wrongObligations: string[];
@@ -243,7 +244,7 @@ export interface UiTest {
   modifier: string | undefined;
 }
 
-/** Playwright tests that declare tags: `test("title", { tag: ... }, ...)` in apps/<app>/tests/e2e and tests/e2e-stack/journeys. */
+/** Playwright tests that declare tags: `test("title", { tag: ... }, ...)` in src/apps/<app>/tests/e2e and tests/e2e-stack/journeys. */
 export function indexUiTests(root: string = REPO_ROOT): UiTest[] {
   const tests: UiTest[] = [];
   const specs = [
@@ -377,7 +378,7 @@ export function duplicateIds(docs: { file: string; doc: GherkinDocument }[]): Vi
 }
 
 export function findFeatureFiles(root: string = REPO_ROOT): string[] {
-  return walk(join(root, FEATURES_DIR), (name) => name.endsWith(".feature")).sort();
+  return walk(join(root, FEATURES_DIR), (name) => name.endsWith(".feature")).sort(byCodeUnit);
 }
 
 export function readRetired(root: string = REPO_ROOT): Set<string> {

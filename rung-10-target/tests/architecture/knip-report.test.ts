@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flattenKnipReport } from "../../scripts/checks/knip.ts";
+import { flattenKnipReport } from "../../tools/scripts/checks/knip.ts";
 
 const issue = (file: string, overrides: Record<string, unknown>) => ({
   file,

@@ -10,7 +10,7 @@
  * The repository check (Rules 0687-0689) fails when:
  *   - code reads a variable through $app/env that the contract does not declare, or that the contract
  *     does not list for the app reading it; or the contract declares a variable no code reads;
- *   - a contract variable has no line in .env.example or deploy/staging/.env.example;
+ *   - a contract variable has no line in .env.example or operate/deploy/staging/.env.example;
  *   - a variable an app needs (required, or signed-in) is in neither that app's ConfigMap (base plus its
  *     overlay's patches) nor a secrets.yaml.example the app's Secret is made from.
  *
@@ -27,6 +27,7 @@ import { APPS, ENV_CONTRACT, isAnonymous, missingVariables, requiredVariables } 
 import { checkServiceKey } from "../../../src/platform/app-config/src/service-key.js";
 import { overlayDirs } from "./conformance.ts";
 import { REPO_ROOT, readText, toPosix, walk } from "./lib/repo.ts";
+import { SVELTE_ROOTS, inSveltePackage } from "../lib/layout.mjs";
 
 type App = (typeof APPS)[number];
 type Contract = typeof ENV_CONTRACT;
@@ -52,7 +53,7 @@ export function readsIn(file: string, text: string, apps: App[] = []): EnvRead[]
       for (const use of text.matchAll(new RegExp(`\\b${namespace}\\.([A-Z][A-Z0-9_]*)\\b`, "g"))) reads.push({ file, apps, name: use[1]!, scope });
     } else {
       for (const part of named!.split(",")) {
-        const name = part.trim().split(/\s+as\s+/)[0]!.trim();
+        const name = part.trim().split(/(?<!\s)\s+as\s+/)[0]!.trim();
         if (/^[A-Z][A-Z0-9_]*$/.test(name)) reads.push({ file, apps, name, scope });
       }
     }
@@ -69,7 +70,8 @@ const workspaceDeps = (m: Manifest) => Object.keys({ ...m.dependencies, ...m.dev
  */
 export function packageConsumers(root: string = REPO_ROOT): Map<string, App[]> {
   const packages = new Map<string, { dir: string; deps: string[] }>();
-  for (const manifest of walk(join(root, "src"), (n) => n === "package.json")) {
+  const manifests = SVELTE_ROOTS.flatMap((dir) => walk(join(root, dir), (n) => n === "package.json"));
+  for (const manifest of manifests.filter((file) => inSveltePackage(toPosix(file, root)))) {
     const m = JSON.parse(readFileSync(manifest, "utf8")) as Manifest;
     if (m.name) packages.set(m.name, { dir: toPosix(join(manifest, ".."), root), deps: workspaceDeps(m) });
   }
@@ -97,7 +99,8 @@ export function codeReads(root: string = REPO_ROOT): EnvRead[] {
     for (const file of walk(join(root, "src/apps", app, "src"), (n) => SOURCE.test(n))) reads.push(...readsIn(toPosix(file, root), readFileSync(file, "utf8"), [app]));
   }
   const consumers = [...packageConsumers(root)].sort(([a], [b]) => b.length - a.length);
-  for (const file of walk(join(root, "src"), (n) => SOURCE.test(n))) {
+  const sources = SVELTE_ROOTS.flatMap((dir) => walk(join(root, dir), (n) => SOURCE.test(n)));
+  for (const file of sources.filter((path) => inSveltePackage(toPosix(path, root)))) {
     if (file.includes("/tests/") || /\.test\.ts$/.test(file)) continue;
     const path = toPosix(file, root);
     const apps = consumers.find(([dir]) => path.startsWith(`${dir}/`))?.[1] ?? [];
@@ -130,7 +133,7 @@ export function codeFindings(reads: EnvRead[], contract: Contract = ENV_CONTRACT
 
 /** The variable names an env file assigns (`NAME=`, commented-out lines excluded). */
 export function envFileNames(text: string): Set<string> {
-  return new Set([...text.matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]!));
+  return new Set([...text.matchAll(/^[^\S\n\r\u2028\u2029]*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]!));
 }
 
 /** Rule 0688: every contract variable is written down where a person sets up an environment. */
@@ -162,8 +165,8 @@ function patchedKeys(kustomization: string): string[] {
 
 /** Each app's Kubernetes overlay: the variable names its ConfigMap and its Secret examples provide. */
 export function overlayVariables(root: string = REPO_ROOT): Partial<Record<App, Set<string>>> {
-  const base = yaml.load(readText(join(root, "deploy/k8s/base/configmap.yaml"))) as { data?: Record<string, unknown> };
-  const baseSecret = join(root, "deploy/k8s/base/secrets.yaml.example");
+  const base = yaml.load(readText(join(root, "operate/deploy/k8s/base/configmap.yaml"))) as { data?: Record<string, unknown> };
+  const baseSecret = join(root, "operate/deploy/k8s/base/secrets.yaml.example");
   const shared = [...Object.keys(base.data ?? {}), ...(existsSync(baseSecret) ? secretKeys(readText(baseSecret)) : [])];
   const out: Partial<Record<App, Set<string>>> = {};
   for (const dir of overlayDirs(root)) {
@@ -185,7 +188,7 @@ export function overlayFindings(overlays: Partial<Record<App, Set<string>>>, con
       const level = v.apps[app];
       if (level !== "required" && level !== "signed-in") continue;
       if (!provided.has(name)) {
-        const where = v.secret ? `deploy/k8s/overlays/${app}/secrets.yaml.example` : `a /data/${name} patch in deploy/k8s/overlays/${app}/kustomization.yaml`;
+        const where = v.secret ? `operate/deploy/k8s/overlays/${app}/secrets.yaml.example` : `a /data/${name} patch in operate/deploy/k8s/overlays/${app}/kustomization.yaml`;
         findings.push(`the ${app} overlay does not provide ${name} (${level}): add it to ${where}`);
       }
     }
@@ -195,7 +198,7 @@ export function overlayFindings(overlays: Partial<Record<App, Set<string>>>, con
 
 /** The whole repository check. */
 export function repositoryFindings(root: string = REPO_ROOT): string[] {
-  const envFiles = Object.fromEntries([".env.example", "deploy/staging/.env.example"].map((p) => [p, readText(join(root, p))]));
+  const envFiles = Object.fromEntries([".env.example", "operate/deploy/staging/.env.example"].map((p) => [p, readText(join(root, p))]));
   return [...codeFindings(codeReads(root)), ...envFileFindings(envFiles), ...overlayFindings(overlayVariables(root))];
 }
 

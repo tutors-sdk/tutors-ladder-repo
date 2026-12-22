@@ -4,7 +4,7 @@ import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect, vi } from "vitest";
 import type { Composite, Course, Lo } from "../../../../src/course/model/src/tutors.ts";
 import { courseService } from "../../../../src/services/course/src/course/services/course.svelte.ts";
-import { REPO_ROOT } from "../../../../scripts/checks/lib/repo.ts";
+import { REPO_ROOT } from "../../../../tools/scripts/checks/lib/repo.ts";
 import { courseHost, type CourseHost } from "../../support/reader-loading.ts";
 
 // `rune()` needs the Svelte compiler; see the stub for why a plain box is a faithful stand-in.

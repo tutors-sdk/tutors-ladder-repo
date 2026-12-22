@@ -1,0 +1,21 @@
+{
+  "task.allowAutomaticTasks": "on",
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "prettier.requireConfig": true,
+  "prettier.useEditorConfig": false,
+  "svelte.enable-ts-plugin": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "files.exclude": {
+    "**/*.js": {
+      "when": "$(basename).ts"
+    },
+    "**/*.js.map": true,
+    "**/.turbo": true,
+    "**/dist": true,
+    "**/*.tsbuildinfo": true,
+    "**/package-lock.json": true,
+    "**/.github": true
+  }
+}

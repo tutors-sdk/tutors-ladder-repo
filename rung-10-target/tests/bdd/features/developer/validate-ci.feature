@@ -6,7 +6,7 @@ Feature: tutors validate holds on real courses
 
   The rule fixtures (tests/fixtures/validate) prove each rule on a course built to break it. These Rules
   prove the rules on courses nobody built for them: the validate corpus (tests/validate-corpus/corpus.yaml,
-  real courses pinned by commit) is checked by `pnpm check:validate-corpus` (scripts/checks/validate-corpus.ts)
+  real courses pinned by commit) is checked by `pnpm check:validate-corpus` (tools/scripts/checks/validate-corpus.ts)
   against the committed findings in tests/validate-corpus/baseline.json.
 
   @rule-0758 @ears-event-driven

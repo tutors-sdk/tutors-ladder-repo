@@ -10,11 +10,20 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import { byCodeUnit } from "./lib/order.mjs";
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "../..");
 const OKF_OUTPUT = path.join(ROOT, "okf");
 
 // --- Helpers ---
+
+/**
+ * `export const Name = z.object({ ... })`: group 1 is the name, group 2 the body, which may hold
+ * one level of nested braces. The body ends at the first "})" it can. A "}" inside the body needs a "{"
+ * since the previous "}", and the pattern can read a text only one way, so a failed match does not
+ * backtrack exponentially (CodeQL js/redos).
+ */
+export const ZOD_OBJECT_SCHEMA = /export const (\w+)\s*=\s*z\.object\(\{((?:[^{}]*\{[^}]*\})*?[^}]*)\}\)/g;
 
 function kebab(s: string): string {
   return s
@@ -153,7 +162,7 @@ function extractPackages(): PackageInfo[] {
     { dir: "src/apps/reader", category: "app" as const },
     { dir: "src/apps/catalogue", category: "app" as const },
     { dir: "src/apps/live", category: "app" as const },
-    { dir: "operate/services/party", category: "service" as const },
+    { dir: "services/party", category: "service" as const },
   ];
 
   for (const { dir, category } of dirs) {
@@ -180,6 +189,72 @@ function extractPackages(): PackageInfo[] {
   return packages;
 }
 
+// Plain-code forms of patterns whose backtracking regexes ran in super-linear time. Each keeps the old regex's result
+// exactly, line breaks included: `.` stops at one (\n, \r, \u2028, \u2029) and `$` is the end of the text.
+
+/** Where the last line of `text` starts. */
+function lastLineStart(text: string): number {
+  return Math.max(...["\n", "\r", "\u2028", "\u2029"].map((lineBreak) => text.lastIndexOf(lineBreak))) + 1;
+}
+
+/** `text` without what `/<stop>.*$/` removed: from the first match of `stop` on its last line. */
+function beforeOnLastLine(text: string, stop: RegExp): string {
+  const lastLine = lastLineStart(text);
+  const at = text.slice(lastLine).search(stop);
+  return at < 0 ? text : text.slice(0, lastLine + at);
+}
+
+/** `type` without a `= $state(...)` initialiser and the spaces before it, as `/\s*=\s*\$state.*$/` removed it. */
+function withoutStateInitialiser(type: string): string {
+  const lastLine = lastLineStart(type);
+  for (const m of type.matchAll(/=\s*\$state/g)) if (m.index + m[0].length >= lastLine) return type.slice(0, m.index).trimEnd();
+  return type;
+}
+
+/**
+ * A field's name, its `?` and its type, as `<head>\s*(.+?)<end>$` captured them, where `end` is `;?\s*` or, with
+ * `spaceBeforeSemicolon`, `\s*;?\s*`. The type runs from the first non-space after the colon to where only `end` is
+ * left, at least one character and no line break; after a colon with only spaces it is the last of them that is not a
+ * line break. A global `head` is tried at each of its matches in turn, as the unanchored regex was.
+ */
+function fieldParts(line: string, head: RegExp, spaceBeforeSemicolon: boolean): { name: string; optional: string | undefined; type: string } | undefined {
+  head.lastIndex = 0;
+  for (let m = head.exec(line); m; m = head.global ? head.exec(line) : null) {
+    const rest = line.slice(m.index + m[0].length);
+    const start = rest.length - rest.trimStart().length;
+    let type: string | undefined;
+    if (start === rest.length) {
+      type = [...rest].reverse().find((char) => !["\n", "\r", "\u2028", "\u2029"].includes(char));
+    } else {
+      const end = rest.trimEnd().length;
+      const before = rest[end - 1] !== ";" ? end : spaceBeforeSemicolon ? rest.slice(0, end - 1).trimEnd().length : end - 1;
+      type = rest.slice(start, Math.max(start + 1, before));
+      if (/[\n\r\u2028\u2029]/.test(type)) type = undefined;
+    }
+    if (type !== undefined) return { name: m[1], optional: m[2], type };
+  }
+  return undefined;
+}
+
+/**
+ * The comment that ends `text` (spaces may follow it), from its start to the end of `text`, as
+ * `/(?:\/\*\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n]*)\s*$/` matched it: the earliest start that reaches the end.
+ */
+function trailingComment(text: string): string | undefined {
+  const end = text.trimEnd().length;
+  const starts: number[] = [];
+  // A // comment with no newline between it and the last non-space.
+  const line = text.indexOf("//", end > 0 ? text.lastIndexOf("\n", end - 1) + 1 : 0);
+  if (line >= 0) starts.push(line);
+  // A /** comment whose first */ is the one that ends the text.
+  const close = end - 2;
+  if (close >= 3 && text.startsWith("*/", close)) {
+    const block = text.indexOf("/**", Math.max(0, text.lastIndexOf("*/", close - 1) - 2));
+    if (block >= 0 && block + 3 <= close) starts.push(block);
+  }
+  return starts.length > 0 ? text.slice(Math.min(...starts)) : undefined;
+}
+
 function extractRoutes(): RouteInfo[] {
   const routes: RouteInfo[] = [];
   const apps = ["reader", "catalogue", "live"];
@@ -195,7 +270,8 @@ function extractRoutes(): RouteInfo[] {
     const seen = new Set<string>();
     for (const file of allRouteFiles) {
       const rel = path.relative(routesDir, path.dirname(file));
-      const routePath = "/" + rel.replace(/\\/g, "/").replace(/\(.*?\)\/?/g, "");
+      // A (group) folder and the slash after it go; an unclosed ( stays.
+      const routePath = "/" + rel.replace(/\\/g, "/").replace(/\([^)\n\r\u2028\u2029]*(?:\)\/?)?/g, (group) => (group.includes(")") ? "" : group));
       if (seen.has(routePath)) continue;
       seen.add(routePath);
 
@@ -241,12 +317,12 @@ function extractComponents(): ComponentInfo[] {
         const propsBody = propsMatch[1];
         const propLines = propsBody.split("\n").filter((l) => l.trim() && !l.trim().startsWith("//"));
         for (const line of propLines) {
-          const match = line.match(/(\w+)(\?)?:\s*(.+?);?\s*$/);
+          const match = fieldParts(line, /(?<!\w)(\w+)(\?)?:/g, false);
           if (match) {
             props.push({
-              name: match[1],
-              type: match[3].replace(/;$/, "").trim(),
-              required: !match[2],
+              name: match.name,
+              type: match.type.replace(/;$/, "").trim(),
+              required: !match.optional,
             });
           }
         }
@@ -267,11 +343,16 @@ function extractComponents(): ComponentInfo[] {
   return components;
 }
 
+/** The TypeScript files of every package: src/ without the SvelteKit apps (one level deeper than packages/ was). */
+function packageTsFiles(): string[] {
+  return findFiles(path.join(ROOT, "src"), /\.(?:svelte\.)?ts$/, 6).filter((f) => !/[\\/]src[\\/]apps[\\/](?!cli[\\/])/.test(f.slice(ROOT.length)));
+}
+
 function extractTypes(): TypeInfo[] {
   const seen = new Map<string, TypeInfo>();
 
   // Scan ALL packages for TypeScript files, excluding test and build artifacts
-  const tsFiles = findFiles(path.join(ROOT, "packages"), /\.(?:svelte\.)?ts$/).filter((f) => {
+  const tsFiles = packageTsFiles().filter((f) => {
     const n = f.replace(/\\/g, "/");
     return !n.includes("/__tests__/") && !n.includes("/test/") && !n.includes(".test.") && !n.includes(".spec.");
   });
@@ -361,18 +442,16 @@ function extractTypes(): TypeInfo[] {
         // Skip method signatures (name followed by parenthesis)
         if (/^\w+\s*[\(<]/.test(trimmed)) continue;
 
-        const fieldMatch = trimmed.match(/^(?:readonly\s+)?(\w+)(\?)?:\s*(.+?)\s*;?\s*$/);
+        const fieldMatch = fieldParts(trimmed, /^(?:readonly\s+)?(\w+)(\?)?:/, true);
         if (fieldMatch) {
-          let fieldType = fieldMatch[3]
-            .replace(/\/\/.*$/, "")
-            .replace(/\s*=\s*\$state.*$/, "")
+          let fieldType = withoutStateInitialiser(beforeOnLastLine(fieldMatch.type, /\/\//))
             .replace(/;\s*$/, "")
             .trim();
           if (fieldType) {
             fields.push({
-              name: fieldMatch[1],
+              name: fieldMatch.name,
               type: fieldType.startsWith("{") ? "object" : fieldType,
-              optional: !!fieldMatch[2],
+              optional: !!fieldMatch.optional,
             });
           }
         }
@@ -404,7 +483,7 @@ function extractSchemas(): SchemaInfo[] {
   // Collect all TypeScript files to scan for schemas
   const allTsFiles = [
     path.join(ROOT, "tests/contract/support/schemas.ts"),
-    ...findFiles(path.join(ROOT, "packages"), /\.(?:svelte\.)?ts$/).filter((f) => {
+    ...packageTsFiles().filter((f) => {
       const n = f.replace(/\\/g, "/");
       return !n.includes("/__tests__/") && !n.includes("/test/") && !n.includes(".test.") && !n.includes(".spec.");
     }),
@@ -416,7 +495,7 @@ function extractSchemas(): SchemaInfo[] {
 
     // 1. Extract Zod schemas (z.object definitions)
     if (content.includes("z.object(")) {
-      const schemaRegex = /export const (\w+)\s*=\s*z\.object\(\{([^}]*(?:\{[^}]*\}[^}]*)*)\}\)/g;
+      const schemaRegex = new RegExp(ZOD_OBJECT_SCHEMA);
       let zodMatch;
       while ((zodMatch = schemaRegex.exec(content)) !== null) {
         const name = zodMatch[1];
@@ -425,7 +504,7 @@ function extractSchemas(): SchemaInfo[] {
         const body = zodMatch[2];
         const fields: SchemaInfo["fields"] = [];
         for (const line of body.split("\n").filter((l) => l.trim() && !l.trim().startsWith("//"))) {
-          const fieldMatch = line.match(/(\w+):\s*z\.(\w+)\(\)(.*)$/);
+          const fieldMatch = line.match(/(?<!\w)(\w+):\s*z\.(\w+)\(\)(.*)$/);
           if (fieldMatch) {
             fields.push({
               name: fieldMatch[1],
@@ -451,8 +530,8 @@ function extractSchemas(): SchemaInfo[] {
 
       // Extract the direct comment above this declaration (not a broad window)
       const beforeExport = content.slice(Math.max(0, exportMatch.index - 200), exportMatch.index);
-      const lastCommentMatch = beforeExport.match(/(?:\/\*\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n]*)\s*$/);
-      const directComment = lastCommentMatch ? lastCommentMatch[0].toLowerCase() : "";
+      const lastComment = trailingComment(beforeExport);
+      const directComment = lastComment !== undefined ? lastComment.toLowerCase() : "";
       const isDbComment = /supabase|table model|\brow\b|pivoted|prepared|\bdb\b/.test(directComment);
       // Check name pattern for database model types (exclude Service/Model suffixes)
       const isDbName = /(?:Row|Table|Entry)$/.test(name) || (/^TutorsConnect/.test(name) && !/Service$/.test(name));
@@ -499,15 +578,15 @@ function extractSchemas(): SchemaInfo[] {
             trimmed.startsWith("/*") || trimmed.startsWith("[") || trimmed.startsWith("}")) continue;
         if (/^\w+\s*[\(<]/.test(trimmed)) continue;
 
-        const fieldMatch = trimmed.match(/^(?:readonly\s+)?(\w+)(\?)?:\s*(.+?)\s*;?\s*$/);
+        const fieldMatch = fieldParts(trimmed, /^(?:readonly\s+)?(\w+)(\?)?:/, true);
         if (fieldMatch) {
-          const fieldType = fieldMatch[3].replace(/\/\/.*$/, "").replace(/;\s*$/, "").trim();
+          const fieldType = beforeOnLastLine(fieldMatch.type, /\/\//).replace(/;\s*$/, "").trim();
           // Skip nested object fields for clean schema output
           if (fieldType && !fieldType.startsWith("{")) {
             fields.push({
-              name: fieldMatch[1],
+              name: fieldMatch.name,
               type: fieldType,
-              required: !fieldMatch[2],
+              required: !fieldMatch.optional,
             });
           }
         }
@@ -548,7 +627,7 @@ function extractServices(): ServiceInfo[] {
       const methods: string[] = [];
 
       // Match method definitions in object literals or class methods
-      const methodRegex = /(?:async\s+)?(\w+)\s*\([^)]*\)\s*(?::\s*[^{]+)?\s*\{/g;
+      const methodRegex = /(?:async\s+)?(?<!\w)(\w+)\s*\([^)]*\)\s*(?::[^{]+)?\{/g;
       let methodMatch;
       while ((methodMatch = methodRegex.exec(content)) !== null) {
         const methodName = methodMatch[1];
@@ -703,7 +782,7 @@ function generateComponentConcepts(components: ComponentInfo[], timestamp: strin
   }
 
   const indexLines = ["# UI Components", "", "Svelte 5 components in the Tutors platform.", ""];
-  for (const [pkg, comps] of Array.from(byPackage.entries()).sort()) {
+  for (const [pkg, comps] of Array.from(byPackage.entries()).sort(([a], [b]) => byCodeUnit(a, b))) {
     indexLines.push(`## ${titleCase(pkg)}`, "");
     for (const comp of comps.sort((a, b) => a.name.localeCompare(b.name))) {
       const propCount = comp.props.length;
@@ -757,7 +836,7 @@ function generateRouteConcepts(routes: RouteInfo[], timestamp: string): void {
   }
 
   const indexLines = ["# Routes", "", "SvelteKit routes across all Tutors applications.", ""];
-  for (const [app, appRoutes] of Array.from(byApp.entries()).sort()) {
+  for (const [app, appRoutes] of Array.from(byApp.entries()).sort(([a], [b]) => byCodeUnit(a, b))) {
     indexLines.push(`## ${titleCase(app)} App`, "");
     for (const route of appRoutes.sort((a, b) => a.path.localeCompare(b.path))) {
       const badges: string[] = [];
@@ -904,7 +983,7 @@ function generateServiceConcepts(services: ServiceInfo[], timestamp: string): vo
   }
 
   const indexLines = ["# Services", "", "Application services providing business logic.", ""];
-  for (const [pkg, svcs] of Array.from(byPackage.entries()).sort()) {
+  for (const [pkg, svcs] of Array.from(byPackage.entries()).sort(([a], [b]) => byCodeUnit(a, b))) {
     indexLines.push(`## ${titleCase(pkg)}`, "");
     for (const svc of svcs.sort((a, b) => a.name.localeCompare(b.name))) {
       indexLines.push(`* [${svc.name}](${kebab(svc.name)}.md) — ${svc.methods.length} methods`);
@@ -996,4 +1075,4 @@ function main(): void {
   process.stdout.write(`  ~${totalFiles} total files\n`);
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) main();

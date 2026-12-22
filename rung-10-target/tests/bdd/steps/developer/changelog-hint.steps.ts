@@ -1,6 +1,6 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { actionFor, fixedTitle, messageFor, requiredHints, type Action, type FileChange, type Origin } from "../../../../scripts/checks/changelog-hint.ts";
+import { actionFor, fixedTitle, messageFor, requiredHints, type Action, type FileChange, type Origin } from "../../../../tools/scripts/checks/changelog-hint.ts";
 
 const feature = await loadFeature("tests/bdd/features/developer/changelog-hint.feature");
 

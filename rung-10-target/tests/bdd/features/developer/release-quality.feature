@@ -4,8 +4,8 @@ Feature: Release quality record
   I want one quality record per commit with the mutation score of every package and the result of every nightly job
   So that the release harness can mark a candidate's tests from the nightly evidence instead of from step summaries
 
-  The command is scripts/checks/release-quality.ts (pnpm release:quality). It reads the nightly Stryker report that
-  scripts/checks/mutation-floors.ts checks, and writes quality.json in the shape the release harness reads with
+  The command is tools/scripts/checks/release-quality.ts (pnpm release:quality). It reads the nightly Stryker report that
+  tools/scripts/checks/mutation-floors.ts checks, and writes quality.json in the shape the release harness reads with
   --test-signal: packages [{ name, mutationScore, changed }]. The nightly job results are extra fields the harness
   ignores. The last nightly job publishes the record to the quality branch.
 

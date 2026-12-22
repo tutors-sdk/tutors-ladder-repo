@@ -1,13 +1,13 @@
 {
   "name": "tutors-validator",
-  "version": "18.0.0",
+  "version": "18.1.0",
   "license": "MIT",
   "description": "Tutors Validator - Check published courses and local course archives",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 5177",
-    "build": "tsx ../../scripts/generate-validator-schema.ts && vite build",
+    "build": "tsx ../../../tools/scripts/generate-validator-schema.ts && vite build",
     "prepare": "svelte-kit sync || echo ''",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"

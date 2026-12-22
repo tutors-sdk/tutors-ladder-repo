@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { curatedPrs, tableCell, parseArgs, parseTitle, pullRequestOf, ruleRanges, sectionOf, sectionsOf, titleFromBranch } from "../../scripts/release-changelog.ts";
+import { curatedPrs, tableCell, parseArgs, parseTitle, pullRequestOf, ruleRanges, sectionOf, sectionsOf, titleFromBranch } from "../../tools/scripts/release-changelog.ts";
 
 describe("release changelog", () => {
   it("reads a pull request from a merge commit, a squash commit or neither", () => {

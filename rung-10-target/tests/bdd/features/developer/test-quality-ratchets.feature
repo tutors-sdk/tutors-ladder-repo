@@ -5,8 +5,8 @@ Feature: Test quality ratchets
   So that a change cannot quietly make the test suite weaker
 
   The floors live in tests/suite-health/coverage-floors.json, tests/mutation/mutation-floors.json and
-  tests/mutation/nightly-mutation-floors.json. The checks are scripts/checks/coverage-floors.ts and
-  scripts/checks/mutation-floors.ts.
+  tests/mutation/nightly-mutation-floors.json. The checks are tools/scripts/checks/coverage-floors.ts and
+  tools/scripts/checks/mutation-floors.ts.
 
   @rule-0110 @ears-ubiquitous
   Rule: Tutors shall measure test coverage over every TypeScript source file under the packages and app source directories, including files that no test imports.
@@ -217,4 +217,22 @@ Feature: Test quality ratchets
 
     Scenario: No Playwright configuration retries a failed test
       Given the repository's Playwright configurations
-      Then each of "src/apps/reader/playwright.config.ts", "src/apps/reader/playwright.static.config.ts", "src/apps/catalogue/playwright.config.ts", "src/apps/live/playwright.config.ts", "src/apps/validator/playwright.config.ts" and "playwright.e2e-stack.config.ts" shall set retries to 0
+      Then each of "src/apps/reader/playwright.config.ts", "src/apps/reader/playwright.static.config.ts", "src/apps/catalogue/playwright.config.ts", "src/apps/live/playwright.config.ts", "src/apps/validator/playwright.config.ts" and "tools/config/playwright.e2e-stack.config.ts" shall set retries to 0
+
+  @rule-0941 @ears-optional
+  Rule: Where the SONAR_TOKEN secret is set, tutors shall analyse main with SonarCloud every Saturday, with the unit tests' LCOV coverage and with test code classified as tests.
+
+    @active
+    Scenario: With the secret, SonarCloud analyses main every Saturday with coverage
+      Given the SonarCloud workflow
+      Then it runs on a push to main, a pull request to main, "43 4 * * 6" and by hand
+      And its analysis job runs "pnpm exec vitest run --coverage" before the SonarCloud scan, pinned by commit SHA
+      And the SonarCloud settings read the coverage from "coverage/lcov.info", which the coverage run writes
+      And the SonarCloud settings classify "tests/bdd/steps/developer/test-quality-ratchets.steps.ts" and "src/apps/reader/tests/e2e/reading.spec.ts" as tests, not sources
+
+    @inactive
+    Scenario: Without the secret, the run gives a notice and fails nothing
+      Given the SonarCloud workflow
+      Then its token job reads the token from the SONAR_TOKEN secret
+      And with no token it gives a notice that names Automatic Analysis and skips the analysis job
+      And CI success does not need the SonarCloud analysis

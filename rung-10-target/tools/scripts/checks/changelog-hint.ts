@@ -21,8 +21,10 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { currentPath } from "../lib/layout.mjs";
 import { ARTEFACTS } from "./release-claims.ts";
 import { REPO_ROOT } from "./lib/repo.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 export interface FileChange {
   /** Repo-relative, forward slashes. */
@@ -47,12 +49,13 @@ export interface Origin {
 
 export type Action = "edit" | "fail" | "warn" | "pass";
 
-const MANIFEST = /^(apps\/[^/]+|packages\/.+)\/package\.json$/;
+// Tested on the path in the current layout, so a branch from before the move to src/ is read the same way.
+const MANIFEST = /^src\/.+\/package\.json$/;
 const DOCKERFILE = /(^|\/)Dockerfile[^/]*$/;
-const SOURCE = /^(apps\/[^/]+|packages\/.+)\/src\/.+\.(ts|js|svelte)$/;
+const SOURCE = /^src\/.+\/src\/.+\.(ts|js|svelte)$/;
 const TEST = /(\.(test|spec)\.[a-z]+$)|(\/(tests?|e2e|__tests__)\/)/;
 const LOG_CALL = /\blog(?:ger)?\.(?:error|warn)\s*\(/;
-const HINT = /\s*\(([a-z-]+(?:\s*,\s*[a-z-]+)*)\)\s*$/;
+const HINT = /(?<!\s)\s*\(([a-z-]+(?:\s*,\s*[a-z-]+)*)\)\s*$/;
 
 function dependencies(text: string | null): string {
   if (text === null) return "{}";
@@ -60,7 +63,7 @@ function dependencies(text: string | null): string {
     const deps = (JSON.parse(text) as { dependencies?: Record<string, string> }).dependencies ?? {};
     return JSON.stringify(
       Object.keys(deps)
-        .sort()
+        .sort(byCodeUnit)
         .map((name) => [name, deps[name]])
     );
   } catch {
@@ -95,9 +98,10 @@ export function requiredHints(changes: FileChange[]): Requirement[] {
     if (!found.has(artefact)) found.set(artefact, because);
   };
   for (const c of changes) {
-    if (MANIFEST.test(c.path) && dependencies(c.before) !== dependencies(c.after)) need("sbom", `${c.path} changes its dependencies`);
+    const path = currentPath(c.path);
+    if (MANIFEST.test(path) && dependencies(c.before) !== dependencies(c.after)) need("sbom", `${c.path} changes its dependencies`);
     if (DOCKERFILE.test(c.path) && instructions(c.before) !== instructions(c.after)) need("image-manifest", `${c.path} changes an instruction`);
-    if (SOURCE.test(c.path) && !TEST.test(c.path) && addedLines(c.before, c.after).some((line) => LOG_CALL.test(line))) need("logs", `${c.path} adds an error or warning log call`);
+    if (SOURCE.test(path) && !TEST.test(path) && addedLines(c.before, c.after).some((line) => LOG_CALL.test(line))) need("logs", `${c.path} adds an error or warning log call`);
   }
   return (ARTEFACTS as readonly string[])
     .filter((a) => found.has(a as Requirement["artefact"]))
@@ -129,7 +133,7 @@ function withoutComments(body: string): string {
 function changelogLine(body: string): string | undefined {
   for (const line of withoutComments(body).split(/\r?\n/)) {
     if (/^\s*[-*]\s*\[\s\]/.test(line)) continue;
-    const m = /\bCHANGELOG(?: line| entry| hint)?\s*:\s*(.+)$/.exec(line);
+    const m = /\bCHANGELOG(?: line| entry| hint)?\s*:\s*(\S.*|[^\S\n\r\u2028\u2029])$/.exec(line);
     if (!m) continue;
     const rest = m[1]!.trim();
     const ticked = /^`([^`]+)`/.exec(rest);
@@ -180,7 +184,7 @@ export function messageFor(action: Action, title: string, required: Requirement[
 }
 
 function git(...args: string[]): string {
-  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
 }
 
 const at = (ref: string, path: string): string | null => {
@@ -202,7 +206,7 @@ export function changesBetween(base: string, head: string): FileChange[] {
     .filter(Boolean)
     .map((line) => line.split("\t"))
     .map((cols) => (cols[0]!.startsWith("R") ? { from: cols[1]!, path: cols[2]! } : { from: cols[1]!, path: cols[1]! }))
-    .filter(({ path }) => MANIFEST.test(path) || DOCKERFILE.test(path) || SOURCE.test(path))
+    .filter(({ path }) => MANIFEST.test(currentPath(path)) || DOCKERFILE.test(path) || SOURCE.test(currentPath(path)))
     .map(({ from, path }) => ({ path, before: at(mergeBase, from), after: at(head, path) }));
 }
 

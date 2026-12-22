@@ -125,7 +125,7 @@ const realModel: BuildModel = (list) => new BaseCalendarModel(list, null);
 
 describe("time aggregation properties (runway tier B)", () => {
   it("runs in the timezone the matrix asked for", () => {
-    // Set by scripts/checks/tz-matrix.ts. Checked against what the runtime resolved, because a
+    // Set by tools/scripts/checks/tz-matrix.ts. Checked against what the runtime resolved, because a
     // shell that drops TZ would otherwise run every zone of the matrix as the host zone.
     const requested = process.env.TZ_MATRIX_ZONE ?? process.env.TZ;
     const resolved = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -134,15 +134,15 @@ describe("time aggregation properties (runway tier B)", () => {
   });
 
   it("getMondayForDate: mondayOfWeek", () => {
-    fc.assert(timeProperties.mondayOfWeek(getMondayForDate), fuzzParameters(500));
+    expect(() => fc.assert(timeProperties.mondayOfWeek(getMondayForDate), fuzzParameters(500))).not.toThrow();
   });
 
   it("formatDateShort: shortDateIsCalendarDate", () => {
-    fc.assert(timeProperties.shortDateIsCalendarDate(formatDateShort), fuzzParameters(500));
+    expect(() => fc.assert(timeProperties.shortDateIsCalendarDate(formatDateShort), fuzzParameters(500))).not.toThrow();
   });
 
   it.each(["timeConservedAcrossWeeks", "weeksCoverEntries", "weeklyMediansSumDailyMedians"] as const)("BaseCalendarModel: %s", (name) => {
-    fc.assert(timeProperties[name](realModel), fuzzParameters(200));
+    expect(() => fc.assert(timeProperties[name](realModel), fuzzParameters(200))).not.toThrow();
   });
 });
 

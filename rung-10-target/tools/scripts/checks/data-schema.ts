@@ -1,12 +1,12 @@
 /**
- * The data tier (runway tier I; Rules 0626-0628). scripts/checks/migrations.ts reads the SQL of supabase/migrations;
+ * The data tier (runway tier I; Rules 0626-0628). tools/scripts/checks/migrations.ts reads the SQL of operate/supabase/migrations;
  * this runs it. Every migration is applied, in name order, to a real Postgres (PGlite, in process, so it runs with the
  * unit tests and needs no Docker) that starts as production did before the first migration:
  *
  *   tests/data/schema/supabase-baseline.sql        what Supabase provides that the migrations take for granted (roles,
  *                                                  the auth schema, pgcrypto). It is also the inventory of what the
  *                                                  schema needs from Supabase, for whatever replaces it.
- *   tests/data/schema/supabase-legacy-tables.sql   the tables production had before supabase/migrations existed
+ *   tests/data/schema/supabase-legacy-tables.sql   the tables production had before operate/supabase/migrations existed
  *   tests/data/schema/seed.sql                     rows in those tables, which every migration must keep
  *
  * The first two are the release harness's migration-mode fixtures (tutors-release-harness fixtures/migrations); keep
@@ -22,6 +22,7 @@ import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import ts from "typescript";
 import { REPO_ROOT, readText, toPosix, walk } from "./lib/repo.ts";
 import { MIGRATIONS_DIR } from "./migrations.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 export const SCHEMA_FIXTURES_DIR = "tests/data/schema";
 export const SCHEMA_GAPS_PATH = `${SCHEMA_FIXTURES_DIR}/known-gaps.txt`;
@@ -31,7 +32,7 @@ export interface Migration {
   sql: string;
 }
 
-/** supabase/migrations in the order the harness and the Supabase CLI apply them. */
+/** operate/supabase/migrations in the order the harness and the Supabase CLI apply them. */
 export function repoMigrations(root: string = REPO_ROOT): Migration[] {
   const dir = join(root, MIGRATIONS_DIR);
   return readdirSync(dir)
@@ -113,7 +114,8 @@ const RPC_CALLEES = new Set(["rpc", "callRecordingFunction"]);
 const NOT_TABLES = new Set(["Array", "Buffer", "Uint8Array"]);
 
 /** The tables and functions one source file uses. */
-export function dataAccessIn(file: string, text: string, into: DataAccess = { tables: {}, functions: {} }): DataAccess {
+export function dataAccessIn(file: string, text: string, given?: DataAccess): DataAccess {
+  const into: DataAccess = given ?? { tables: {}, functions: {} };
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
@@ -141,12 +143,12 @@ export function dataAccessIn(file: string, text: string, into: DataAccess = { ta
 }
 
 const SOURCE = /\.(ts|svelte)$/;
-const NOT_PRODUCT = /(^|\/)(node_modules|dist|build|\.svelte-kit|tests?|__tests__|e2e)(\/|$)|\.(test|spec)\.ts$/;
+const NOT_PRODUCT = /(?:(?:^|\/)(?:node_modules|dist|build|\.svelte-kit|tests?|__tests__|e2e)(?:\/|$))|(?:\.(?:test|spec)\.ts$)/;
 
 /** Every product source file's use of the database. Svelte files are read for their script. */
 export function discoverDataAccess(root: string = REPO_ROOT): DataAccess {
   const access: DataAccess = { tables: {}, functions: {} };
-  for (const top of ["apps", "packages"]) {
+  for (const top of ["src"]) {
     for (const path of walk(join(root, top), (name) => SOURCE.test(name))) {
       const file = toPosix(path, root);
       if (NOT_PRODUCT.test(file)) continue;
@@ -204,7 +206,7 @@ export function accessFindings(access: DataAccess, catalog: Catalog, gaps: Retur
     if (!used) findings.push(`stale gap: ${g.kind} ${g.name} is no longer used; remove it from ${SCHEMA_GAPS_PATH}`);
     else if (present) findings.push(`stale gap: a migration now creates ${g.kind} ${g.name}; remove it from ${SCHEMA_GAPS_PATH}`);
   }
-  return findings.sort();
+  return findings.sort(byCodeUnit);
 }
 
 /** Each table's rows, on the columns it had before, in a stable order: what a migration must leave as it found it. */

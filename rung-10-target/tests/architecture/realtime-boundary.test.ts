@@ -13,7 +13,7 @@ describe("realtime boundary", () => {
   it("drives Realtime channels only from the realtime adapter", () => {
     const output = execFileSync(
       "git",
-      ["grep", "--untracked", "-l", "-E", String.raw`\.(channel|removeChannel|httpSend|removeAllChannels)\(`, "--", "apps", "packages", ":!**/node_modules/**"],
+      ["grep", "--untracked", "-l", "-E", String.raw`\.(channel|removeChannel|httpSend|removeAllChannels)\(`, "--", "src", ":!**/node_modules/**"],
       { encoding: "utf8" }
     ).trim();
     const files = output ? output.split("\n") : [];

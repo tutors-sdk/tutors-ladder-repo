@@ -1,5 +1,5 @@
 /**
- * The overlays under deploy/k8s/overlays name what production runs, and they
+ * The overlays under operate/deploy/k8s/overlays name what production runs, and they
  * name it by digest so that what is deployed cannot drift from what was judged:
  * a tag can be pushed again, a digest cannot. Each overlay carries both, side by
  * side, in the form kustomize renders as `<name>:<tag>@<digest>`:
@@ -24,6 +24,7 @@ import yaml from "js-yaml";
 import { overlayDirs } from "./conformance.ts";
 import { DIGEST_PATTERN, resolveDigest, verifySignature, type ResolveDigest, type VerifySignature } from "./lib/registry.ts";
 import { REPO_ROOT, readText, toPosix } from "./lib/repo.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 /** A release: X.Y.Z. Not a prerelease, `latest`, a branch or `sha-<short>`: production runs releases. */
 const RELEASE_TAG = /^\d+\.\d+\.\d+$/;
@@ -133,7 +134,7 @@ export function overlayPinFindings(overlays: Overlay[], options: { packageVersio
       }
     }
   }
-  return { findings: findings.sort(), pins };
+  return { findings: findings.sort(byCodeUnit), pins };
 }
 
 /**
@@ -157,7 +158,7 @@ export function registryPinFindings(pins: Pin[], tools: { resolve: ResolveDigest
     const unsigned = tools.verify(`${image}@${digest}`);
     if (unsigned) findings.push(`unsigned-digest: ${where}: ${image}@${digest} (${unsigned})`);
   }
-  return findings.sort();
+  return findings.sort(byCodeUnit);
 }
 
 /**
@@ -250,7 +251,7 @@ export function deployedFindings(pins: Pin[], record: DeployedRecord | undefined
     const extra = Object.keys(record.digests).filter((app) => !pins.some((pin) => pin.app === app));
     if (extra.length > 0) findings.push(`deployed-digest-unknown-app: ${where}: digests for ${extra.join(", ")}, which no overlay pins`);
   }
-  return findings.sort();
+  return findings.sort(byCodeUnit);
 }
 
 function main(): void {
@@ -267,7 +268,7 @@ function main(): void {
     for (const finding of findings) {
       process.stderr.write(`  ${finding}\n`);
       const at = finding.split(": ")[1];
-      const file = at === DEPLOYED_FILE ? at : `deploy/k8s/${at}/kustomization.yaml`;
+      const file = at === DEPLOYED_FILE ? at : `operate/deploy/k8s/${at}/kustomization.yaml`;
       if (process.env.GITHUB_ACTIONS) process.stderr.write(`::error file=${file}::${finding}\n`);
     }
     process.exit(1);

@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { afterAll, beforeAll, expect, vi } from "vitest";
-import { readText, REPO_ROOT } from "../../../../scripts/checks/lib/repo.ts";
+import { readText, REPO_ROOT } from "../../../../tools/scripts/checks/lib/repo.ts";
 import {
   codeFindings,
   codeReads,
@@ -13,7 +13,7 @@ import {
   readsIn,
   serviceKeyVerdict,
   type EnvRead
-} from "../../../../scripts/checks/env-contract.ts";
+} from "../../../../tools/scripts/checks/env-contract.ts";
 import { requiredVariables } from "../../../../src/platform/app-config/src/env-contract.js";
 
 type App = "reader" | "catalogue" | "live" | "time";
@@ -93,12 +93,12 @@ describeFeature(feature, ({ Rule }) => {
 
   async function startServer() {
     store.errors = [];
-    const { init } = await import(`../../../../apps/${app}/src/hooks.server.ts`);
+    const { init } = await import(`../../../../src/apps/${app}/src/hooks.server.ts`);
     await init();
   }
 
   async function askReadiness() {
-    const { GET } = await import(`../../../../apps/${app}/src/routes/healthz/+server.ts`);
+    const { GET } = await import(`../../../../src/apps/${app}/src/routes/healthz/+server.ts`);
     response = (await GET({} as never)) as Response;
     body = await response.json();
   }
@@ -193,7 +193,7 @@ describeFeature(feature, ({ Rule }) => {
     RuleScenario("Every app's Netlify build checks its environment before it compiles", ({ Given, Then }) => {
       const commands: Partial<Record<App, string>> = {};
       Given("each app's netlify.toml", () => {
-        for (const a of Object.values(APP_NAMES)) commands[a] = /^\s*command\s*=\s*"(.*)"\s*$/m.exec(readText(join(REPO_ROOT, "src/apps", a, "netlify.toml")))?.[1];
+        for (const a of Object.values(APP_NAMES)) commands[a] = /^[^\S\n\r\u2028\u2029]*command\s*=\s*"(.*)"\s*$/m.exec(readText(join(REPO_ROOT, "src/apps", a, "netlify.toml")))?.[1];
       });
       Then("its build command runs {string} after installing and before building", (_ctx, template: string) => {
         for (const [a, command] of Object.entries(commands)) {
@@ -246,7 +246,7 @@ describeFeature(feature, ({ Rule }) => {
   Rule("If code reads an environment variable the environment contract does not declare for the app reading it, then tutors shall fail the environment check naming the file and the variable.", ({ RuleScenario }) => {
     let reads: EnvRead[];
     function fileReading(_ctx: unknown, file: string, name: string) {
-      const apps = file.startsWith("apps/") ? [file.split("/")[1] as App] : [...packageConsumers()].find(([dir]) => file.startsWith(`${dir}/`))![1];
+      const apps = file.startsWith("src/apps/") ? [file.split("/")[1] as App] : [...packageConsumers()].find(([dir]) => file.startsWith(`${dir}/`))![1];
       reads = [...codeReads(), ...readsIn(file, `import * as env from "$app/env/private";\nexport const key = env.${name};\n`, apps)];
     }
 
@@ -282,8 +282,8 @@ describeFeature(feature, ({ Rule }) => {
     });
   });
 
-  Rule("If a variable in the environment contract has no line in .env.example or deploy/staging/.env.example, then tutors shall fail the environment check naming the file and the variable.", ({ RuleScenario }) => {
-    const repositoryFiles = () => Object.fromEntries([".env.example", "deploy/staging/.env.example"].map((p) => [p, readText(join(REPO_ROOT, p))]));
+  Rule("If a variable in the environment contract has no line in .env.example or operate/deploy/staging/.env.example, then tutors shall fail the environment check naming the file and the variable.", ({ RuleScenario }) => {
+    const repositoryFiles = () => Object.fromEntries([".env.example", "operate/deploy/staging/.env.example"].map((p) => [p, readText(join(REPO_ROOT, p))]));
     let files: Record<string, string>;
 
     RuleScenario("The repository's example files list every variable", ({ When, Then }) => {

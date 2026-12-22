@@ -15,7 +15,7 @@ import {
   SENTIMENTS
 } from "../../../src/course/types/src/index.ts";
 import { COURSE_SENTIMENT_IDS, loCompositeTypes, simpleTypes } from "../../../src/course/model/src/types/index.ts";
-import { REPO_ROOT } from "../../../scripts/checks/lib/repo.ts";
+import { REPO_ROOT } from "../../../tools/scripts/checks/lib/repo.ts";
 
 describe("@tutors/tutors-types vocabularies", () => {
   it("lists the same learning-object kinds as model-lib", () => {

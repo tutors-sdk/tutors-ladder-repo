@@ -16,10 +16,12 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { changedPaths } from "../lib/layout.mjs";
 import { REPO_ROOT, readText } from "./lib/repo.ts";
 import { NIGHTLY_MUTATION_FLOORS_PATH, failingFindings, mutationFloorFindings, mutationSummary, type MutationFloors, type MutationReport } from "./mutation-floors.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
-export const NIGHTLY_CONFIG = "stryker.nightly.config.json";
+export const NIGHTLY_CONFIG = "tools/config/stryker.nightly.config.json";
 export const PR_REPORT_DIR = "reports/mutation-pr";
 
 /** Whether Stryker's mutate list selects `file`: a positive glob matches and no `!` glob does. */
@@ -30,7 +32,7 @@ export function mutates(mutate: string[], file: string): boolean {
 
 /** The changed files the nightly run would mutate: the library modules this pull request touches, sorted. */
 export function changedModules(changed: string[], mutate: string[]): string[] {
-  return [...new Set(changed.filter((file) => file.endsWith(".ts") && mutates(mutate, file)))].sort();
+  return [...new Set(changed.filter((file) => file.endsWith(".ts") && mutates(mutate, file)))].sort(byCodeUnit);
 }
 
 /**
@@ -46,7 +48,7 @@ export function pullRequestFindings(report: MutationReport, floors: MutationFloo
 export const pullRequestFailures = (findings: string[]) => failingFindings(findings, "warn");
 
 function git(args: string[]): string | undefined {
-  const run = spawnSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" });
+  const run = spawnSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
   return run.status === 0 ? run.stdout.trim() : undefined;
 }
 
@@ -63,7 +65,8 @@ function main() {
     process.stderr.write(`mutation-pr: no merge base with ${ref ?? "origin/main or main"}; fetch the base branch (fails closed)\n`);
     process.exit(2);
   }
-  const changed = (git(["diff", "--name-only", "--diff-filter=AMR", `${base}...HEAD`]) ?? "").split("\n").filter(Boolean);
+  // A file the move to src/ only renamed is not a change: a base from before the move would otherwise mutate them all.
+  const changed = changedPaths(git(["diff", "--name-status", "-M", "-l0", "--diff-filter=AMR", `${base}...HEAD`]) ?? "");
   const config = JSON.parse(readText(resolve(REPO_ROOT, NIGHTLY_CONFIG)));
   const modules = changedModules(changed, config.mutate);
   const summary = option(args, "--summary");
@@ -86,7 +89,9 @@ function main() {
   };
   const configPath = `${PR_REPORT_DIR}/stryker.config.json`;
   writeFileSync(resolve(REPO_ROOT, configPath), JSON.stringify(prConfig, null, 2) + "\n");
-  const stryker = spawnSync("pnpm", ["exec", "stryker", "run", configPath], { cwd: REPO_ROOT, stdio: "inherit" });
+  // Stryker's own entry point, run by this Node: no lookup of pnpm or stryker on PATH.
+  const strykerBin = resolve(REPO_ROOT, "node_modules/@stryker-mutator/core/bin/stryker.js");
+  const stryker = spawnSync(process.execPath, [strykerBin, "run", configPath], { cwd: REPO_ROOT, stdio: "inherit" });
   if (stryker.status !== 0) {
     process.stderr.write(`mutation-pr: Stryker exited ${stryker.status}\n`);
     process.exit(2);

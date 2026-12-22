@@ -28,5 +28,5 @@ Needs Node 22 or later. The program is `src/apps/cli` in
 is made of (`src/apps/cli/npm/tutors/build.mjs`). Each release is published from GitHub Actions with npm provenance.
 
 The `deno run -A jsr:@tutors/tutors` (and `tutors-lite`, `tutors-create`) commands in existing courses keep working:
-The published executable is assembled from the unified CLI app. Each release also carries the program as a
+those JSR names now forward to this package (`tools/jsr-forward`). Each release also carries the program as a
 single executable for Windows, macOS and Linux, for computers without Node.

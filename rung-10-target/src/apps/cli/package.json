@@ -1,6 +1,6 @@
 {
   "name": "@tutors/tutors-cli",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,8 +12,5 @@
     "@tutors/tutors": "workspace:*",
     "@tutors/tutors-create": "workspace:*",
     "@tutors/tutors-lite": "workspace:*"
-  },
-  "scripts": {
-    "start": "node main.ts"
   }
 }

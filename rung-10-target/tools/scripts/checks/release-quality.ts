@@ -24,7 +24,7 @@
  *     "nightly"?: { "result": "success" | "failure", "jobs": { "<job>": "success" | "failure" | "cancelled" | "skipped" } } }
  *
  * A package's score is Stryker's score over every mutant of every module in it (not the mean of its modules), with the
- * module statuses read the way scripts/checks/mutation-floors.ts reads them. A package is the nearest package.json
+ * module statuses read the way tools/scripts/checks/mutation-floors.ts reads them. A package is the nearest package.json
  * above a module.
  */
 import { execFileSync } from "node:child_process";
@@ -32,6 +32,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readDeployed, type DeployedRecord } from "./deploy-pins.ts";
+import { changedPaths } from "../lib/layout.mjs";
 import { REPO_ROOT, readText } from "./lib/repo.ts";
 import { moduleStatuses, mutationScore, type MutationReport } from "./mutation-floors.ts";
 
@@ -140,7 +141,7 @@ function option(args: string[], name: string): string | undefined {
 }
 
 function git(args: string[]): string {
-  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
 }
 
 function main() {
@@ -157,7 +158,9 @@ function main() {
     deployed: readDeployed(),
     diff: (base) => {
       try {
-        return git(["diff", "--name-only", base, commit]).split("\n").filter(Boolean);
+        // In the current layout, and without the files the move to src/ only renamed: a base from before the move
+        // still finds a package unchanged when none of its files changed.
+        return changedPaths(git(["diff", "--name-status", "-M", "-l0", base, commit]));
       } catch {
         process.stderr.write(`cannot diff ${base}..${commit}: every package counts as changed\n`);
         return undefined;

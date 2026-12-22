@@ -6,7 +6,7 @@ import { Ajv } from "ajv";
 import { expect } from "vitest";
 import { MemoryFileSystem, netlifyToml, rulesVersion, sarifReport, validate, type FileSystemPort, type Finding } from "../../../../src/course/rules/src/mod.ts";
 import { diskCourse } from "../../../../src/course/creation/src/course-fs.ts";
-import { droppedByGen } from "../../../../scripts/checks/lib/gen-dropped.mts";
+import { droppedByGen } from "../../../../tools/scripts/checks/lib/gen-dropped.mts";
 import {
   diffCourse,
   fixSettles,
@@ -17,7 +17,7 @@ import {
   type BaselineFinding,
   type CourseDiff,
   type GenAgreement
-} from "../../../../scripts/checks/lib/validate-corpus.ts";
+} from "../../../../tools/scripts/checks/lib/validate-corpus.ts";
 import { VALIDATE_RULES, validateFixture } from "../../../support/validate-fixtures.ts";
 
 const feature = await loadFeature("tests/bdd/features/developer/validate-ci.feature");

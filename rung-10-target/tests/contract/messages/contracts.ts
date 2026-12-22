@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
 import { LoRecordSchema, WhiteboardCursorUpdateSchema, WhiteboardPresenceSchema, WhiteboardSceneUpdateSchema } from "../support/schemas.ts";
-import { REPO_ROOT } from "../../../scripts/checks/lib/repo.ts";
+import { REPO_ROOT } from "../../../tools/scripts/checks/lib/repo.ts";
 
 export interface MessageContract {
   /** The event name on the wire (`presence` for what an editor tracks). */

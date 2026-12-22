@@ -1,6 +1,7 @@
 import ts from "typescript";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { REPO_ROOT, readText, toPosix, walk } from "./lib/repo.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 /**
  * Suite-health lints (runway tier O): the checks that stop a test suite from
@@ -25,11 +26,11 @@ const TEST_FILE = /\.(test|spec|steps)\.(ts|js|mjs)$/;
 
 /** Directories that hold runnable tests. Fixture folders are excluded: they contain deliberate violations. */
 export function findTestFiles(root: string = REPO_ROOT): string[] {
-  const roots = ["tests", "apps", "packages"].map((dir) => join(root, dir));
+  const roots = ["tests", "src"].map((dir) => join(root, dir));
   return roots
     .flatMap((dir) => walk(dir, (name) => TEST_FILE.test(name)))
     .filter((path) => !toPosix(path, root).includes("/fixtures/"))
-    .sort();
+    .sort(byCodeUnit);
 }
 
 const TEST_FNS = new Set(["it", "test"]);
@@ -205,9 +206,9 @@ export function lintFeatureFiles(root: string = REPO_ROOT): FeatureFinding[] {
     .filter(({ file }) => !file.includes("/fixtures/"))
     .flatMap(({ path, file }): FeatureFinding[] => {
       const text = readText(path);
-      if (!/^\s*Scenario( Outline)?:/m.test(text)) return [{ kind: "no-scenarios", file }];
+      if (!/^[^\S\n\r\u2028\u2029]*Scenario( Outline)?:/m.test(text)) return [{ kind: "no-scenarios", file }];
       // A feature tagged @ui or @journey is proved by Playwright tests; the EARS audit checks each scenario has one.
-      const provedInBrowser = /^\s*(@\S+\s+)*@(ui|journey)\b[^\n]*\n\s*Feature:/m.test(text);
+      const provedInBrowser = /^[^\S\n\r\u2028\u2029]*(?:@\S+[^\S\n\r\u2028\u2029]+)*@(ui|journey)\b[^\n]*\n\s*Feature:/m.test(text);
       if (!bound.has(file) && !provedInBrowser && !globs.some((glob) => glob.test(file))) return [{ kind: "documentation-only", file }];
       return text.split(/\r?\n/).flatMap((line): FeatureFinding[] => {
         if (DROPPED_STEP.test(line)) return [{ kind: "dropped-step", file, detail: line.trim() }];
@@ -228,8 +229,9 @@ export interface TestRunner {
 }
 
 const RUNNER_CONFIG = /^(vitest|playwright)[\w.-]*\.config(\.[\w-]+)?\.[cm]?[jt]s$/;
-/** Vitest's and Playwright's default: any `.test` or `.spec` file under the config's directory. */
-const DEFAULT_MATCH = /(?:.*\/)?[^/]*\.(test|spec)\.[cm]?[jt]sx?$/;
+/** Vitest's and Playwright's default: any `.test` or `.spec` file under the config's directory (its folders: DEFAULT_FOLDERS). */
+const DEFAULT_MATCH = /(?<![^/])[^/]*\.(test|spec)\.[cm]?[jt]sx?$/;
+const DEFAULT_FOLDERS = String.raw`(?:[^/\n\r\u2028\u2029]*\/)*`;
 
 function stringsOf(node: ts.Expression): string[] | undefined {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return [node.text];
@@ -237,6 +239,14 @@ function stringsOf(node: ts.Expression): string[] | undefined {
     return node.elements.map((e) => (e as ts.StringLiteral).text);
   }
   return undefined;
+}
+
+/** The folder `resolve(__dirname, "<path>")` names, relative to the config's own folder; else undefined. */
+function rootOf(node: ts.Expression): string[] | undefined {
+  if (!ts.isCallExpression(node) || node.arguments.length !== 2) return undefined;
+  const [dir, rel] = node.arguments;
+  if (!ts.isIdentifier(dir) || dir.text !== "__dirname" || !ts.isStringLiteral(rel)) return undefined;
+  return [rel.text];
 }
 
 /**
@@ -250,13 +260,15 @@ export function readRunner(config: string, text: string): TestRunner {
   const vitest = /(^|\/)vitest/.test(config);
   const wanted = (node: ts.ObjectLiteralElementLike, key: string) => {
     const owner = node.parent.parent;
-    if (vitest) return ts.isPropertyAssignment(owner) && ts.isIdentifier(owner.name) && owner.name.text === "test" && (key === "include" || key === "exclude");
+    if (vitest) return ts.isPropertyAssignment(owner) && ts.isIdentifier(owner.name) && owner.name.text === "test" && (key === "include" || key === "exclude" || key === "root");
     return (ts.isCallExpression(owner) || ts.isExportAssignment(owner)) && ["testDir", "testMatch", "testIgnore"].includes(key);
   };
   const visit = (node: ts.Node) => {
     if ((ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) && ts.isIdentifier(node.name) && wanted(node, node.name.text)) {
       const key = node.name.text;
-      const strings = ts.isPropertyAssignment(node) ? stringsOf(node.initializer) : undefined;
+      // A config outside the root names the root it runs from: root: resolve(__dirname, "../..").
+      const root = key === "root" && ts.isPropertyAssignment(node) ? rootOf(node.initializer) : undefined;
+      const strings = root ?? (ts.isPropertyAssignment(node) ? stringsOf(node.initializer) : undefined);
       if (!strings) throw new Error(`${config}: ${key} is not a string literal or an array of them`);
       values.set(key, strings);
     }
@@ -265,14 +277,14 @@ export function readRunner(config: string, text: string): TestRunner {
   visit(source);
 
   const configDir = config.includes("/") ? config.slice(0, config.lastIndexOf("/") + 1) : "";
-  const testDir = vitest ? "" : (values.get("testDir")?.[0] ?? ".").replace(/^\.\/?/, "").replace(/\/$/, "");
-  const base = testDir ? `${configDir}${testDir}/` : configDir;
+  const testDir = vitest ? (values.get("root")?.[0] ?? "") : (values.get("testDir")?.[0] ?? ".").replace(/^\.(\/|$)/, "").replace(/\/$/, "");
+  const base = testDir ? `${posix.normalize(`${configDir}${testDir}`)}/`.replace(/^\.\/$/, "") : configDir;
   // A pattern without a slash matches a file name at any depth, as both runners do.
   const pattern = (glob: string) => {
     const clean = glob.replace(/^\.\//, "");
     return new RegExp(`^${escapeRegExp(base)}${globToRegExp(clean.includes("/") ? clean : `**/${clean}`).source.slice(1)}`);
   };
-  const defaultMatch = new RegExp(`^${escapeRegExp(base)}${DEFAULT_MATCH.source}`);
+  const defaultMatch = new RegExp(`^${escapeRegExp(base)}${DEFAULT_FOLDERS}${DEFAULT_MATCH.source}`);
   const include = values.get(vitest ? "include" : "testMatch")?.map(pattern) ?? [defaultMatch];
   return { config, include, exclude: (values.get(vitest ? "exclude" : "testIgnore") ?? []).map(pattern) };
 }
@@ -281,7 +293,7 @@ export function discoverRunners(root: string = REPO_ROOT): TestRunner[] {
   return walk(root, (name) => RUNNER_CONFIG.test(name))
     .map((path) => toPosix(path, root))
     .filter((file) => !file.includes("/fixtures/"))
-    .sort()
+    .sort(byCodeUnit)
     .map((file) => readRunner(file, readText(join(root, file))));
 }
 

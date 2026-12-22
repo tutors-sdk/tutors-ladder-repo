@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { REPO_ROOT } from "../../scripts/checks/lib/repo.ts";
-import { workspaceAliases } from "../../vitest.aliases.ts";
+import { REPO_ROOT } from "../../tools/scripts/checks/lib/repo.ts";
+import { workspaceAliases } from "../../tools/config/vitest.aliases.ts";
 import { AssignmentsService } from "../../src/apps/reader/src/lib/server/moodle/assignments-service.ts";
 
 vi.mock("$app/env/private", () => ({}));

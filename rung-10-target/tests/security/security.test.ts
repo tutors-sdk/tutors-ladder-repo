@@ -15,11 +15,12 @@ import {
   routeIdFromFile,
   type Advisory,
   type HeaderContract
-} from "../../scripts/checks/security.ts";
-import { REPO_ROOT, readBaseline, readText } from "../../scripts/checks/lib/repo.ts";
+} from "../../tools/scripts/checks/security.ts";
+import { REPO_ROOT, readBaseline, readText } from "../../tools/scripts/checks/lib/repo.ts";
+import { isWebApp } from "../../tools/scripts/lib/layout.mjs";
 
 const contract = loadHeaderContract();
-const APPS = readdirSync(join(REPO_ROOT, "src/apps"));
+const APPS = readdirSync(join(REPO_ROOT, "src/apps")).filter(isWebApp);
 
 /** Headers that satisfy the whole committed contract. */
 function compliantHeaders(): Headers {
@@ -102,7 +103,7 @@ describe("security contracts (runway tier M)", () => {
     });
 
     it.each(APPS)("apps/%s keeps SvelteKit's cross-site form check on", (app) => {
-      const file = `apps/${app}/vite.config.ts`;
+      const file = `src/apps/${app}/vite.config.ts`;
       expect(csrfConfigFindings(file, readText(join(REPO_ROOT, file)))).toEqual([]);
     });
 

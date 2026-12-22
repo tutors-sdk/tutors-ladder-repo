@@ -1,5 +1,5 @@
 -- Tables production has that no migration creates: Tutors' Supabase schema
--- predates supabase/migrations, so only app_errors and later have a migration.
+-- predates operate/supabase/migrations, so only app_errors and later have a migration.
 -- Migrations from 17.0.0 on index and write these tables (20261013, 20261014,
 -- 20261015), so a rehearsal that starts from the bare baseline fails with
 -- "relation does not exist". Applied after supabase-baseline.sql and before

@@ -56,7 +56,7 @@ jobs:
 
       - name: Pack, verify and attach
         run: |
-          version="$(node -p "require('../../src/apps/reader/package.json').version")"
+          version="$(node -p "require('./src/apps/reader/package.json').version")"
           node tools/scripts/release/static-reader-asset.mjs pack src/apps/reader/build "$version" dist
           node tools/scripts/release/static-reader-asset.mjs verify dist
           gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

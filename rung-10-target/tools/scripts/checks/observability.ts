@@ -2,6 +2,7 @@ import ts from "typescript";
 import yaml from "js-yaml";
 import { z } from "zod";
 import { CORE_LOG_KEYS, DEFAULT_LOG_EVENT, LOG_EVENT_FIELDS } from "../../../src/platform/logger/src/index.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 /**
  * Observability contracts (runway tier K). Logging and metrics rot silently
@@ -86,7 +87,7 @@ export function parseLogStream(stdout: string): { lines: unknown[]; findings: st
 
 const nullableString = z.string().nullable();
 
-/** The core keys every line from a running container starts with (deploy/README.md, "Log contract"). */
+/** The core keys every line from a running container starts with (operate/deploy/README.md, "Log contract"). */
 const ContainerCoreSchema = z
   .object({
     timestamp: z.iso.datetime(),
@@ -196,7 +197,7 @@ export function requestCorrelationFindings(
 
 /**
  * Every series an app exports itself, exactly. A new app-level metric is added
- * here and to deploy/README.md ("Metrics contract") in the same change.
+ * here and to operate/deploy/README.md ("Metrics contract") in the same change.
  */
 export const APP_SERIES: readonly string[] = [
   "http_request_duration_seconds_bucket",
@@ -240,7 +241,7 @@ export function metricsContractFindings(exposition: string, options: { requireAl
       );
     }
     seen.add(name);
-    for (const label of labels.matchAll(/([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"/g)) {
+    for (const label of labels.matchAll(/(?<![a-zA-Z0-9_])[0-9]*([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"/g)) {
       if (!APP_SERIES_LABELS.has(label[1])) findings.push(`series ${name} carries label ${label[1]}, which is not in the contract`);
       if (label[1] === "route" && label[2] !== "unmatched" && !label[2].startsWith("/")) {
         findings.push(`series ${name} has route="${label[2]}", expected a route id or "unmatched"`);
@@ -383,14 +384,14 @@ const PROMQL_KEYWORDS = new Set([
 export function promqlMetricNames(expr: string): string[] {
   const stripped = expr
     .replace(/"(?:[^"\\]|\\.)*"/g, "")
-    .replace(/\{[^}]*\}/g, "")
-    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\{[^}]*\}?/g, (part) => (part.endsWith("}") ? "" : part))
+    .replace(/\[[^\]]*\]?/g, (part) => (part.endsWith("]") ? "" : part))
     .replace(/\b(by|without|on|ignoring|group_left|group_right)\s*\([^)]*\)/g, "");
   const names = new Set<string>();
   for (const match of stripped.matchAll(/(?<![\w:.])([a-zA-Z_:][a-zA-Z0-9_:]*)(?![\w:])(?!\s*\()/g)) {
     if (!PROMQL_KEYWORDS.has(match[1].toLowerCase())) names.add(match[1]);
   }
-  return [...names].sort();
+  return [...names].sort(byCodeUnit);
 }
 
 /** Series names present in Prometheus text exposition output, including histogram `_bucket`/`_sum`/`_count`. */

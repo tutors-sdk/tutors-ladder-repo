@@ -13,7 +13,7 @@ vi.mock("$app/env/private", async () => (await import("../../support/supabase-re
 import { goto } from "$app/navigation";
 import { freshBrowser, githubUser, labsOf, openLo, publishedCourse, signIn } from "../../support/connect.ts";
 import type { Course } from "../../../../src/course/model/src/tutors.ts";
-import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/identity/connect.svelte.ts";
+import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/connect.svelte.ts";
 import { supabaseProfile } from "../../../../src/services/identity/connect/src/services/supabaseProfile.svelte.ts";
 
 const feature = await loadFeature("tests/bdd/features/instructor/whitelist-management.feature");

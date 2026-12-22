@@ -5,7 +5,8 @@ import { join, resolve } from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 import { bundle } from "../../../../src/apps/cli/npm/tutors/build.mjs";
-import { trackedFiles } from "../../../../scripts/checks/completeness.ts";
+import { trackedFiles } from "../../../../tools/scripts/checks/completeness.ts";
+import { NODE_PACKAGES } from "../../../../tools/scripts/lib/layout.mjs";
 
 const feature = await loadFeature("tests/bdd/features/developer/tutors-npm.feature");
 
@@ -103,9 +104,9 @@ describeFeature(feature, ({ Rule }) => {
           expect(ci).toMatch(/npm install [^\n]*"\$tgz"/);
         });
         And("it builds the corpus course with the installed tutors and with the generator run from source, and compares them", () => {
-          expect(ci).toMatch(/tsx\/dist\/cli\.mjs" "\$repo\/packages\/jsr\/tutors\/main\.ts"/);
+          expect(ci).toMatch(/tsx\/dist\/cli\.mjs" "\$repo\/src\/course\/generator\/tutors\/main\.ts"/);
           expect(ci).toMatch(/\$tutors" build/);
-          expect(ci).toContain("scripts/checks/platform-outputs.mjs compare");
+          expect(ci).toContain("tools/scripts/checks/platform-outputs.mjs compare");
         });
         And("it runs on Linux and on Windows, under Node 22 and the repository's Node", () => {
           expect(ci).toMatch(/os: \[ubuntu-latest, windows-latest\]/);
@@ -169,33 +170,42 @@ describeFeature(feature, ({ Rule }) => {
     }
   );
   Rule(
-    "Tutors shall build, test and release its course tools with Node alone, with no Deno configuration or npm: or jsr: imports.",
+    "Tutors shall build, test and release its course tools with Node alone, with no Deno configuration, no npm: or jsr: import in their sources, and Deno set up only to publish the JSR forwarding packages.",
     ({ RuleScenario }) => {
       let files: string[] = [];
       RuleScenario("No Deno configuration is left", ({ Given, Then }) => {
-        Given("the repository's tracked files", () => { files = trackedFiles(); });
-        Then("none is a deno.json, deno.lock or .dvmrc", () => {
-          expect(files.filter((file) => /(^|\/)(deno\.jsonc?|deno\.lock|\.dvmrc)$/.test(file))).toEqual([]);
+        Given("the repository's tracked files", () => {
+          files = trackedFiles();
+        });
+        Then("none is a deno.json, deno.lock or .dvmrc outside tools/jsr-forward", () => {
+          const deno = files.filter((file) => /(^|\/)(deno\.jsonc?|deno\.lock|\.dvmrc)$/.test(file) && !file.startsWith("tools/jsr-forward/"));
+          expect(deno).toEqual([]);
         });
       });
-      RuleScenario("Course tools import packages by their npm names", ({ Given, Then }) => {
-        Given("the repository's tracked source files", () => {
-          files = trackedFiles().filter((file) => /\.(ts|mts|js|mjs)$/.test(file));
+      RuleScenario("The course tools import packages by their npm names", ({ Given, Then }) => {
+        Given("the sources of the Node packages", () => {
+          files = trackedFiles().filter((file) => NODE_PACKAGES.some((dir) => file.startsWith(`${dir}/`)) && /\.(ts|mts|js|mjs)$/.test(file));
+          expect(files.length).toBeGreaterThan(50);
         });
         Then('none imports an "npm:" or "jsr:" specifier', () => {
           const offenders = files.filter((file) => /(?:from\s+|import\s*\(\s*)["'](?:npm|jsr):/.test(readFileSync(file, "utf8")));
           expect(offenders).toEqual([]);
         });
       });
-      RuleScenario("No workflow sets up Deno", ({ Given, Then }) => {
+      RuleScenario("Only the JSR forwarding job sets up Deno", ({ Given, Then }) => {
         let texts: Record<string, string> = {};
         Given("every workflow and action in the repository", () => {
           const workflows = readdirSync(".github/workflows").map((name) => `.github/workflows/${name}`);
           const actions = readdirSync(".github/actions").map((name) => `.github/actions/${name}/action.yml`).filter((file) => existsSync(file));
           texts = Object.fromEntries([...workflows, ...actions].map((file) => [file, readFileSync(file, "utf8")]));
         });
-        Then("none sets up Deno", () => {
-          expect(Object.values(texts).some((text) => text.includes("denoland/setup-deno"))).toBe(false);
+        Then("only the npm publish workflow's JSR job sets up Deno", () => {
+          const using = Object.entries(texts)
+            .filter(([, text]) => text.includes("denoland/setup-deno"))
+            .map(([file]) => file);
+          expect(using).toEqual([".github/workflows/npm-publish.yml"]);
+          const npm = texts[".github/workflows/npm-publish.yml"]!;
+          expect(npm.indexOf("denoland/setup-deno")).toBeGreaterThan(npm.indexOf("\n  jsr-forward:\n"));
         });
       });
     }
