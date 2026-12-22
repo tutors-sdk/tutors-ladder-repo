@@ -60,11 +60,16 @@ pnpm test:e2e              # build, then drive the reader and Tutors Live in Chr
 pnpm check:worked-failures # apply each gate's worked failure, and require that its check fails as documented
 ```
 
+## Learn
+
+[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a reading order through the checks, and the ideas behind them (mutation and property-based testing, ratchets, and a release as a claim with evidence). `pnpm learn` validates it with the rung's own `tutors`, then writes `learn/json/` and a website in `learn/html/`, which git ignores. `tests/unit/learn.test.ts` holds that it validates, builds and has two topics.
+
 ## Rung 9 layout
 
 `src/` is rung 8's and is not shown. Rung 9 adds:
 
 ```text
+learn/                              a very small course about this rung, built by `pnpm learn`
 reports/                            floors, budgets and known findings; each only tightens
 ├─ coverage-floors.json             per package and in total
 ├─ mutation-floors.json             per mutated module

@@ -12,6 +12,7 @@
     "website": "node src/apps/cli/main.ts website",
     "build": "node src/apps/cli/main.ts build",
     "validate": "node src/apps/cli/main.ts validate",
+    "learn": "cd learn && node ../src/apps/cli/main.ts validate . && node ../src/apps/cli/main.ts build && node ../src/apps/cli/main.ts website",
     "dev": "pnpm generate:reader-course && pnpm --filter @tutors/reader dev",
     "dev:signed-in": "pnpm generate:reader-course && node tools/dev-signed-in.ts",
     "dev:live": "pnpm --filter @tutors/live dev",
