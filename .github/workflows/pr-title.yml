@@ -1,0 +1,43 @@
+# Pull requests are squash-merged with their title as the commit on main, and release-please reads
+# those commits to choose each rung's next version and write its changelog (docs/releasing.md). This
+# fails a title that is not a Conventional Commit: type(scope)!: subject, with a type from
+# .github/scripts/pr-title.mjs. Editing the title runs it again.
+name: PR Title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: The title is a Conventional Commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      # The check imports Node built-ins only: no install.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: The check's own tests
+        run: node --test ".github/scripts/*.test.mjs"
+
+      - name: Read the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node .github/scripts/pr-title.mjs
