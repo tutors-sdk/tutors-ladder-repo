@@ -107,6 +107,9 @@ artefacts to a *draft* release and publish it last, which is what immutability n
 
 ### 6. The `release` environment
 
+**Create it before the first real release and before setting `RELEASE_PLEASE`.** GitHub makes a missing
+environment by itself, with no rules, and a release would then wait for nobody.
+
 **Settings → Environments → New environment**, named `release`:
 
 | Field | Value |
@@ -249,7 +252,7 @@ Everything is built first and `1.0.0` is tagged once, at the end. Before you sta
 - every pull request in the design is merged (the release thread, the courses, rung 10 and these
   workflows), and `Check` is green on `main` for all ten rungs;
 - settings 1 to 6 are made, and the fork proof above has passed;
-- every rung's root `package.json` says `1.0.0`.
+- the root `package.json` of rungs 1 to 9 says `1.0.0`, and so does `rung-10-target/version.txt`.
 
 ### Rungs 1 to 7, in order
 
@@ -292,8 +295,8 @@ Do not edit the manifest by hand after this; release-please records each release
 Then:
 
 1. Each of `rung-08-live/`, `rung-09-testing-the-tests/` and `rung-10-target/` has a
-   `CHANGELOG.md` with a `# Changelog` heading and no version sections yet; release-please writes
-   the `1.0.0` section.
+   changelog (rung 10's is `LADDER-CHANGELOG.md`) with a `# Changelog` heading and no version
+   sections yet; release-please writes the `1.0.0` section.
 2. Set `RELEASE_PLEASE` to `true` (setting 8). The next push to `main` opens up to three release
    pull requests, `chore: release rung-08 1.0.0`, `… rung-09 1.0.0` and `… rung-10 1.0.0`.
    release-please opens one only for a rung with at least one user-facing Conventional Commit in
@@ -353,9 +356,13 @@ The workflows are the same for every rung; each rung supplies the rest.
 - The workflows run `release:pack` with `GIT_SHA` set to the commit and `SOURCE_DATE_EPOCH` to its
   time, so `/version` (from rung 7) names the commit. Without them it answers `unknown`.
 - `pnpm release:verify`, from rung 5: the browser tests, run against the packed archive.
-- The version is the `version` of the rung's root `package.json`; the changelog is
-  `CHANGELOG.md` at the rung's root.
+- The version is the `version` of the rung's root `package.json`, and the changelog is
+  `CHANGELOG.md` at the rung's root. **Rung 10 differs**: its `package.json` and `CHANGELOG.md`
+  are the mono-repo's own (18.x), so its version as a rung is in `version.txt` and its changelog
+  is `LADDER-CHANGELOG.md`. That is why its `release-type` is `simple`.
+- Rung 10 has no `release:verify`. Its job runs `pnpm test:e2e:static-reader` after packing, on
+  the build the archive was made from.
 - `release:check` never looks at git tags. The workflow for rungs 1 to 7 refuses a tag that exists;
   rungs 8 to 10 run it on the tag release-please has just made.
-- Rung 9 (and 10, when it has one) runs `pnpm check:deep` before `pnpm release:pack`, and the
+- Rungs 9 and 10 run `pnpm check:deep` before `pnpm release:pack`, and the
   evidence bundle is one or more files in `release-artefacts/`, listed in `SHA256SUMS`.

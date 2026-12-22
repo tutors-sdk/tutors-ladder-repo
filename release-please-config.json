@@ -34,7 +34,8 @@
     },
     "rung-10-target": {
       "component": "rung-10",
-      "changelog-path": "CHANGELOG.md"
+      "release-type": "simple",
+      "changelog-path": "LADDER-CHANGELOG.md"
     }
   }
 }

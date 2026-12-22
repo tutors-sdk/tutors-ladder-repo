@@ -240,23 +240,22 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.24.0
-      # Rung 10 is the mono-repo, which needs Node 26 (engines in rung-10-target/package.json).
+      # Rung 10 is the mono-repo, which pins its own Node version.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: rung-10-target/.nvmrc
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm release:check
       - name: pnpm check:deep (the evidence is measured here)
-        run: |
-          if jq -e '.scripts["check:deep"]' package.json > /dev/null; then
-            pnpm check:deep
-          else
-            echo "::warning title=Rung 10::rung-10-target has no check:deep script, so no deep checks ran for $TAG."
-          fi
+        run: pnpm check:deep
       # The commit and its time go into the build, so the released apps can say what they were built from.
       - name: pnpm release:pack
         run: GIT_SHA="$(git rev-parse HEAD)" SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm release:pack
+      - name: Browser tests, against the static reader that was just packed
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e:static-reader
       - name: Verify SHA256SUMS and list the artefacts
         working-directory: .
         run: bash .github/scripts/verify-artefacts.sh "$ARTEFACTS"
