@@ -13,7 +13,7 @@ introduces release-please in its simplest form, rung 9 adds evidence to it, and 
 guard rails. Each rung also carries a very small Tutors course that explains the rung and the
 ideas behind it.
 
-## Where the ladder is today
+## Where the ladder was before this
 
 Measured on `main` at `ba001f0`.
 
@@ -66,7 +66,8 @@ version. Two consequences:
   `src/` is what lets rungs 8 and 9 be versioned separately.
 
 Rung 10 is different: it is the mono-repo, whose reader is at 18 and whose CLI is at 5. Those
-product versions stay as they are. `1.0.0` is the version of the rung as a rung.
+product versions stay as they are, in `package.json`, because the mono-repo's own tests read them
+there. `1.0.0` is the version of the rung as a rung, and lives in `rung-10-target/version.txt`.
 
 ### What semver means for a rung
 
@@ -93,15 +94,15 @@ in `rung-10-target/`.
 
 | Rung | The idea | What the rung gains | Lifted from |
 |---|---|---|---|
-| **1** | **A version, a changelog and a tag.** | `tutors --version`; `CHANGELOG.md` with an `Unreleased` section; `LICENSE`; `pnpm release:check` (the checks pass, the changelog has a section for the version, the tag does not exist yet); `pnpm release:pack` (the demo site, zipped, with checksums); `docs/the-release.md` | The CHANGELOG's shape |
-| **2** | **The contract decides the bump.** | `release:check` compares `tutors.schema.json` and the golden `tutors.json` with the last release's and refuses a bump smaller than the difference. The schema is a release artefact | `generate-tutors-json-schema.ts`, `generator-diff.ts` |
+| **1** | **A version, a changelog and a tag.** | `tutors --version`; `CHANGELOG.md` with an `Unreleased` section; `LICENSE`; `pnpm release:check` (the checks pass and the changelog has a section for the version; the workflow checks that the tag is new); `pnpm release:pack` (the demo site, zipped, with checksums); `docs/the-release.md` | The CHANGELOG's shape |
+| **2** | **The contract decides the bump.** | `release:check` compares `tutors-json.schema.json` and the golden `tutors.json` with the last release's and refuses a bump smaller than the difference. The schema is a release artefact | `generate-tutors-json-schema.ts`, `generator-diff.ts` |
 | **3** | **One workspace, one version.** | The test that only the root has a version; `reports/api-surface.md` compared with the last release's, feeding the same bump check; `packageManager` pinned so an install is repeatable | `api-surface.ts` |
 | **4** | **Build once, ship that.** | The built reader as an archive with a manifest of every file and its hash; the version shown in one marked place in the page | `release/static-reader-asset.mjs`, `release/release-manifest.mjs` |
 | **5** | **Test what you ship.** | The browser tests run against the built archive, served as a visitor would get it, and not against the dev server. The route list is compared with the last release's | `static-reader-release.yml` |
 | **6** | **Stored state outlives a release.** | Preferences written by the last release still load in this one; every language has every message; the accessibility checks gate the release | The harness's `persistence` and `upgrade` artefacts |
 | **7** | **Configuration, migrations and going back.** | The environment contract is checked at release; a migration must leave the previous release working, so going back is possible; `/version` answers the release, the commit and the build date, and nothing else does; the built server is the artefact | `env-contract.ts`, `migrations.ts`, `build-identity.ts`, `server-smoke.ts` |
 | **8** | **Two applications, one release, written by a program.** | The reader and Live are built from one tag and listed in one manifest; a contract test holds the Realtime message shapes. release-please arrives in its simplest form: it reads the commits, opens the release pull request, and merging it tags and releases | `release-manifest.mjs`, `release-changelog.ts` |
-| **9** | **A release is a claim with evidence.** | Built on rung 8's release-please: `check:deep` gates the release pull request but not ordinary ones; ratchets compare with the last release; the evidence (coverage, mutation scores, bundle sizes), a software bill of materials and a build provenance attestation are attached to the release | `release-candidate.ts`, `release-quality.ts` |
+| **9** | **A release is a claim with evidence.** | Built on rung 8's release-please: `check:deep` gates the release but not ordinary pull requests; ratchets compare with the last release; the evidence (coverage, mutation scores, bundle sizes), a software bill of materials and a build provenance attestation are attached to the release | `release-candidate.ts`, `release-quality.ts` |
 | **10** | **Automation with guard rails.** | Built on rung 9: release-please runs as a GitHub App, a release needs a second person, tags are protected, and a switch turns the whole thing off. The mono-repo's own product releases sit inside the rung | The mono-repo's own release work |
 
 Rung 9's design says "container and release checks stay at rung 10, which has something to
@@ -112,9 +113,11 @@ Each rung's `README.md` gains a short "Release it" section and one exercise. Eac
 an EARS Rule in `tests/bdd/features/developer/release.feature`, numbered on from the ladder's last
 Rule.
 
-`pnpm check` keeps its promise: no Docker, no account, no network. `release:check` may need the
-previous release, so it reads a small `reports/released/` folder that the release itself commits
-back (schema, API surface, route list), and not the network.
+`pnpm check` keeps its promise: no Docker, no account, no network. `release:check` needs the
+previous release, so it reads a small `reports/released/` folder (schema, API surface, route list),
+and not the network. `pnpm release:record` writes that folder from the released tag, and a pull
+request commits it. From rung 5, `pnpm release:verify` runs the browser tests against the packed
+artefact; it needs a browser, so it is a script of its own that the release workflow runs.
 
 ## How rungs 1 to 7 are released: by hand, through one workflow
 
@@ -129,7 +132,7 @@ The workflow, in order:
 
 1. Refuses unless it runs on `main`, the tag is new, and the changelog has that version's section.
 2. Installs from the lockfile and runs the rung's `pnpm release:check`.
-3. Runs `pnpm release:pack` and writes `SHA256SUMS`.
+3. Runs `pnpm release:pack`, which writes `SHA256SUMS`, and from rung 5 `pnpm release:verify`.
 4. Stops here on a dry run, which is the default, and prints what it would tag.
 5. Waits for approval from the `release` environment.
 6. Creates the release as a draft, uploads the artefacts, then publishes it, which creates the tag.
@@ -149,7 +152,7 @@ recognise.
 | Rung | What release-please does there |
 |---|---|
 | **8** | The simplest form: one configuration file, one manifest, the default workflow token. The release pull request, the tag and the release notes. A second job runs `release:check` and `release:pack` on the tag and attaches the artefacts |
-| **9** | The same, plus evidence: the deep checks must pass on the release pull request, and the release carries the evidence bundle, a bill of materials and a provenance attestation |
+| **9** | The same, plus evidence: the deep checks must pass on the tagged commit before the release is published, and the release carries the evidence bundle, a bill of materials and a provenance attestation |
 | **10** | The same, plus the guard rails below |
 
 Configuration is at the repository root, because GitHub only runs workflows from there. One file
@@ -161,7 +164,7 @@ lists the three rungs, so what each rung adds is visible side by side:
   "packages": {
     "rung-08-live": { "release-type": "node", "component": "rung-08" },
     "rung-09-testing-the-tests": { "release-type": "node", "component": "rung-09" },
-    "rung-10-target": { "release-type": "node", "component": "rung-10" }
+    "rung-10-target": { "release-type": "simple", "component": "rung-10" }
   }
 }
 ```
@@ -215,7 +218,7 @@ students of software and is deliberately not comprehensive. It has two topics:
 
 The course is built by the rung's own program: `pnpm learn` runs the rung's `tutors` on `learn/`,
 and a test holds that it builds (and, from rung 2, that it validates). Rung 1 turns it into a
-website; from rung 4 the rung's own reader can show it.
+website; from rung 4 `pnpm learn` opens it in the rung's own reader.
 
 ## Rung 10 must pass first
 
@@ -230,7 +233,7 @@ idea.
 
 | PR | Contents |
 |---|---|
-| **Release thread** | Rungs 1–9: versions to `1.0.0`, inner versions to `0.0.0`, and the nine ideas, one commit per idea, each carried up the ladder. The principle added to `the-ladder.md` and the root README. This design as `docs/design/release-readiness.md` |
+| **Release thread** | Rungs 1–9: versions to `1.0.0`, inner versions to `0.0.0`, and the nine ideas, one commit per rung. The principle added to `the-ladder.md` and the root README. This design as `docs/design/release-readiness.md` |
 | **Courses** | `learn/` in all ten rungs, with `pnpm learn` and its test |
 | **Rung 10** | `rung-10-target/` regenerated from the mono-repo, passing `pnpm check`, in the `Check` matrix |
 | **Workflows** | `release.yml` for rungs 1–7; release-please configuration, manifest and workflow for rungs 8–10; a pull request title check; zizmor |
