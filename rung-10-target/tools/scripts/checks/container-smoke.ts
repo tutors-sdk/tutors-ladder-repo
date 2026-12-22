@@ -1,7 +1,7 @@
 /**
  * Container smoke test (runway tiers J and K against the built artefact).
  *
- *   pnpm check:container --image tutors/reader:local
+ *   pnpm check:container --image quay.io/tutors-sdk/tutors-reader:local
  *   pnpm check:container --image tutors-fixture --env FIXTURE_FAULT=readonly --expect-fail
  *
  * Runs the image the way OpenShift's restricted SCC would — an arbitrary
@@ -17,7 +17,7 @@
  *   - two identical requests answer identical headers, Date and x-request-id aside
  *   - /version answers the documented shape, on the system clock
  *   - the commit, build date and release version it reports appear nowhere else (headers, pages, error page,
- *     scripts, /_app/version.json), the release version only in the marked footer (scripts/checks/build-identity.ts)
+ *     scripts, /_app/version.json), the release version only in the marked footer (tools/scripts/checks/build-identity.ts)
  *
  * With `--app <name>` it also checks tier M against the image: the response
  * header contract (tests/security/header-contract.json), no 5xx on the probed
@@ -41,6 +41,7 @@ import { buildIdentityFindings } from "./build-identity.ts";
 import { REPO_ROOT, readBaseline, readText } from "./lib/repo.ts";
 import { describeRatchet, ratchet } from "./lib/ratchet.ts";
 import { cookieFindings, headerFindings, loadHeaderContract, parseInventory } from "./security.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 interface Options {
   image: string;
@@ -69,7 +70,7 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
-const docker = (args: string[]) => execFileSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const docker = (args: string[]) => execFileSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own docker
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function fetchWithTimeout(url: string, init: Parameters<typeof fetch>[1] = {}, timeoutMs = 3000): Promise<Response> {
@@ -144,7 +145,7 @@ async function run(options: Options): Promise<string[]> {
     if (metrics.status !== 200) {
       findings.push(`metrics: GET /metrics returned ${metrics.status}`);
     } else {
-      const alerts = readText(join(REPO_ROOT, "observability/grafana/provisioning/alerting/alerts.yml"));
+      const alerts = readText(join(REPO_ROOT, "operate/observability/grafana/provisioning/alerting/alerts.yml"));
       const exposition = await metrics.text();
       findings.push(...alertParityFindings(alerts, exposition).map((f) => `metrics: ${f}`));
       findings.push(...metricsContractFindings(exposition).map((f) => `metrics: ${f}`));
@@ -157,7 +158,7 @@ async function run(options: Options): Promise<string[]> {
 
     // Give the logger a moment to flush the completion line.
     await sleep(500);
-    const logs = spawnSync("docker", ["logs", name], { encoding: "utf8" });
+    const logs = spawnSync("docker", ["logs", name], { encoding: "utf8" }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own docker
     const { lines, findings: parseFindings } = parseLogStream(`${logs.stdout}\n${logs.stderr}`);
     findings.push(...parseFindings.map((f) => `logs: ${f}`));
     findings.push(...logSchemaFindings(lines).map((f) => `logs: ${f}`));
@@ -173,9 +174,9 @@ async function run(options: Options): Promise<string[]> {
   } finally {
     if (findings.length > 0 || options.keep) {
       process.stdout.write("--- container logs ---\n");
-      process.stdout.write(spawnSync("docker", ["logs", "--tail", "50", name], { encoding: "utf8" }).stdout + "\n");
+      process.stdout.write(spawnSync("docker", ["logs", "--tail", "50", name], { encoding: "utf8" }).stdout + "\n"); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own docker
     }
-    if (!options.keep) spawnSync("docker", ["rm", "--force", name], { stdio: "ignore" });
+    if (!options.keep) spawnSync("docker", ["rm", "--force", name], { stdio: "ignore" }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own docker
   }
 }
 
@@ -194,7 +195,7 @@ async function determinismFindings(base: string): Promise<string[]> {
     const [first, second] = [await fetchWithTimeout(`${base}${path}`, {}, 15_000), await fetchWithTimeout(`${base}${path}`, {}, 15_000)];
     await Promise.all([first.arrayBuffer(), second.arrayBuffer()]);
     const names = new Set([...first.headers.keys(), ...second.headers.keys()]);
-    for (const name of [...names].filter((n) => !VOLATILE_HEADERS.has(n)).sort()) {
+    for (const name of [...names].filter((n) => !VOLATILE_HEADERS.has(n)).sort(byCodeUnit)) {
       if (first.headers.get(name) !== second.headers.get(name)) {
         findings.push(`determinism: GET ${path}: header ${name} differs between two identical requests (${first.headers.get(name)} / ${second.headers.get(name)})`);
       }
@@ -206,7 +207,7 @@ async function determinismFindings(base: string): Promise<string[]> {
     findings.push(`version: GET /version returned ${version.status}`);
   } else {
     const body = (await version.json()) as Record<string, unknown>;
-    const keys = Object.keys(body).sort();
+    const keys = Object.keys(body).sort(byCodeUnit);
     if (keys.join() !== VERSION_KEYS.join()) findings.push(`version: GET /version keys are [${keys}], expected [${VERSION_KEYS}]`);
     if (Object.values(body).some((value) => typeof value !== "string" || value === "")) findings.push("version: GET /version has a non-string or empty field");
     if (body.clock !== "system") findings.push(`version: clock is "${body.clock}"; an image started without HARNESS_NOW must run on the system clock`);
@@ -242,7 +243,7 @@ async function securityFindings(app: string, base: string): Promise<string[]> {
   const inventory = parseInventory(readText(join(REPO_ROOT, "tests/security/mutating-routes.txt")));
   for (const entry of inventory.filter((e) => e.key.startsWith(`${app} `))) {
     const [, method, route] = entry.key.split(" ");
-    const path = route.replace(/\[[^\]]+\]/g, "runway");
+    const path = route.replace(/\[[^\]]*\]?/g, (part) => (part.length > 2 && part.endsWith("]") ? "runway" : part));
     // SvelteKit refuses cross-site form submissions before any hook or handler runs.
     const response = await fetchWithTimeout(
       `${base}${path}`,

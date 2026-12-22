@@ -8,7 +8,7 @@
  * The commit and build date of an image are answered by `GET /version` and by
  * nothing else, so a release comparison masks exactly one route instead of
  * chasing the sha through HTML, headers and bundles. This check starts each
- * built server (`apps/<app>/build`, no Docker) with a sentinel commit and build
+ * built server (`src/apps/<app>/build`, no Docker) with a sentinel commit and build
  * date, then looks for them, and for the release version, everywhere else it
  * can practically reach:
  *

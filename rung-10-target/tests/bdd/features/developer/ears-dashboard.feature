@@ -4,7 +4,7 @@ Feature: EARS dashboard
   I want one page that shows every requirement, the format it is written in and what proves it
   So that I can read the Rules that exist and write a new one the way the audit expects
 
-  The page is built by scripts/ears-dashboard.ts (pnpm ears:dashboard) from the EARS audit's own
+  The page is built by tools/scripts/ears-dashboard.ts (pnpm ears:dashboard) from the EARS audit's own
   parser and checks, so it says what CI says. CI attaches it to every run of the EARS audit job.
   The scenarios build it from a small repository written by the steps: a student feature with
   Rule 0001 (event-driven, bound by a steps file) and Rule 0002 (ubiquitous), and a @ui feature

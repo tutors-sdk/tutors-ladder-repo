@@ -5,7 +5,7 @@ import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
 import { LO_TYPES, SENTIMENTS } from "@tutors/tutors-types";
 import { COURSE_SENTIMENT_IDS, loCompositeTypes, simpleTypes } from "@tutors/tutors-model-lib";
-import { REPO_ROOT } from "../../../../scripts/checks/lib/repo.ts";
+import { REPO_ROOT } from "../../../../tools/scripts/checks/lib/repo.ts";
 
 const feature = await loadFeature("tests/bdd/features/developer/shared-types.feature");
 

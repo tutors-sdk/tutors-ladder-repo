@@ -1,5 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -9,15 +8,6 @@ import { createSvelteKitOptions } from './svelte.js';
 // Workspace packages ship uncompiled .ts/.svelte source, so Vite has to bundle
 // them into the server build rather than leave them as external imports.
 const NO_EXTERNAL = [/^@tutors\//];
-
-function findWorkspaceRoot(startDir) {
-  let dir = startDir;
-  while (dir !== dirname(dir)) {
-    if (existsSync(resolve(dir, 'pnpm-workspace.yaml'))) return dir;
-    dir = dirname(dir);
-  }
-  throw new Error(`Could not find pnpm-workspace.yaml above ${startDir}`);
-}
 
 /**
  * The Vite config every Tutors app shares: the repo-root .env, APP_VERSION from
@@ -31,22 +21,16 @@ function findWorkspaceRoot(startDir) {
  */
 export function createViteConfig(appUrl, overrides = {}, svelteOptions = {}) {
   const file = fileURLToPath(new URL('package.json', appUrl));
-  const workspaceRoot = findWorkspaceRoot(dirname(file));
   const pkg = JSON.parse(readFileSync(file, 'utf8'));
 
   return defineConfig(
     mergeConfig(
       {
-        // Apps are nested at different depths in the concern-first rung. Find the
-        // workspace root instead of assuming the mono repo's `apps/<app>` layout.
-        envDir: workspaceRoot,
+        envDir: '../../../',
         define: {
           APP_VERSION: JSON.stringify(pkg.version)
         },
-        plugins: [
-          tailwindcss(),
-          sveltekit(createSvelteKitOptions({ env: svelteOptions.env ?? { dir: workspaceRoot }, ...svelteOptions }))
-        ],
+        plugins: [tailwindcss(), sveltekit(createSvelteKitOptions(svelteOptions))],
         ssr: {
           noExternal: NO_EXTERNAL,
           // jsdom reads files relative to its CommonJS module; preserve its Node package and assets.

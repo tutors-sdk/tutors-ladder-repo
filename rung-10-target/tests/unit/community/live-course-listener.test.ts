@@ -33,7 +33,7 @@ vi.mock("../../../src/services/community/src/utils/supabase-client.ts", () => ({
   getTutorsConnectRecentLosByCourseId: (courseId: string, since: string) => (seam.reads.push(`${courseId} ${since}`), [])
 }));
 
-vi.mock("../../../src/services/community/src/services/community/realtime.ts", () => ({
+vi.mock("../../../src/services/community/src/services/realtime.ts", () => ({
   realtime: {
     subscribe(topic: string, handlers: { events: string[]; onMessage: OnMessage }, options: unknown) {
       seam.subscribed.push({ topic, events: handlers.events, onMessage: handlers.onMessage, options });

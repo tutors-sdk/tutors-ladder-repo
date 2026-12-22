@@ -4,13 +4,14 @@
  *   pnpm check:knip           # fails on new findings or stale baseline entries
  *   pnpm check:knip --print   # print every current finding, one per line
  *
- * Configuration: knip.json. Baseline: tests/architecture/known-knip.txt.
+ * Configuration: tools/config/knip.json. Baseline: tests/architecture/known-knip.txt.
  */
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describeRatchet, ratchet } from "./lib/ratchet.ts";
 import { REPO_ROOT, readBaseline } from "./lib/repo.ts";
+import { byCodeUnit } from "../lib/order.mjs";
 
 const BASELINE = "tests/architecture/known-knip.txt";
 
@@ -46,12 +47,12 @@ export function flattenKnipReport(stdout: string): string[] {
       }
     }
   }
-  return [...lines].sort();
+  return [...lines].sort(byCodeUnit);
 }
 
 function main() {
   const knip = join(REPO_ROOT, "node_modules/knip/bin/knip.js");
-  const result = spawnSync(process.execPath, [knip, "--no-progress", "--reporter", "json", "--no-exit-code"], {
+  const result = spawnSync(process.execPath, [knip, "--config", "tools/config/knip.json", "--no-progress", "--reporter", "json", "--no-exit-code"], {
     cwd: REPO_ROOT,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024

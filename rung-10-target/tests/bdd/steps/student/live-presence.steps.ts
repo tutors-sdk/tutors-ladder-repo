@@ -15,7 +15,7 @@ import { recorder, settle } from "../../support/supabase-recorder.ts";
 import type { Course } from "../../../../src/course/model/src/tutors.ts";
 import { presenceService } from "../../../../src/services/community/src/services/presence.svelte.ts";
 import type { LoRecord } from "../../../../src/services/community/src/types.svelte.ts";
-import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/identity/connect.svelte.ts";
+import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/connect.svelte.ts";
 
 const feature = await loadFeature("tests/bdd/features/student/live-presence.feature");
 

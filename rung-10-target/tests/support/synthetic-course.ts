@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseCourse } from "../../src/course/generator/src/tutors.ts";
 import type { TutorsJsonCourse, TutorsJsonLo, TutorsJsonStep } from "../../src/course/types/src/tutors-json.ts";
-import { REPO_ROOT } from "../../scripts/checks/lib/repo.ts";
+import { REPO_ROOT } from "../../tools/scripts/checks/lib/repo.ts";
 
 /** The committed synthetic corpus course: every learning-object kind the generator knows. */
 export const SYNTHETIC_COURSE = join(REPO_ROOT, "tests/generator/corpus/synthetic-course");

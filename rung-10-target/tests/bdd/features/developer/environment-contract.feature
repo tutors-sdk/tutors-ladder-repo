@@ -106,7 +106,7 @@ Feature: Environment contract
       Then it fails naming "the catalogue app" and "PRIVATE_TUTORS_ADMINS"
 
   @rule-0688 @ears-unwanted
-  Rule: If a variable in the environment contract has no line in .env.example or deploy/staging/.env.example, then tutors shall fail the environment check naming the file and the variable.
+  Rule: If a variable in the environment contract has no line in .env.example or operate/deploy/staging/.env.example, then tutors shall fail the environment check naming the file and the variable.
 
     Scenario: The repository's example files list every variable
       When the environment check reads the repository's example env files

@@ -4,8 +4,8 @@ Feature: Vendor portability ratchet
   I want every tie to a vendor in product code counted in a list that only shrinks
   So that each migration step shows as deleted lines and a new tie fails CI instead of creeping back in
 
-  scripts/checks/portability.ts (pnpm check:portability) counts netlify.app and tutors.dev literals,
-  @supabase/supabase-js imports, PUBLIC_SUPABASE_ references, adapter-auto imports, apps/*/netlify.toml
+  tools/scripts/checks/portability.ts (pnpm check:portability) counts netlify.app and tutors.dev literals,
+  @supabase/supabase-js imports, PUBLIC_SUPABASE_ references, adapter-auto imports, src/apps/*/netlify.toml
   files and adapter-netlify dependencies in the src folders of every app and every workspace package, however deep. Tests, fixtures and
   comment lines are not product code. The baseline is tests/architecture/known-portability.txt (issue #345).
   This is the static half of P08 (no request to a supabase.co or netlify.app host); the release harness's

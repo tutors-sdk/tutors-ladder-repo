@@ -11,7 +11,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CONFIG="$REPO_ROOT/stryker.config.json"
+CONFIG="$REPO_ROOT/tools/config/stryker.config.json"
 MODULE="${2:-}"
 CONCURRENCY="${STRYKER_CONCURRENCY:-4}"
 

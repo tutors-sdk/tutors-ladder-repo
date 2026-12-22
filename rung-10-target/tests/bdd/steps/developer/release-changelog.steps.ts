@@ -5,10 +5,10 @@ import { dirname, join, resolve } from "node:path";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import yaml from "js-yaml";
 import { afterAll, expect, vi } from "vitest";
-import { buildChangelog, renderEntry, renderMarkdown, type Entry, type ReleaseChangelog } from "../../../../scripts/release-changelog.ts";
-import { rulesJsonAtRef, type RulesJson } from "../../../../scripts/release-rules.ts";
-import { gitIn } from "../../../../scripts/checks/lib/rules-index.ts";
-import { REPO_ROOT, readText } from "../../../../scripts/checks/lib/repo.ts";
+import { buildChangelog, renderEntry, renderMarkdown, type Entry, type ReleaseChangelog } from "../../../../tools/scripts/release-changelog.ts";
+import { rulesJsonAtRef, type RulesJson } from "../../../../tools/scripts/release-rules.ts";
+import { gitIn } from "../../../../tools/scripts/checks/lib/rules-index.ts";
+import { REPO_ROOT, readText } from "../../../../tools/scripts/checks/lib/repo.ts";
 
 // Building the history shells out to git; under a full parallel run that alone can pass the 5s default.
 vi.setConfig({ testTimeout: 30_000 });
@@ -22,7 +22,7 @@ const rule = (id: string, title: string, then: string) =>
 /** The history the feature's description tells, in a throwaway repository. Built once. */
 function exampleHistory(): string {
   const dir = mkdtempSync(join(tmpdir(), "release-changelog-"));
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim(); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
   const write = (path: string, text: string) => {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);

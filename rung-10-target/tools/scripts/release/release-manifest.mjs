@@ -3,11 +3,12 @@
 // its url and checks its SHA-256, and pins the tutors npm package (the generator, tutors-lite and every other command)
 // and the Node the release was made with. Schema 2 (issue #640): schema 1 named JSR packages and Deno.
 //
-//   node scripts/release/release-manifest.mjs write <sums folder> <assets file> <out file> <tag> <commit> <repository>
+//   node tools/scripts/release/release-manifest.mjs write <sums folder> <assets file> <out file> <tag> <commit> <repository>
 //       reads every *.SHA256SUMS in <sums folder> and the release's asset names (one per line) from <assets file>,
 //       and writes the manifest to <out file>; exit 1, naming each part, when a sum and the release disagree
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { byCodeUnit } from "../lib/order.mjs";
 
 export const SUMS_SUFFIX = ".SHA256SUMS";
 
@@ -20,9 +21,11 @@ export function parseSums(text) {
     .split("\n")
     .filter((line) => line.trim() !== "")
     .map((line) => {
-      const match = /^([0-9a-f]{64})\s+\*?(.+)$/.exec(line.trim());
+      const match = /^([0-9a-f]{64})\s+(\S.*|[^\S\n\r\u2028\u2029])$/.exec(line.trim());
       if (!match) throw new Error(`not a sha256sum line: ${line}`);
-      return { sha256: match[1], asset: match[2] };
+      // sha256sum marks a binary-mode file with a `*` before its name; a lone `*` is the name.
+      const asset = match[2].length > 1 && match[2].startsWith("*") ? match[2].slice(1) : match[2];
+      return { sha256: match[1], asset };
     });
 }
 
@@ -39,7 +42,7 @@ export function releaseManifest({ tag, commit, repository, program, node, sums, 
   const problems = [];
   const seen = new Map();
   const parts = [];
-  for (const sumsFile of Object.keys(sums).sort()) {
+  for (const sumsFile of Object.keys(sums).sort(byCodeUnit)) {
     if (!assets.includes(sumsFile)) problems.push(`${sumsFile}: not attached to ${tag}`);
     for (const { sha256, asset } of parseSums(sums[sumsFile])) {
       if (seen.has(asset)) {

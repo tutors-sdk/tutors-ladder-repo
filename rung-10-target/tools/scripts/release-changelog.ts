@@ -13,8 +13,8 @@
  * from a pull request, because nobody reviewed it.
  *
  * The section comes from the paths a pull request changed (src/apps/reader is the Reader,
- * src/course, src/ui, src/services and src/platform the shared packages, deploy and .github Infrastructure, tests, scripts and
- * guides Development), and the heading from its Conventional Commits type: feat is a
+ * the Node packages the Shared Packages, operate and .github Infrastructure, tests, tools and
+ * docs Development; a path from before the move is read in the layout after it), and the heading from its Conventional Commits type: feat is a
  * Feature, fix and perf a Fix, `!` or "BREAKING CHANGE" a Breaking Change, anything else
  * a Chore. A trailing parenthesis of harness artefacts in the title, `(axe, dom)`, is
  * kept as the entry's hints (CONTRIBUTING.md#changelog-entries).
@@ -26,7 +26,7 @@
  * pull requests into rules.json, where the release harness scorecard reads them.
  *
  * The output is a draft for the release author, not CHANGELOG.md itself: CHANGELOG.md
- * stays curated by hand (guides/Release-Strategy.md#changelog-discipline). It is a
+ * stays curated by hand (docs/guides/Release-Strategy.md#changelog-discipline). It is a
  * function of the two refs and nothing else, so the same refs give the same bytes.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -34,6 +34,8 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ARTEFACTS } from "./checks/release-claims.ts";
 import { FEATURES_PATH, diffRules, gitIn, rulesAtRef, type GitRunner, type IndexedRule } from "./checks/lib/rules-index.ts";
+import { currentPath } from "./lib/layout.mjs";
+import { byCodeUnit } from "./lib/order.mjs";
 
 export const CHANGELOG_JSON_VERSION = 1;
 
@@ -45,18 +47,21 @@ export type Kind = (typeof KINDS)[number];
 
 /** First match wins, so a more specific prefix comes first. Paths no prefix matches are Development. */
 const SECTION_BY_PATH: readonly [RegExp, Section][] = [
-  [/^apps\/reader\//, "Reader"],
-  [/^apps\/live\//, "Live"],
-  [/^apps\/catalogue\//, "Catalogue"],
-  [/^apps\/time\//, "Time"],
-  // The Svelte packages ship inside the apps, and almost all of them inside the reader.
-  [/^packages\/svelte\//, "Reader"],
-  [/^packages\/jsr\//, "Shared Packages"],
-  [/^(deploy|observability|supabase|etc)\/|^Dockerfile$|^compose\.yaml$|^\.github\/workflows\/(image-build|deploy|release-dispatch|release-harness-report)\.yml$/, "Infrastructure"]
+  [/^src\/apps\/reader\//, "Reader"],
+  [/^src\/apps\/live\//, "Live"],
+  [/^src\/apps\/catalogue\//, "Catalogue"],
+  [/^src\/apps\/time\//, "Time"],
+  // The Svelte packages (packages/svelte before the move) ship inside the apps, and almost all of them inside the reader.
+  [/^src\/(course\/quiz\/|ui\/|services\/(course|data|identity)\/|services\/community\/(?!realtime\/)|platform\/(?!identity\/))/, "Reader"],
+  // The Node packages (packages/jsr): the generators and the tutors program, and the libraries they share.
+  [/^src\/(course\/|apps\/cli\/(?!npm\/)|services\/time\/|services\/community\/realtime\/|platform\/identity\/)/, "Shared Packages"],
+  [/^(operate\/(deploy|observability|supabase)|reports\/api)\/|^Dockerfile$|^compose\.yaml$|^\.github\/workflows\/(image-build|deploy|release-dispatch|release-harness-report)\.yml$/, "Infrastructure"]
 ];
 
+/** The section of a path; one from before the move (apps/reader/..., packages/jsr/...) counts where it went. */
 export function sectionOf(path: string): Section {
-  return SECTION_BY_PATH.find(([pattern]) => pattern.test(path))?.[1] ?? "Development";
+  const current = currentPath(path);
+  return SECTION_BY_PATH.find(([pattern]) => pattern.test(current))?.[1] ?? "Development";
 }
 
 export interface RuleRef {
@@ -91,7 +96,11 @@ export interface ReleaseChangelog {
 const MERGE = /^Merge pull request #(\d+) from (\S+)/;
 const SQUASH = /\(#(\d+)\)\s*$/;
 const CONVENTIONAL = /^(\w+)(?:\(([^)]*)\))?(!)?:\s*/;
-const HINTS = /\s*\(([a-z-]+(?:\s*,\s*[a-z-]+)*)\)\s*$/;
+const HINTS = /(?<!\s)\s*\(([a-z-]+(?:\s*,\s*[a-z-]+)*)\)\s*$/;
+/** The branch release-please keeps the release pull request on (docs/RELEASES.md). */
+const RELEASE_PLEASE_BRANCH = /(^|\/)release-please--/;
+/** release-please's commits on that branch and the squash of its pull request: `chore(release): 18.1.0`, `chore(release): stamp CHANGELOG.md for v18.1.0`. */
+const RELEASE_COMMIT = /^chore\(release\): (v?\d+\.\d+\.\d+\b|stamp CHANGELOG\.md for v?\d+\.\d+\.\d+)/;
 
 export interface Commit {
   sha: string;
@@ -99,16 +108,22 @@ export interface Commit {
   body: string;
 }
 
-/** The pull request number, its title and whether it is a release branch coming back, from a first-parent commit. */
+/**
+ * The pull request number, its title and whether it is release bookkeeping, from a first-parent commit: a release branch
+ * coming back, or the release pull request release-please keeps (its merge, its squash, or a commit of its branch).
+ */
 export function pullRequestOf(commit: Commit): { pr: number | null; title: string; release: boolean } {
   const merge = MERGE.exec(commit.subject);
   if (merge) {
     const title = commit.body.split(/\r?\n/).find((line) => line.trim() !== "")?.trim() ?? titleFromBranch(merge[2]!);
-    return { pr: Number(merge[1]), title, release: /(^|\/)release\//.test(merge[2]!) };
+    return { pr: Number(merge[1]), title, release: /(^|\/)release\//.test(merge[2]!) || RELEASE_PLEASE_BRANCH.test(merge[2]!) };
   }
   const squash = SQUASH.exec(commit.subject);
-  if (squash) return { pr: Number(squash[1]), title: commit.subject.replace(SQUASH, "").trim(), release: false };
-  return { pr: null, title: commit.subject.trim(), release: false };
+  if (squash) {
+    const title = commit.subject.replace(SQUASH, "").trim();
+    return { pr: Number(squash[1]), title, release: RELEASE_COMMIT.test(title) };
+  }
+  return { pr: null, title: commit.subject.trim(), release: RELEASE_COMMIT.test(commit.subject.trim()) };
 }
 
 const BRANCH_TYPES: Record<string, string> = { feat: "feat", feature: "feat", fix: "fix", bugfix: "fix", hotfix: "fix", perf: "perf" };
@@ -159,7 +174,8 @@ export function sectionsOf(paths: string[]): Section[] {
   const touched = SECTIONS.filter((section) => files.has(section));
   if (touched.length === 0) return ["Development"];
   const product = touched.filter((section) => section !== "Development");
-  const primary = (product.length > 0 ? product : touched).reduce((best, section) => (files.get(section)! > files.get(best)! ? section : best));
+  const candidates = product.length > 0 ? product : touched;
+  const primary = candidates.reduce((best, section) => (files.get(section)! > files.get(best)! ? section : best), candidates[0]);
   return [primary, ...touched.filter((section) => section !== primary)];
 }
 
@@ -223,10 +239,10 @@ export function buildChangelog(from: string, to: string, git: GitRunner = gitIn(
 
 /** Code-unit order, as release:rules sorts: an object lists integer-like keys first whatever order they were added in, so sort once here for the Markdown. */
 function sortedById<T>(record: Record<string, T>): Record<string, T> {
-  return Object.fromEntries(Object.keys(record).sort().map((id) => [id, record[id]!]));
+  return Object.fromEntries(Object.keys(record).sort(byCodeUnit).map((id) => [id, record[id]!]));
 }
 
-const ruleIds = (entry: Entry): string[] => [...entry.rules.added, ...entry.rules.changed].map((rule) => rule.id).sort();
+const ruleIds = (entry: Entry): string[] => [...entry.rules.added, ...entry.rules.changed].map((rule) => rule.id).sort(byCodeUnit);
 
 /** "0019, 0020, 0021, 0031" as "0019-0021, 0031": a pull request can add forty Rules. */
 export function ruleRanges(ids: string[]): string {

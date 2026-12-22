@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TUTORS_JSON_SCHEMA, type TutorsJsonLo } from "../../../src/course/types/src/tutors-json.ts";
-import { tutorsJsonErrors } from "../../../scripts/checks/lib/tutors-json.ts";
-import { schemaText } from "../../../scripts/generate-tutors-json-schema.ts";
-import { REPO_ROOT } from "../../../scripts/checks/lib/repo.ts";
+import { tutorsJsonErrors } from "../../../tools/scripts/checks/lib/tutors-json.ts";
+import { schemaText } from "../../../tools/scripts/generate-tutors-json-schema.ts";
+import { REPO_ROOT } from "../../../tools/scripts/checks/lib/repo.ts";
 import { descendants, syntheticTutorsJson } from "../../support/synthetic-course.ts";
 
 /**

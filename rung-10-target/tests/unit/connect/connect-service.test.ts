@@ -28,11 +28,11 @@ vi.mock("../../../src/platform/runes/src/index.svelte.ts", () => {
 });
 vi.mock("../../../src/platform/rbac/src/index.ts", () => ({ rbacService: {} }));
 
-type ConnectService = typeof import("../../../src/services/identity/connect/src/services/identity/connect.svelte.ts").tutorsConnectService;
+type ConnectService = typeof import("../../../src/services/identity/connect/src/services/connect.svelte.ts").tutorsConnectService;
 const loadService = async (anonMode = "FALSE"): Promise<ConnectService> => {
   seams.anonMode = anonMode;
   vi.resetModules();
-  return (await import("../../../src/services/identity/connect/src/services/identity/connect.svelte.ts")).tutorsConnectService;
+  return (await import("../../../src/services/identity/connect/src/services/connect.svelte.ts")).tutorsConnectService;
 };
 
 /**

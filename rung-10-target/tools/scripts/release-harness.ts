@@ -14,7 +14,7 @@
  *
  * Where each value comes from (the workflow reads the same things through `gh api`):
  *
- *   production    images[0].newTag of deploy/k8s/overlays/reader/kustomization.yaml on main
+ *   production    images[0].newTag of operate/deploy/k8s/overlays/reader/kustomization.yaml on main
  *                 (origin/main, else main; --main-ref names another ref). Never the release
  *                 branch: there the overlay already names the candidate.
  *   migrations_a  v<production> when that tag exists, else release/<production> when that branch does
@@ -43,6 +43,7 @@ import { parseArgs } from "node:util";
 import yaml from "js-yaml";
 import { validateClaimsText } from "./checks/release-claims.ts";
 import { REPO_ROOT } from "./checks/lib/repo.ts";
+import { pathIn } from "./lib/layout.mjs";
 
 /** Apps whose overlays pin an image; the harness stacks these four (the `time` app since contract 1.3.0). */
 export const APPS = ["reader", "catalogue", "live", "time"] as const;
@@ -52,7 +53,7 @@ type App = (typeof APPS)[number];
 export const VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$/;
 const RELEASE_VERSION = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
-const OVERLAY = (app: string): string => `deploy/k8s/overlays/${app}/kustomization.yaml`;
+const OVERLAY = (app: string): string => `operate/deploy/k8s/overlays/${app}/kustomization.yaml`;
 const CLAIMS_FILE = "release/claims.yaml";
 /**
  * Journey repetitions per side. Three can never reach alpha 0.05 on timing (four is the least that can), so the
@@ -94,7 +95,7 @@ export class UsageError extends Error {}
 /** stdout of `git <args>` in `repo`, trimmed; undefined when git exits non-zero. */
 export function git(repo: string, args: string[]): string | undefined {
   try {
-    return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024 }).trim();
+    return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024 }).trim(); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
   } catch {
     return undefined;
   }
@@ -107,7 +108,7 @@ function refExists(repo: string, ref: string): boolean {
 /** File content at a ref, exactly as committed; undefined when the ref or the file is missing. */
 function showFile(repo: string, ref: string, path: string): string | undefined {
   try {
-    return execFileSync("git", ["show", `${ref}:${path}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024 });
+    return execFileSync("git", ["show", `${ref}:${path}`], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 16 * 1024 * 1024 }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
   } catch {
     return undefined;
   }
@@ -138,7 +139,8 @@ export interface OverlayPin {
 
 /** `images[0].newTag` and `images[0].digest` of one app's overlay at a ref. Undefined fields are absent, not errors. */
 export function readOverlayPin(repo: string, ref: string, app: string): OverlayPin | undefined {
-  const text = showFile(repo, ref, OVERLAY(app));
+  // main may still be in the layout from before the move to operate/ (deploy/k8s/overlays/...).
+  const text = showFile(repo, ref, OVERLAY(app)) ?? showFile(repo, ref, pathIn("packages", OVERLAY(app)));
   if (text === undefined) return undefined;
   let doc: unknown;
   try {
@@ -419,7 +421,7 @@ function runHarness(dir: string, invocation: HarnessInvocation): number {
   const options = { cwd: dir, stdio: "inherit" as const, env: { ...process.env, ...invocation.env } };
   const result = windows
     ? spawnSync(["pnpm", ...invocation.argv.map(quote)].join(" "), { ...options, shell: true })
-    : spawnSync("pnpm", invocation.argv, options);
+    : spawnSync("pnpm", invocation.argv, options); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own pnpm
   if (result.error) throw new ReleaseHarnessError(`Could not start pnpm in ${dir}: ${result.error.message}`);
   return result.status ?? 1;
 }

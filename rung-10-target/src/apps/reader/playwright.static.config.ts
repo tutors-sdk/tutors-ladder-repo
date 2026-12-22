@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 // a plain file server, as Tutors Studio serves them. Build first:
 //   SVELTEKIT_ADAPTER=static PUBLIC_ANON_MODE=TRUE pnpm --filter tutors-reader... build
 // then: pnpm test:e2e:static-reader
-const repo = fileURLToPath(new URL("../..", import.meta.url));
+const repo = fileURLToPath(new URL("../../..", import.meta.url));
 export const READER_PORT = 5190;
 export const COURSE_PORT = 8190;
 

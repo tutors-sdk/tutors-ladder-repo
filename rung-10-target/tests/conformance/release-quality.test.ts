@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { REPO_ROOT } from "../../scripts/checks/lib/repo.ts";
-import { moduleScores, moduleStatuses, type MutationReport } from "../../scripts/checks/mutation-floors.ts";
-import { jobResults, nightResult, packageOf, qualityRecord, type QualityInput, type QualityRecord } from "../../scripts/checks/release-quality.ts";
+import { REPO_ROOT } from "../../tools/scripts/checks/lib/repo.ts";
+import { moduleScores, moduleStatuses, type MutationReport } from "../../tools/scripts/checks/mutation-floors.ts";
+import { jobResults, nightResult, packageOf, qualityRecord, type QualityInput, type QualityRecord } from "../../tools/scripts/checks/release-quality.ts";
 
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const mutants = (killed: number, survived: number, other: string[] = []) => ({
@@ -104,7 +104,7 @@ describe("qualityRecord", () => {
     const record = qualityRecord(
       input({
         report: { files: { "src/ui/accessibility/src/a.ts": mutants(1, 0), "src/course/model/src/tutors.ts": mutants(1, 0) } },
-        diff: () => ["packages/jsr/modelling/x.ts", "src/ui/accessibility/src/a.ts"]
+        diff: () => ["src/course/modelling/x.ts", "src/ui/accessibility/src/a.ts"]
       })
     );
     expect(record.packages!.map((p) => [p.path, p.changed])).toEqual(
@@ -147,7 +147,7 @@ describe("pnpm release:quality", () => {
     writeFileSync(report, JSON.stringify({ files: { "src/course/model/src/tutors.ts": mutants(4, 1) } }));
     const out = join(dir, "quality.json");
     const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
-    execFileSync("pnpm", ["exec", "tsx", "scripts/checks/release-quality.ts", "--report", report, "--since", "HEAD", "--jobs", '{"load":{"result":"failure"}}', "--out", out], {
+    execFileSync("pnpm", ["exec", "tsx", "tools/scripts/checks/release-quality.ts", "--report", report, "--since", "HEAD", "--jobs", '{"load":{"result":"failure"}}', "--out", out], {
       cwd: REPO_ROOT,
       stdio: "pipe"
     });
@@ -163,7 +163,7 @@ describe("pnpm release:quality", () => {
   it("writes no packages when the report is absent", () => {
     dir = mkdtempSync(join(tmpdir(), "quality-"));
     const out = join(dir, "quality.json");
-    execFileSync("pnpm", ["exec", "tsx", "scripts/checks/release-quality.ts", "--report", join(dir, "absent.json"), "--since", "HEAD", "--out", out], {
+    execFileSync("pnpm", ["exec", "tsx", "tools/scripts/checks/release-quality.ts", "--report", join(dir, "absent.json"), "--since", "HEAD", "--out", out], {
       cwd: REPO_ROOT,
       stdio: "pipe"
     });

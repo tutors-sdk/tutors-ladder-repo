@@ -21,7 +21,7 @@ beforeEach(() => vi.clearAllMocks());
 
 describe.each(["reader", "catalogue", "live", "time"])("%s error hooks", (app) => {
   it.each(["server", "client"])("%s preserves expected errors and reports unknown failures", async (side) => {
-    const { handleError } = await import(`../../../apps/${app}/src/hooks.${side}.ts`);
+    const { handleError } = await import(`../../../src/apps/${app}/src/hooks.${side}.ts`);
     for (const kind of side === "server" ? ["app", "framework", "validation"] : ["app", "framework"]) {
       expect(await handleError({ kind, error: { status: 404, message: "Course not found" }, event: {} })).toBeUndefined();
     }

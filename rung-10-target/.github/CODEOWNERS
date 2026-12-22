@@ -7,13 +7,10 @@
 /src/apps/live/ @tutors-sdk/maintainers
 /src/apps/time/ @tutors-sdk/maintainers
 
-# Course packages
+# Packages, by area
+/src/apps/cli/ @tutors-sdk/maintainers
 /src/course/ @tutors-sdk/maintainers
-
-# UI packages
 /src/ui/ @tutors-sdk/maintainers
-
-# Services and platform
 /src/services/ @tutors-sdk/maintainers
 /src/platform/ @tutors-sdk/maintainers
 
@@ -30,4 +27,4 @@
 /release/SOP.md @tutors-sdk/maintainers
 
 # Security-sensitive files
-SECURITY.md @tutors-sdk/maintainers
+.github/SECURITY.md @tutors-sdk/maintainers

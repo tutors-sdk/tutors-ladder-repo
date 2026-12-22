@@ -2,7 +2,7 @@
 // Rule 0778: the one `tutors` program (src/apps/cli) as a single executable, made with Node's
 // single executable applications (`node --build-sea`) rather than `deno compile`.
 //
-//   node scripts/release/tutors-program.mjs <out-dir> [--target <target>] [--node <node binary> | --official-node]
+//   node tools/scripts/release/tutors-program.mjs <out-dir> [--target <target>] [--node <node binary> | --official-node]
 //
 // <target> is a key of src/apps/cli/targets.json and names the file; it defaults to the platform this
 // runs on. The program is built into <node binary>, by default the Node running this script. --official-node
@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { confinedPath } from "../lib/confine.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const TARGETS = JSON.parse(readFileSync(join(ROOT, "src/apps/cli/targets.json"), "utf8"));
@@ -61,7 +62,7 @@ export async function officialNode(target, version = readFileSync(join(ROOT, ".n
   else {
     writeFileSync(join(dir, "node.tar.gz"), bytes);
     const member = `${file.replace(/\.tar\.gz$/, "")}/bin/node`;
-    writeFileSync(node, execFileSync("tar", ["-xzOf", join(dir, "node.tar.gz"), member], { maxBuffer: 512 * 1024 * 1024 }));
+    writeFileSync(node, execFileSync("tar", ["-xzOf", join(dir, "node.tar.gz"), member], { maxBuffer: 512 * 1024 * 1024 })); // NOSONAR javascript:S4036 repo tooling runs the developer's or CI runner's own tar
   }
   chmodSync(node, 0o755);
   return node;
@@ -95,10 +96,10 @@ export async function buildProgram(outDir, { target = hostTarget(), node = proce
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { target: { type: "string" }, node: { type: "string" }, "official-node": { type: "boolean" } } });
   if (positionals.length !== 1) {
-    process.stderr.write("usage: node scripts/release/tutors-program.mjs <out-dir> [--target <target>] [--node <node binary> | --official-node]\n");
+    process.stderr.write("usage: node tools/scripts/release/tutors-program.mjs <out-dir> [--target <target>] [--node <node binary> | --official-node]\n");
     process.exit(2);
   }
   const target = values.target ?? hostTarget();
   const node = values["official-node"] ? await officialNode(target) : values.node;
-  process.stdout.write(`${await buildProgram(positionals[0], { target, node })}\n`);
+  process.stdout.write(`${await buildProgram(confinedPath(positionals[0], [ROOT, tmpdir()]), { target, node })}\n`);
 }

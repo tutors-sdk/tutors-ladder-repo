@@ -16,7 +16,7 @@ import { goto } from "$app/navigation";
 import { ALL_COURSES_CHANNEL, freshBrowser, githubUser, labsOf, openLo, publishedCourse, readerServer, signIn } from "../../support/connect.ts";
 import { recorder } from "../../support/supabase-recorder.ts";
 import type { Course } from "../../../../src/course/model/src/tutors.ts";
-import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/identity/connect.svelte.ts";
+import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/connect.svelte.ts";
 import { tutorsId } from "../../../../src/platform/runes/src/index.svelte.ts";
 
 const feature = await loadFeature("tests/bdd/features/shared/authentication.feature");

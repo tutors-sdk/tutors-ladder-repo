@@ -1,7 +1,7 @@
 /**
  * Pin the deploy overlays to a published release, by digest.
  *
- *   pnpm deploy:pin 16.3.0              # resolve, verify, rewrite deploy/k8s/overlays/*
+ *   pnpm deploy:pin 16.3.0              # resolve, verify, rewrite operate/deploy/k8s/overlays/*
  *   pnpm deploy:pin 16.3.0 --dry-run    # resolve and verify, change nothing
  *
  * Run it after the vX.Y.Z tag has been pushed and image-build.yml has published
@@ -12,7 +12,7 @@
  * of the pin, the four digests): what the release harness reads as production
  * (`--baseline prod`), and what pnpm check:deploy-pins holds to the overlays.
  * Last, it moves release/claims.yaml's claims to release/claims/<version>.yaml and
- * resets the list (scripts/release-claims-archive.ts), since they now describe production.
+ * resets the list (tools/scripts/release-claims-archive.ts), since they now describe production.
  * Then open a pull request; deploy.yml verifies the same pins again and, once the
  * pull request is merged and the rollout confirmed, tells the release harness.
  *
@@ -36,7 +36,7 @@ const dryRun = args.includes("--dry-run");
 
 let commit: string;
 try {
-  commit = execFileSync("git", ["rev-parse", "--verify", "--quiet", `refs/tags/v${version}^{commit}`], { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  commit = execFileSync("git", ["rev-parse", "--verify", "--quiet", `refs/tags/v${version}^{commit}`], { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
 } catch {
   process.stderr.write(`FAIL: v${version} is not a tag in this clone, so ${DEPLOYED_FILE} cannot name its commit. Run git fetch origin --tags.\n`);
   process.exit(1);

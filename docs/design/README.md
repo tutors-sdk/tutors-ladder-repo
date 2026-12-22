@@ -17,7 +17,7 @@ Each PR is stacked on the one before it and merged in order.
 | **L7** | `rung-07-auth-and-data/`: an account, a server and a database | L6 |
 | **L8** | `rung-08-live/`: live and dynamic learning objects | L7 |
 | **L9** | `rung-09-testing-the-tests/`: assurance about the assurance | L8 |
-| **L10** | Refresh `rung-10-target/` from the restructured mono-repo | the mono-repo PR |
+| **L10** | Regenerate `rung-10-target/` from the restructured mono-repo (`main` at `5042b993`): the real tree, its own `pnpm check` passing, in the `Check` matrix | the mono-repo PR |
 
 ## Rules every rung follows
 

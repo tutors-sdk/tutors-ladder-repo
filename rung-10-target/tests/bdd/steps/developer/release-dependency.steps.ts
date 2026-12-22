@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { expect } from "vitest";
-import { releaseManifest, sumsName } from "../../../../scripts/release/release-manifest.mjs";
-import { PART } from "../../../../scripts/release/static-reader-asset.mjs";
+import { releaseManifest, sumsName } from "../../../../tools/scripts/release/release-manifest.mjs";
+import { PART } from "../../../../tools/scripts/release/static-reader-asset.mjs";
 
 const feature = await loadFeature("tests/bdd/features/developer/release-dependency.feature");
 

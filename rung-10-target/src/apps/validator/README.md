@@ -19,15 +19,15 @@ Checks run in a disposable browser worker. A new check cancels the previous requ
 Create a separate Netlify project connected to `tutors-sdk/tutors-mono-repo`; keep the existing Tutors projects unchanged.
 
 1. In Netlify, choose **Add new project → Import an existing project → GitHub**, then select the repository.
-2. Select `apps/validator` as the site/package directory. Use branch `codex/course-validator` to share it before merging; switch the production branch to `main` after the PR is merged.
-3. Under build settings use the values below. The package directory tells Netlify to load `apps/validator/netlify.toml`, while installs and builds run from the monorepo root.
+2. Select `src/apps/validator` as the site/package directory. Use branch `codex/course-validator` to share it before merging; switch the production branch to `main` after the PR is merged.
+3. Under build settings use the values below. The package directory tells Netlify to load `src/apps/validator/netlify.toml`, while installs and builds run from the monorepo root.
 
 | Setting           | Value                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
 | Base directory    | Repository root (leave empty, or `/`)                                                                         |
-| Package directory | `apps/validator`                                                                                              |
+| Package directory | `src/apps/validator`                                                                                          |
 | Build command     | `pnpm install --frozen-lockfile && pnpm check:env --app validator && pnpm --filter tutors-validator... build` |
-| Publish directory | `apps/validator/build`                                                                                        |
+| Publish directory | `src/apps/validator/build`                                                                                    |
 | Node version      | `26.13.0` (set in `netlify.toml`)                                                                             |
 | pnpm version      | `11.24.0` (root `packageManager`)                                                                             |
 
@@ -35,7 +35,7 @@ Create a separate Netlify project connected to `tutors-sdk/tutors-mono-repo`; ke
 5. Deploy and share the generated `https://<site-name>.netlify.app` URL. Test a published course, then drop a source ZIP and confirm the success/warning/error report appears.
 6. To use `validator.tutors.dev`, add it under **Domain management**, then follow Netlify's DNS instructions for that subdomain. With external DNS this is normally a CNAME named `validator` pointing at `<site-name>.netlify.app`; with Netlify DNS use its project/domain assignment. Wait for DNS verification and the HTTPS certificate, then make it the primary domain.
 
-The config includes the publish path and build command. The SvelteKit Netlify adapter generates the function and routing configuration; no manual SPA redirect is needed. The CSP allows browser requests to course hosts and the validation worker. No server-side URL proxy or file-upload endpoint is provided.
+Set the publish directory in the Netlify UI. The build command is defined in `netlify.toml`. The SvelteKit Netlify adapter generates the function and routing configuration; no manual SPA redirect is needed. The CSP allows browser requests to course hosts and the validation worker. No server-side URL proxy or file-upload endpoint is provided.
 
 References: [Netlify monorepo configuration](https://docs.netlify.com/build/configure-builds/monorepos/), [SvelteKit on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/sveltekit/).
 
@@ -63,4 +63,4 @@ Rules 0754–0757 are proved by the browser tests, including an actual worker va
 - `@tutors/runes`, `@tutors/themes`, `@tutors/i18n`: shared state, appearance, and navigation labels.
 - `@tutors/logger`, `@tutors/metrics`, `@tutors/runtime`: server request logs, metrics, clock, and version endpoint.
 
-Published schema validation is precompiled by `scripts/generate-validator-schema.ts` during the build. Its committed output is checked against the shared schema by a unit test; CSP does not require `unsafe-eval`. Older courses missing only the generated `authLevel` field receive one compatibility warning instead of cascading schema errors, while their metadata and content are still checked.
+Published schema validation is precompiled by `tools/scripts/generate-validator-schema.ts` during the build. Its committed output is checked against the shared schema by a unit test; CSP does not require `unsafe-eval`. Older courses missing only the generated `authLevel` field receive one compatibility warning instead of cascading schema errors, while their metadata and content are still checked.

@@ -1,9 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { checkArchitecture, formatViolation } from "../../scripts/checks/architecture.ts";
-import { describeRatchet, ratchet } from "../../scripts/checks/lib/ratchet.ts";
-import { REPO_ROOT, readBaseline } from "../../scripts/checks/lib/repo.ts";
+import { checkArchitecture, formatViolation } from "../../tools/scripts/checks/architecture.ts";
+import { describeRatchet, ratchet } from "../../tools/scripts/checks/lib/ratchet.ts";
+import { REPO_ROOT, readBaseline } from "../../tools/scripts/checks/lib/repo.ts";
 
 const FIXTURE = resolve(__dirname, "fixtures/workspace");
 const fixture = (path: string) => resolve(FIXTURE, path);
@@ -35,7 +35,7 @@ describe("architecture rules (runway tier A)", () => {
     let violations: string[] = [];
 
     beforeAll(async () => {
-      const found = await checkArchitecture(["apps", "packages"], { baseDir: FIXTURE, alias: FIXTURE_ALIASES });
+      const found = await checkArchitecture(["src"], { baseDir: FIXTURE, alias: FIXTURE_ALIASES });
       violations = found.map(formatViolation);
     }, 60_000);
 
@@ -61,8 +61,13 @@ describe("architecture rules (runway tier A)", () => {
       ["no-app-to-app", "src/apps/reader/src/lib/borrowed.ts", "src/apps/catalogue/src/lib/page.ts"],
       ["no-cross-workspace-relative-import", "src/apps/reader/src/lib/borrowed.ts", "src/apps/catalogue/src/lib/page.ts"],
       ["no-cross-workspace-relative-import", "src/services/community/src/relative.ts", "src/platform/runes/src/index.ts"],
-      ["no-cross-package-cycle", "src/services/identity/connect/src/index.ts", "src/platform/rbac/src/index.ts"],
-      ["no-database-client-in-browser-code", "src/services/identity/connect/src/direct-db.ts", "external/@supabase/supabase-js/index.ts"]
+      ["no-cross-package-cycle", "src/platform/rbac/src/index.ts", "src/services/identity/connect/src/index.ts"],
+      ["no-database-client-in-browser-code", "src/services/identity/connect/src/direct-db.ts", "external/@supabase/supabase-js/index.ts"],
+      ["area-course", "src/course/model/src/reaches-up.ts", "src/platform/runes/src/index.ts"],
+      ["area-platform", "src/platform/rbac/src/reaches-right.ts", "src/services/identity/connect/src/index.ts"],
+      ["area-platform", "src/platform/rbac/src/index.ts", "src/services/identity/connect/src/index.ts"],
+      ["area-services", "src/services/course/src/tree.ts", "src/ui/themes/src/index.ts"],
+      ["area-ui", "src/ui/components/src/reaches-up.ts", "src/apps/catalogue/src/lib/page.ts"]
     ])("%s catches %s -> %s", (rule, from, to) => {
       expect(violations).toContain(`${rule}: ${from} -> ${to}`);
     });
@@ -78,6 +83,7 @@ describe("architecture rules (runway tier A)", () => {
         "src/ui/components/src/tree/Children.ts",
         "src/apps/catalogue/src/lib/page.ts",
         "src/services/community/src/utils/supabase-client.ts",
+        "src/services/course/src/reads-left.ts",
         "src/services/identity/sveltekit/src/index.server.ts"
       ];
       const falsePositives = violations.filter((line) => cleanSources.some((source) => line.includes(`: ${source} -> `)));
@@ -86,7 +92,7 @@ describe("architecture rules (runway tier A)", () => {
   });
 
   it("the repo adds no violations beyond the baseline, and the baseline has no stale entries", async () => {
-    const current = (await checkArchitecture(["apps", "packages"])).map(formatViolation);
+    const current = (await checkArchitecture(["src"])).map(formatViolation);
     const result = ratchet(current, readBaseline(resolve(REPO_ROOT, BASELINE)));
     expect(result, describeRatchet("dependency-cruiser", BASELINE, result)).toEqual({ added: [], stale: [] });
   }, 120_000);

@@ -5,7 +5,7 @@ Feature: Shared types
   So that a theme, a UI primitive, a server route or the CLI can use them without pulling in a framework or a database client
 
   @tutors/tutors-types (src/course/types) is step 2 of the unification plan. It is additive: nothing imports it yet,
-  and guides/SHARED-TYPES.md says how existing code moves onto it. Identity types are left to the
+  and docs/guides/SHARED-TYPES.md says how existing code moves onto it. Identity types are left to the
   identity port proposed in issue #416.
 
   @rule-0130 @ears-ubiquitous

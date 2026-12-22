@@ -21,7 +21,7 @@ import { BaseCalendarModel } from "../../../../src/services/time/src/services/ba
 import { CourseTime } from "../../../../src/services/time/src/services/course-time.ts";
 import { formatTimeNearestMinute } from "../../../../src/services/time/src/utils/calendar-utils.ts";
 import { formatDate } from "../../../../src/services/community/src/utils/supabase-client.ts";
-import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/identity/connect.svelte.ts";
+import { tutorsConnectService } from "../../../../src/services/identity/connect/src/services/connect.svelte.ts";
 import { currentLo } from "../../../../src/platform/runes/src/index.svelte.ts";
 import { supabaseProfile } from "../../../../src/services/identity/connect/src/services/supabaseProfile.svelte.ts";
 import type { CourseVisit } from "../../../../src/services/identity/connect/src/types.ts";
@@ -215,6 +215,22 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario }) => {
       And("the last reported event shall carry the sentiment {string}", (_ctx, sentiment: string) => {
         expect(reported("Alice").at(-1)?.user?.sentiment).toBe(sentiment);
       });
+      And("the system shall increment the page load count for the lab to {number}", countedViews);
+    });
+
+    RuleScenario("Turning sharing off and on again updates presence without another page load", ({ When, And, Then }) => {
+      When("the student views lab {number} of the course {number} times", viewLab);
+      And("the student turns sharing off and on again", async () => {
+        tutorsConnectService.toggleShare();
+        tutorsConnectService.learningEvent({});
+        await settle();
+        expect(reported("Alice")).toHaveLength(1);
+        tutorsConnectService.toggleShare();
+        tutorsConnectService.learningEvent({});
+        await settle();
+      });
+      Then("the reader shall have reported {number} learning events for {string}", reportedCount);
+      And("the system shall increment the page load count for the lab to {number}", countedViews);
     });
   });
 

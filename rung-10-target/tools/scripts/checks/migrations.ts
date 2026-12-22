@@ -1,6 +1,6 @@
 /**
- * Expand/contract check for supabase/migrations, the directory the release
- * harness reads (guides/MIGRATIONS.md).
+ * Expand/contract check for operate/supabase/migrations, the directory the release
+ * harness reads (docs/guides/MIGRATIONS.md).
  *
  *   pnpm check:migrations                  # migrations added since the merge base with origin/main (or main)
  *   pnpm check:migrations --base <ref>     # ... since another ref
@@ -28,7 +28,7 @@
  * line `-- contract-for: vX.Y.Z`, and that version must already be released: a
  * `### vX.Y.Z` heading in CHANGELOG.md. The code that stops using what the
  * migration removes ships in release N; the migration can only name N once N is
- * out, so it lands in N+1 at the earliest (guides/MIGRATIONS.md).
+ * out, so it lands in N+1 at the earliest (docs/guides/MIGRATIONS.md).
  *
  * The scan is lexical, not a SQL parser. It knows comments, quoted strings and
  * dollar-quoted bodies, and reads the statements whose effect it can name. What
@@ -42,8 +42,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import yaml from "js-yaml";
 import { REPO_ROOT } from "./lib/repo.ts";
+import { pathIn } from "../lib/layout.mjs";
+import { byCodeUnit } from "../lib/order.mjs";
 
-export const MIGRATIONS_DIR = "supabase/migrations";
+export const MIGRATIONS_DIR = "operate/supabase/migrations";
 
 /** `<version>_<snake_case_name>.sql`: a date or timestamp, then what it does. Sorted by name, the way the harness and the Supabase CLI order them. */
 export const MIGRATION_NAME = /^\d{8,14}_[a-z0-9][a-z0-9_]*\.sql$/;
@@ -272,7 +274,7 @@ function opaqueContracts(file: string, sql: string): Finding[] {
 export function scanMigration(file: string, sql: string): Finding[] {
   const statements = splitStatements(sql).flatMap((s) => {
     const drafts = readStatement(s.text);
-    const revoke = /^revoke\b.*\bfrom\s+(.*)$/i.exec(s.text);
+    const revoke = /^revoke\b.*\bfrom\s+(\S.*|)$/i.exec(s.text);
     if (revoke && /\b(anon|authenticated)\b/i.test(revoke[1])) {
       drafts.push({ kind: "revoke", scope: "grant", severity: "contract", message: "revokes a privilege from anon or authenticated" });
     }
@@ -342,7 +344,7 @@ export function layoutFindings(all: string[], existing: string[] = [], changes: 
     if (other) errors.push(`${file}: shares its version prefix ${version} with ${other}; two migrations from one day need distinct timestamps`);
     else seen.set(version, file);
   }
-  const newest = [...existing].filter((f) => f.endsWith(".sql")).sort().pop();
+  const newest = [...existing].filter((f) => f.endsWith(".sql")).sort(byCodeUnit).pop();
   for (const change of changes) {
     const file = change.file;
     if (change.status === "M") errors.push(`${file}: a merged migration is never edited. The harness applies only files the deployed version lacks, so the edit would not be rehearsed. Add a new migration instead`);
@@ -370,11 +372,11 @@ export function evaluate(added: { file: string; sql: string }[], claims: Claim[]
       const version = contractFor(sql);
       if (!version) {
         report.errors.push(
-          `${file}: is a contract step (it removes or narrows something) but names no released version. Add a header line "-- contract-for: vX.Y.Z" naming the release whose code no longer needs what it removes; that release must be out before this migration lands (guides/MIGRATIONS.md)`
+          `${file}: is a contract step (it removes or narrows something) but names no released version. Add a header line "-- contract-for: vX.Y.Z" naming the release whose code no longer needs what it removes; that release must be out before this migration lands (docs/guides/MIGRATIONS.md)`
         );
       } else if (!released.has(version)) {
         report.errors.push(
-          `${file}: contracts for v${version}, which CHANGELOG.md does not record as released. A contract step cannot land in the same release as its expand: move it to a release after v${version} ships (guides/MIGRATIONS.md)`
+          `${file}: contracts for v${version}, which CHANGELOG.md does not record as released. A contract step cannot land in the same release as its expand: move it to a release after v${version} ships (docs/guides/MIGRATIONS.md)`
         );
       }
     }
@@ -385,7 +387,7 @@ export function evaluate(added: { file: string; sql: string }[], claims: Claim[]
       else if (claims.some((c) => claimCovers(c, f))) report.claimed.push(where);
       else
         report.errors.push(
-          `${where}\n    Destructive while version a runs. Expand now, contract in a later release (guides/MIGRATIONS.md), or claim it in release/claims.yaml: artefact: migration, scope: "${f.scope}"`
+          `${where}\n    Destructive while version a runs. Expand now, contract in a later release (docs/guides/MIGRATIONS.md), or claim it in release/claims.yaml: artefact: migration, scope: "${f.scope}"`
         );
     }
   }
@@ -395,7 +397,7 @@ export function evaluate(added: { file: string; sql: string }[], claims: Claim[]
 // ---- git and CLI -----------------------------------------------------------------------------
 
 function git(args: string[]): string {
-  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); // NOSONAR typescript:S4036 repo tooling runs the developer's or CI runner's own git
 }
 
 function resolveBase(explicit?: string): string | undefined {
@@ -409,8 +411,37 @@ function resolveBase(explicit?: string): string | undefined {
   return undefined;
 }
 
+/** Where the migrations were at `base`: supabase/migrations before the move to operate/, MIGRATIONS_DIR after it. */
+function migrationsDirAt(base: string): string {
+  return git(["ls-tree", "--name-only", base, "--", MIGRATIONS_DIR]).trim() ? MIGRATIONS_DIR : pathIn("packages", MIGRATIONS_DIR);
+}
+
+/** The migration files `base` had: name -> blob. */
+function filesAt(base: string, dir: string): Map<string, string> {
+  const files = new Map<string, string>();
+  for (const row of git(["ls-tree", base, `${dir}/`]).split("\n").filter(Boolean)) {
+    const [info, path] = row.split("\t");
+    files.set(path.replace(`${dir}/`, ""), info.split(" ")[2]);
+  }
+  return files;
+}
+
 function changesSince(base: string): Change[] {
   const changes: Change[] = [];
+  const atBase = migrationsDirAt(base);
+  if (atBase !== MIGRATIONS_DIR) {
+    // The base is from before the move: compare the files by name and content rather than by path.
+    const before = filesAt(base, atBase);
+    const dir = join(REPO_ROOT, MIGRATIONS_DIR);
+    const now = existsSync(dir) ? readdirSync(dir) : [];
+    for (const file of now) {
+      const blob = git(["hash-object", "--path", `${MIGRATIONS_DIR}/${file}`, join(dir, file)]).trim();
+      if (!before.has(file)) changes.push({ status: "A", file });
+      else if (before.get(file) !== blob) changes.push({ status: "M", file });
+    }
+    for (const file of before.keys()) if (!now.includes(file)) changes.push({ status: "D", file });
+    return changes;
+  }
   const diff = git(["diff", "--name-status", "--no-renames", base, "--", MIGRATIONS_DIR]);
   for (const row of diff.split("\n").filter(Boolean)) {
     const [status, path] = row.split("\t");
@@ -433,7 +464,8 @@ function main(): void {
   let existing: string[] = [];
   let changes: Change[];
   if (base) {
-    existing = git(["ls-tree", "--name-only", base, `${MIGRATIONS_DIR}/`]).split("\n").filter(Boolean).map((p) => p.replace(`${MIGRATIONS_DIR}/`, ""));
+    const atBase = migrationsDirAt(base);
+    existing = git(["ls-tree", "--name-only", base, `${atBase}/`]).split("\n").filter(Boolean).map((p) => p.replace(`${atBase}/`, ""));
     changes = changesSince(base);
   } else {
     process.stdout.write(`No base to compare with${all ? " (--all)" : ""}: every migration is treated as new.` + "\n");

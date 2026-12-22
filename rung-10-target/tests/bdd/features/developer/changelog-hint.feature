@@ -4,7 +4,7 @@ Feature: CHANGELOG hint check
   I want the artefact hint on my pull request's title checked against what my diff moves
   So that the release harness reads my change as declared, and no follow-up claims pull request is owed
 
-  The check is scripts/checks/changelog-hint.ts, run by .github/workflows/changelog-hint.yml on every pull
+  The check is tools/scripts/checks/changelog-hint.ts, run by .github/workflows/changelog-hint.yml on every pull
   request to main. The release harness reads the hint from the title first, else from the body's CHANGELOG
   line (CONTRIBUTING.md#changelog-entries). On 20 Oct 2026 the forecast owed 19 differences because #518
   and #519 moved @supabase/* between the reader's and time's images and wrote only (persistence).

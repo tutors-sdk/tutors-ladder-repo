@@ -8,8 +8,8 @@ rung is a complete, working Tutors monorepo in its own right — you can clone i
 run it, and read all of it. Each rung adds one idea, and the directory it earns.
 
 This ladder focuses on how the `src/` folder is organized and grows toward the rung-10 target.
-QA, deployment and operational structure receive only limited consideration so far; the
-top-level folders shown below are a proposal for those areas, not a fully worked-out plan.
+QA, deployment and operational structure receive less attention on the way up; rung 10 is the
+mono-repo itself, so the top-level folders shown below are the ones the real repository uses.
 The target is influenced by the
 [Tutors repository structure proposal](https://github.com/tutors-sdk/tutors-mono-repo/blob/main/docs/REPO-STRUCTURE-PROPOSAL.md),
 but this ladder's revised structure supersedes that document for the organization explored here.
@@ -30,7 +30,7 @@ The climb ends where the real repository begins: able to open a pull request aga
 | 7 | [`rung-07-auth-and-data/`](./rung-07-auth-and-data) | **An account, a server and a database.** A lecturer locks a topic and students stop seeing it: GitHub sign-in, the reader's own server, the course's educator list as the one authorization check, and row-level security on every table | Completed |
 | 8 | [`rung-08-live/`](./rung-08-live) | **Live and dynamic learning objects.** Quizzes, notebooks and whiteboards render; a student's presence reaches the lecturer's online list and Tutors Live, the first second application, through a Realtime port with a budgeted gateway and adapters | Completed |
 | 9 | [`rung-09-testing-the-tests/`](./rung-09-testing-the-tests) | **The tests are tested.** No product change: mutation floors, seeded fuzzing, the EARS audit, suite health, coverage floors, a generator corpus, a bundle budget and an accessibility sweep, each with a worked failure, and floors that only rise | Completed |
-| 10 | [`rung-10-target/`](./rung-10-target) | **The implemented target.** The complete Tutors system in the revised source structure | Completed |
+| 10 | [`rung-10-target/`](./rung-10-target) | **The implemented target.** The real mono-repo, regenerated from one commit of its `main`: the complete Tutors system in the five source areas, whose `pnpm check` is the mono-repo's own "Build & Test" gate | Completed |
 
 All ten rungs are implemented. See
 [`docs/the-ladder.md`](./docs/the-ladder.md) for the staged proposal and the reasoning behind it.
@@ -49,14 +49,14 @@ rung introduces removed — so what you read here is what you will meet in the m
 ## Structure
 
 Each rung uses the final source-area names, introducing packages as the rung needs them. The
-rung-10 tree shows the proposed source layout and suggested top-level homes for tests, tools,
-reports and operations. Generated files, `node_modules` and package internals are omitted.
+rung-10 tree is the mono-repo's, with its homes for tests, tools, reports, releases and operations.
+Generated files, `node_modules` and package internals are omitted.
 
 ```text
 rung-10-target/
 ├─ src/
 │  ├─ apps/
-│  │  ├─ cli/npm/tutors/            unified CLI npm wrapper
+│  │  ├─ cli/                       the tutors program; cli/npm/tutors/ is its npm package
 │  │  └─ reader/ · catalogue/ · validator/ · live/ · time/
 │  ├─ course/
 │  │  ├─ creation/ · model/ · quiz/ · rules/ · types/
@@ -71,11 +71,13 @@ rung-10-target/
 │  └─ platform/
 │     ├─ app-config/ · identity/ · i18n/ · logger/ · metrics/
 │     └─ privacy/ · rbac/ · runes/ · runtime/
-├─ tests/                            verification and quality checks
-├─ tools/                            generators and developer scripts
-├─ reports/                          generated reports and baselines
-├─ operate/                          deployment and operations (proposed)
-└─ docs/                             ladder and architecture documentation
+├─ tests/                            every suite by kind: unit, bdd, architecture, conformance, fuzz, …
+├─ tools/                            scripts and checks, shared configs, patches
+├─ reports/api/                      API surface reports for the published packages
+├─ release/                          release claims, rules and harness inputs
+├─ operate/                          deployment, observability, Supabase migrations
+├─ docs/                             the mono-repo's guides, and the ladder's architecture document
+└─ .github/                          the mono-repo's workflows: read by its tests, never run here
 ```
 
 Earlier rungs add folders beneath the same source areas as they become useful; they do not teach

@@ -63,16 +63,16 @@ Feature: The tutors program on npm
       And after publishing it installs that version from the registry and runs it
 
   @rule-0806 @ears-ubiquitous
-  Rule: Tutors shall build, test and release its course tools with Node alone, with no Deno configuration or npm: or jsr: imports.
+  Rule: Tutors shall build, test and release its course tools with Node alone, with no Deno configuration, no npm: or jsr: import in their sources, and Deno set up only to publish the JSR forwarding packages.
 
     Scenario: No Deno configuration is left
       Given the repository's tracked files
-      Then none is a deno.json, deno.lock or .dvmrc
+      Then none is a deno.json, deno.lock or .dvmrc outside tools/jsr-forward
 
-    Scenario: Course tools import packages by their npm names
-      Given the repository's tracked source files
+    Scenario: The course tools import packages by their npm names
+      Given the sources of the Node packages
       Then none imports an "npm:" or "jsr:" specifier
 
-    Scenario: No workflow sets up Deno
+    Scenario: Only the JSR forwarding job sets up Deno
       Given every workflow and action in the repository
-      Then none sets up Deno
+      Then only the npm publish workflow's JSR job sets up Deno
