@@ -1,6 +1,6 @@
 {
   "name": "@tutors/identity",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "Who is signed in: the verified actor, and the ports an identity adapter fills",

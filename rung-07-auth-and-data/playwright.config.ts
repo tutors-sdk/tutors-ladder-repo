@@ -1,3 +1,4 @@
+import * as path from "node:path";
 import { defineConfig } from "@playwright/test";
 
 /**
@@ -15,7 +16,14 @@ import { defineConfig } from "@playwright/test";
  * deployment run it, and every browser test of rung 6 runs against it unchanged. `signed-in` is the
  * reader with sign-in on (`node tools/dev-signed-in.ts --built`): the stand-in GitHub, the persistence
  * stub, and two accounts, `student` and `lecturer`.
+ *
+ * With `TUTORS_E2E_ARTEFACT` set to an unpacked reader archive (a folder holding `build/` and
+ * `package.json`), nothing is built: the anonymous server is that archive's `build/index.js`, started
+ * as a host starts it, and the signed-in server is that archive's handler behind the stand-in GitHub.
+ * The same tests run against what the release ships. `pnpm release:verify` sets it (docs/the-release.md).
  */
+const artefact = process.env.TUTORS_E2E_ARTEFACT;
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -24,19 +32,35 @@ export default defineConfig({
     { name: "anonymous", testIgnore: "signed-in/**", use: { baseURL: "http://localhost:4173" } },
     { name: "signed-in", testMatch: "signed-in/**/*.spec.ts", use: { baseURL: "http://localhost:4174" } }
   ],
-  webServer: [
-    {
-      command: "pnpm build:reader && pnpm preview --port 4173",
-      url: "http://localhost:4173",
-      reuseExistingServer: !process.env.CI,
-      timeout: 180_000
-    },
-    {
-      // Started after the first is up, so the build it serves is there.
-      command: "node tools/dev-signed-in.ts --built --port 4174",
-      url: "http://localhost:4174/actor",
-      reuseExistingServer: !process.env.CI,
-      timeout: 60_000
-    }
-  ]
+  webServer: artefact
+    ? [
+        {
+          command: `node ${JSON.stringify(path.join(artefact, "build", "index.js"))}`,
+          env: { HOST: "localhost", PORT: "4173", ORIGIN: "http://localhost:4173" },
+          url: "http://localhost:4173",
+          reuseExistingServer: false,
+          timeout: 60_000
+        },
+        {
+          command: `node tools/dev-signed-in.ts --built --build-dir ${JSON.stringify(path.join(artefact, "build"))} --port 4174`,
+          url: "http://localhost:4174/actor",
+          reuseExistingServer: false,
+          timeout: 60_000
+        }
+      ]
+    : [
+        {
+          command: "pnpm build:reader && pnpm preview --port 4173",
+          url: "http://localhost:4173",
+          reuseExistingServer: !process.env.CI,
+          timeout: 180_000
+        },
+        {
+          // Started after the first is up, so the build it serves is there.
+          command: "node tools/dev-signed-in.ts --built --port 4174",
+          url: "http://localhost:4174/actor",
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000
+        }
+      ]
 });

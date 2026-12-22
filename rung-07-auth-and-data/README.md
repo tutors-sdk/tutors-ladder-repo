@@ -61,7 +61,7 @@ src/
 │        ├─ lib/server/api/        authorization, validation, the service-key store
 │        ├─ lib/lock-store.ts      the content locks, as the browser reads and writes them
 │        └─ routes/                (auth)/auth · actor · api/me · api/profile ·
-│                                  api/courses/visit · api/courses/[courseid]/locks
+│                                  api/courses/visit · api/courses/[courseid]/locks · version
 ├─ course/
 │  ├─ model/ · types/ · rules/     shared course model and contract
 │  └─ generator/                   authoring/ · site/
@@ -73,7 +73,7 @@ src/
 │  ├─ privacy/                     what each table holds about a person, and why
 │  ├─ rbac/                        roles, permissions and which content is locked
 │  ├─ runes/                       the current course, page, reader and locks, shared across the UI
-│  └─ runtime/                     the server's clock
+│  └─ runtime/                     the server's clock, and the build identity GET /version answers
 ├─ services/
 │  ├─ community/                   the browser's anonymous database client, and nothing else
 │  ├─ course/                      load, look up and convert course pages
@@ -91,6 +91,37 @@ tests/e2e/signed-in/               the lock journey in two browsers, and the bui
 ```
 
 The server boundary has rules of its own, in `.dependency-cruiser.cjs`: nothing a browser loads may reach a server module or `$app/env/private`; a database client is made in `services/community` and the reader's `lib/server` only; Better Auth is imported only by `services/identity/sveltekit`. `platform/` still imports no service: upstream's rbac package imports two services for its lock store, and here the app hands it the store instead. The requirements are Rules 0030 to 0043 in `tests/bdd/features/{identity,access,data,locks}.feature`.
+
+## Release it
+
+As on rung 6: one version, at the root, a `CHANGELOG.md`, the reader built once and shipped as an
+archive with a manifest, the browser tests run against that archive, and the stored preferences
+and message keys in the contract. What is new is a server and a database, and with them three
+things a deployment depends on: the variables it sets, the migrations its database has run, and
+the routes the server answers.
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, the bump, the environment and the gates
+pnpm release:pack     # the demo site, the schema, the built server with its manifest, notes and SHA256SUMS
+pnpm release:verify   # the browser tests, axe and sign-in included, against the server started from its archive
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+The variables in `src/platform/app-config/src/env-contract.js` are part of what the version
+promises: a variable a deployment must now set, or one removed or renamed, needs a major release;
+a new optional one a minor. `release:check` also refuses if `.env.example` does not name every
+variable, or the code reads one the contract does not declare. A migration the last release
+recorded may never be edited, and a new one that drops, renames or narrows what the previous
+release uses needs a major release, because during a roll-out, or after a roll-back, the previous
+release runs on the migrated database. `GET /version` answers the version, the commit and the
+build date; nothing else does. The details are in [docs/the-release.md](docs/the-release.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then set the version to 1.1.0 with a
+changelog section to match. Add a migration that renames `sentiment` in `tutors-connect-users` to
+`mood`, and run `node tools/release/check.ts`. Which release still running would break, and how?
+Now write the change the safe way, in two releases: one migration that adds `mood` beside
+`sentiment`, and a later one that drops `sentiment`. Which version does each need? Discard the
+branch when you are done.
 
 ## Rung 10 is the target
 

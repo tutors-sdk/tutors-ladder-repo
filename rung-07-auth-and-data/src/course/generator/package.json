@@ -1,6 +1,6 @@
 {
   "name": "@tutors/gen",
-  "version": "4.0.0",
+  "version": "0.0.0",
   "description": "Reads course folders and emits tutors.json or a static website.",
   "license": "MIT",
   "type": "module",
