@@ -68,6 +68,33 @@ src/
 
 The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
 
+## Release it
+
+As on rung 4: one version, at the root, a `CHANGELOG.md`, and the reader built once and shipped
+as an archive with a manifest. Two things are new. The browser tests can run against that
+archive, and the reader's URLs are part of what the version promises:
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, and is the bump big enough?
+pnpm release:pack     # the demo site, the schema, the built reader with its manifest, notes and SHA256SUMS
+pnpm release:verify   # the browser tests, against release-artefacts/tutors-rung-05-reader-<version>.zip
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+`release:verify` checks the archive against `SHA256SUMS`, unpacks it and serves it with
+`tools/release/serve.ts`, a file server in Node's standard library that answers an unknown path
+with `200.html`, as a static host does. The Playwright tests then run against it unchanged:
+`TUTORS_E2E_ARTEFACT` tells `playwright.config.ts` to serve those files instead of building. It
+needs a browser, so it is not part of `release:check`. The reader's routes are read from the route
+folders and recorded with each release: a route removed or reshaped needs a major release, a new
+one a minor. The details are in [docs/the-release.md](docs/the-release.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then set the version to 1.1.0 with a
+changelog section to match. Rename the folder `src/apps/reader/src/routes/(course-reader)/wall/[type]`
+to `[kind]` and run `node tools/release/check.ts`: nothing is refused, because no URL changed. Now
+rename `wall` to `walls` and check again. Who had a link to a wall, and what would a redirect from
+the old URL cost? Discard the branch when you are done.
+
 ## Rung 10 is the target
 
 The ladder uses the final source areas from the beginning and introduces their packages as each rung needs them. Rung 10 expands the same shape into the complete Tutors system:
