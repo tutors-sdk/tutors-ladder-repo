@@ -104,7 +104,8 @@ told otherwise, and writes the name into both. The chunk names, which are hashes
 contents, were already stable. One setting in `src/apps/reader/vite.config.ts` fixes it:
 
 ```ts
-const buildName = createHash("sha256").update(`${rung.name}@${rung.version}`).digest("hex").slice(0, 16);
+const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${rung.name}@${rung.version}`));
+const buildName = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
 // ...
 sveltekit({ ..., version: { name: buildName } })
 ```
@@ -114,6 +115,8 @@ the release, which is stable for one version and changes with the next. It is a 
 the version itself so that the version stays in one place in the page (next section). Nothing is
 edited after the build: a file that varied would be fixed where it is made, or the build would
 not be called reproducible. No absolute path, user name or time is left in the build.
+The hash is Web Crypto's, global in Node and in browsers, rather than `node:crypto`: the reader's
+package imports no Node builtin, and `vite.config.ts` is part of it.
 
 Rule 0066 packs the rung twice and compares `SHA256SUMS`, so from this rung `pnpm check` builds
 the reader twice. That costs about fifteen seconds, and it is the check this rung's idea rests on.
