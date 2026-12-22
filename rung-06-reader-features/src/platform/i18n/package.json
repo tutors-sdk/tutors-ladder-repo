@@ -1,6 +1,6 @@
 {
   "name": "@tutors/i18n",
-  "version": "6.0.0",
+  "version": "0.0.0",
   "description": "The reader's words in six languages, and the setting that chooses one.",
   "license": "MIT",
   "type": "module",

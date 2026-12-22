@@ -26,6 +26,14 @@ This rung completes the static reader: everything after it needs a server.
 - Rules 0022 to 0029 (`preferences.feature`, `finding.feature`), and a third Playwright file,
   `preferences.spec.ts`, with the axe and keyboard tests.
 - The demo fixture gains a four-week `calendar.yaml`.
+- The release kit of rungs 1 to 5, carried up: one version at the root, every package at `0.0.0`,
+  the reader built once, shipped with a manifest and tested as shipped, and the version shown in
+  the footer's one marked element, now after the translated label. The keys the reader stores in
+  the browser, with the values each accepts, and the message keys join the contract
+  `release:check` compares (`tools/release/stored.ts`); an upgrade test starts the reader on what
+  the last release stored. `release:check` runs the six-language test and a new offline
+  accessibility test by name, and `release:verify` refuses unless the axe tests ran
+  ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -477,6 +485,9 @@ navigation, read `src/ui/navigation/src/TutorsShell.svelte` and `CourseNavigatio
 ```bash
 pnpm check        # svelte-check and tsc, dependency-cruiser, knip, then the node and component projects
 pnpm test:e2e     # builds the reader, serves it on :4173, drives Chromium offline, including axe
+pnpm release:check  # pnpm check, then the version, changelog, licence, contract and the two gates
+pnpm release:pack   # the demo site, the schema and the built reader with its manifest, into release-artefacts/
+pnpm release:verify # the same browser tests, axe included, against the packed archive served as plain files
 ```
 
 | Check | Guards |
@@ -487,13 +498,20 @@ pnpm test:e2e     # builds the reader, serves it on :4173, drives Chromium offli
 | `tests/bdd/features/finding.feature` | Rules 0026 to 0029: the calendar, companion icons, search results, wall links |
 | `tests/bdd/features/navigation.feature` | Rules 0017 to 0021 from rung 5, still holding with the new navigation |
 | `tests/e2e/preferences.spec.ts` | real reloads, corrupt storage, axe in three looks, keyboard and focus, reduced motion, the theme stylesheets, search |
+| `tests/unit/accessibility.test.ts` | the Svelte compiler's accessibility warnings, as failures, in every component |
+| `tests/bdd/features/developer/release.feature` | Rules 0064 to 0074, 0076 and 0077: a release, the one version, the reader built once with its manifest, the version in one place, the routes, preferences and message keys in the contract, the archive served to the browser tests, the gates and the axe sweep; `tests/unit/release*.test.ts` the parts of `tools/release/` |
+| `tests/bdd/features/developer/upgrade.feature` | Rule 0075: the preferences the last release stored still load |
+| `tests/component/tutors-version.test.ts` | the footer shows the version once, inside `data-tutors-build="version"` |
+| `tests/e2e/version.spec.ts` | the rendered page carries the version only in the marked element |
 
 Mistakes the checks catch: a label written as a literal instead of `t()` with a key English has
 (the type check); a key added to English and not to the other five (Rule 0022); a new preference
 that is not read back, or is trusted as stored (Rules 0024 and 0025); a service or `platform/`
 package importing the themes; a theme or accessibility module importing a primitive; a dialog that
 does not return focus to the button that opened it; a colour pair that fails contrast in one of the
-three looks.
+three looks; a preference key renamed, or a theme dropped, in a minor release (Rule 0073); a
+preference that the last release stored and this one cannot read (Rule 0075); a click handler on a
+`<div>` with no keyboard handler (the offline accessibility test).
 
 ## Deliberately left out
 

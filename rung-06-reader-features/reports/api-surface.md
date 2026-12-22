@@ -282,7 +282,7 @@ export function sanitizeMarpSectionHtml: (html: string) => string
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 22 files, 36 exports
+`src/ui/navigation` — 23 files, 37 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
@@ -307,6 +307,8 @@ export component CourseNavigation
 export component Footer
 // ./footers/TutorsMessage.svelte
 export component TutorsMessage
+// ./footers/TutorsVersion.svelte
+export component TutorsVersion
 // ./layout/AppearanceSwitcher.svelte
 export component AppearanceSwitcher
 // ./layout/CodeThemeSwitcher.svelte
