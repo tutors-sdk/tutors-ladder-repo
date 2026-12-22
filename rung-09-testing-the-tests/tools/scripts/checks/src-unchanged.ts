@@ -3,10 +3,10 @@
  * holds it to that.
  *
  *   node tools/scripts/checks/src-unchanged.ts                 # compare src/ with the manifest
- *   node tools/scripts/checks/src-unchanged.ts --git 88922ae:rung-8/src
+ *   node tools/scripts/checks/src-unchanged.ts --git cbcc844:rung-08-live/src
  *                                                              # compare a git tree with the manifest
  *
- * The manifest, tests/conformance/rung-8-src.sha256, lists every file of rung 8's src/ at 88922ae with
+ * The manifest, tests/conformance/rung-8-src.sha256, lists every file of rung 8's src/ at cbcc844 with
  * the SHA-256 of its content, in `sha256sum` form. It was written from that commit with `--git`, not
  * from this working tree, so it is rung 8's and not a picture of whatever src/ holds now.
  *
@@ -104,7 +104,7 @@ function main(argv: string[]) {
   const git = argv.indexOf("--git");
   const actual = git >= 0 ? hashGitTree(argv[git + 1]) : hashWorkingTree();
   if (argv.includes("--write")) {
-    if (git < 0) throw new Error("the manifest is written from rung 8's commit: --write --git 88922ae:rung-8/src");
+    if (git < 0) throw new Error("the manifest is written from rung 8's commit: --write --git cbcc844:rung-08-live/src");
     process.stdout.write(formatManifest(actual));
     return;
   }

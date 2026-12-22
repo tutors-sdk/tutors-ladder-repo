@@ -10,7 +10,7 @@
 export { liveService } from "./services/live.svelte.ts";
 export { presenceService } from "./services/presence.svelte.ts";
 
-export type { LoUser, LoEvent, TutorsConnectLatestRow, PresenceService, LiveService } from "./types.svelte.ts";
+export type { LoUser, LoEvent, RealtimeMessages, TutorsConnectLatestRow, PresenceService, LiveService } from "./types.svelte.ts";
 export { LoRecord } from "./types.svelte.ts";
 export {
   supabase,

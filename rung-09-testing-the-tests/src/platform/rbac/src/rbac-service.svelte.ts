@@ -27,7 +27,7 @@ export function setLockStore(store: LockStore): void {
 }
 
 /**
- * What a lock change from Educator Control came to (Rules 0657-0658): saved by the server; kept in this
+ * What a lock change from Educator Control came to (Rule 0036): saved by the server; kept in this
  * browser only, because the server has no lock database; or not saved, so the previous setting is back.
  */
 export type LockChangeResult = "saved" | "local" | "unsaved";
@@ -80,7 +80,7 @@ function createRbacService() {
   const currentRole = rune<Role>("student");
   const currentUserId = rune("");
   const currentCourseId = rune("");
-  // Routes with a lock change waiting for the server; Educator Control disables their switches (Rule 0658).
+  // Routes with a lock change waiting for the server; Educator Control disables their switches.
   const pendingLocks = rune<Set<string>>(new Set());
   // Set once the server answers that it has no lock database, so Educator Control says changes stay in this browser.
   const savedLocally = rune(false);

@@ -5,6 +5,9 @@
  *     pnpm dev:signed-in --db       the same, keeping its data in the local database (`pnpm db:up` first)
  *     node tools/dev-signed-in.ts --built --port 4174
  *                                   the built server instead (the browser tests use this)
+ *     node tools/dev-signed-in.ts --built --build-dir <folder>/build --port 4174
+ *                                   a built server from somewhere else: the release's archive, unpacked
+ *                                   (`pnpm release:verify` uses this)
  *
  * Signing in goes to the mono-repo's stand-in GitHub (tests/bdd/support/reader-oauth.mjs and the
  * server preload src/apps/reader/tests/e2e/oauth-preload.mjs), which knows two accounts: `student`
@@ -42,6 +45,7 @@ const option = (name: string) => {
 };
 const built = args.includes("--built");
 const useDb = args.includes("--db");
+const buildDir = path.resolve(option("--build-dir") ?? path.join(reader, "build"));
 const port = Number(option("--port") ?? (built ? 4174 : 5173));
 const stubPort = Number(option("--stub-port") ?? port + 1000);
 
@@ -95,7 +99,7 @@ if (built) {
   Object.assign(process.env, env, { PROTOCOL_HEADER: "x-forwarded-proto" });
   await import(preload);
   const { createServer } = await import("node:http");
-  const { handler } = (await import(pathToFileURL(path.join(reader, "build", "handler.js")).href)) as {
+  const { handler } = (await import(pathToFileURL(path.join(buildDir, "handler.js")).href)) as {
     handler: (req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, next?: () => void) => void;
   };
   createServer((req, res) => {

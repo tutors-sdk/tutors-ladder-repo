@@ -183,8 +183,17 @@ describeFeature(feature, ({ AfterEachScenario, Rule }) => {
         const main = document.createElement("main");
         main.innerHTML = "<h2>Lecture 1</h2><p>A talk is markdown, a PDF and a card picture, like every lecture.</p>";
         document.body.append(main);
-        revealMatches(main, "lecture", "auto");
-        expect(registry.get("search")?.ranges.map((range) => range.toString())).toEqual(["Lecture", "lecture"]);
+        // revealMatches highlights again as the page settles, on timers up to 1.7 seconds away; they are
+        // run here, so none fires after the test has torn its page down.
+        vi.useFakeTimers({ toFake: ["setTimeout"] });
+        try {
+          revealMatches(main, "lecture", "auto");
+          expect(registry.get("search")?.ranges.map((range) => range.toString())).toEqual(["Lecture", "lecture"]);
+          vi.runAllTimers();
+          expect(registry.get("search")?.ranges.map((range) => range.toString())).toEqual(["Lecture", "lecture"]);
+        } finally {
+          vi.useRealTimers();
+        }
         main.remove();
         vi.unstubAllGlobals();
       });

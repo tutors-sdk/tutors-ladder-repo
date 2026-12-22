@@ -26,7 +26,7 @@
       "command": "node tools/scripts/checks/ears-audit.ts",
       "expect": [
         "tests/bdd/features/dynamic.feature:94: shall-count: Rule title has 0 \"shall\"; a requirement has exactly one.",
-        "FAIL: 15 feature file(s), 63 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries."
+        "FAIL: 17 feature file(s), 84 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries."
       ]
     },
     {
@@ -52,7 +52,7 @@
       "patch": "coverage-floors.patch",
       "command": "pnpm test:coverage",
       "expect": [
-        "Tests  1003 passed (1003)",
+        "Tests  1306 passed (1306)",
         "ERROR: Coverage for statements (90.59%) does not meet \"src/course/rules/**\" threshold (96%)"
       ]
     },

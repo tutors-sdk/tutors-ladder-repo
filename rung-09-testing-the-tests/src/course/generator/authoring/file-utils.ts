@@ -149,7 +149,7 @@ export function copyFile(src: string, dest: string): void {
 
 /**
  * True when `dest` already holds a copy of `src` from an earlier build: the same size and the same modified
- * time, which copyFileToFolder keeps on every copy (Rule 0766). Reads only the two files' metadata.
+ * time, which copyFileToFolder keeps on every copy. Reads only the two files' metadata.
  */
 export function isSameCopy(src: string, dest: string): boolean {
   try {
@@ -164,7 +164,7 @@ export function copyFileToFolder(src: string, dest: string): void {
   try {
     if (fs.existsSync(src)) {
       const target = path.join(dest, path.basename(src));
-      // Rule 0766: a file copied by an earlier build and unchanged since is left as it is, so a rebuild
+      // A file copied by an earlier build and unchanged since is left as it is, so a rebuild
       // copies only what changed. The copy keeps the source's modified time, which is how the next build knows.
       if (isSameCopy(src, target)) return;
       fs.mkdirSync(dest, { recursive: true });

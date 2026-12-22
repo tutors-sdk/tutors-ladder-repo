@@ -3,7 +3,7 @@ import * as env from "$app/env/public";
 import { topics, type RealtimeAdapter, type Topic } from "@tutors/realtime";
 import { supabaseRealtimeAdapter } from "@tutors/realtime-supabase";
 import log from "@tutors/logger";
-import type { LoRecord, LoUser } from "../types.svelte.ts";
+import type { LoRecord, LoUser, RealtimeMessages } from "../types.svelte.ts";
 import { type LiveBudgetTier } from "../utils/supabase-client.ts";
 
 /**
@@ -104,7 +104,10 @@ export async function receiveLiveActivity(raw: string, db: SupabaseClient | null
   ]);
   const targets = claim.topics.map((topic) => allowed.get(topic)).filter((topic): topic is Topic => topic !== undefined);
   adapter ??= supabaseRealtimeAdapter(db);
-  const results = await Promise.allSettled(targets.map((topic) => adapter!.publish(topic, "lo-event", record)));
+  // The one broadcast the server sends, typed by the table of messages the release contract holds.
+  const event: keyof RealtimeMessages = "lo-event";
+  const payload: RealtimeMessages[typeof event] = record;
+  const results = await Promise.allSettled(targets.map((topic) => adapter!.publish(topic, event, payload)));
   results.forEach((result, i) => {
     if (result.status === "rejected") log.error("Live activity broadcast failed:", targets[i], result.reason);
   });

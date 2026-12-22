@@ -1,6 +1,6 @@
 {
   "name": "@tutors/rbac",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "Roles, permissions and content locks: what a reader is shown, decided in the browser",
