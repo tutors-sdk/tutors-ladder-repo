@@ -41,7 +41,7 @@ The course host must allow browser requests from the reader's origin (CORS). Ass
 
 ## Learn
 
-`learn/` is a small Tutors course about this rung: what it adds and why, a tour of the code, and the ideas behind it (client, server and static rendering; build tools; component frameworks and design systems; build artefacts). `pnpm learn` builds it with this rung's own `tutors`, into `learn/json/tutors.json` and the website `learn/html/`, both git-ignored. `tests/unit/learn.test.ts` holds that it builds and validates.
+`learn/` is a small Tutors course about this rung: what it adds and why, a tour of the code, and the ideas behind it (client, server and static rendering; build tools; component frameworks and design systems; build artefacts). `pnpm learn:build` builds it with this rung's own `tutors`, into `learn/json/tutors.json` and the website `learn/html/`, both git-ignored. `pnpm learn` does the same, then opens the course in this rung's reader. On this rung the reader shows only the course home page and its cards do not navigate, so read the rest in `learn/html/`. `tests/unit/learn.test.ts` holds that it builds and validates.
 
 ## Rung 4 source layout
 

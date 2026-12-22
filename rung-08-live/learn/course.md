@@ -9,4 +9,4 @@ the code. The second is the companion: publish and subscribe, ports and adapters
 integration and delivery, the ideas the rung rests on. It is short on purpose. Each page gives the
 shape of an idea and where to read more.
 
-Build it with `pnpm learn` from the rung's folder.
+From the rung's folder, `pnpm learn` builds it and opens it in this rung's reader.

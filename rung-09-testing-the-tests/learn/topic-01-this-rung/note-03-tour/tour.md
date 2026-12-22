@@ -56,8 +56,9 @@ It names the floor, the old value and the new one, and refuses. Put the number b
 
 ## This course
 
-This course is in `learn/` and is built by the rung's own program. `pnpm learn` validates it with
+This course is in `learn/` and is built by the rung's own program. `pnpm learn:build` validates it with
 `tutors validate`, then writes `learn/json/tutors.json` with `tutors build` and a website in
-`learn/html/` with `tutors website`. Git ignores both folders. A test,
+`learn/html/` with `tutors website`. Git ignores both folders. `pnpm learn` does the same,
+then opens the course in this rung's reader. A test,
 `tests/unit/learn.test.ts`, holds that the course validates with no errors, builds, and has
 exactly two topics.

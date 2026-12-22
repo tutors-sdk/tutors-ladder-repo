@@ -1,7 +1,7 @@
 /**
  * The small course in `learn/` is built by this rung's own program.
  *
- * `pnpm learn` runs `tutors build` and `tutors website` on `learn/`. This test holds the same
+ * `pnpm learn:build` runs `tutors build` and `tutors website` on `learn/`. This test holds the same
  * promise without writing into the folder: it copies `learn/` to a temporary folder, builds it
  * both ways, counts its topics and validates it. If a later change to the generator or the rules
  * breaks the course a learner reads first, this is where it shows.

@@ -62,7 +62,7 @@ pnpm check:worked-failures # apply each gate's worked failure, and require that 
 
 ## Learn
 
-[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a reading order through the checks, and the ideas behind them (mutation and property-based testing, ratchets, and a release as a claim with evidence). `pnpm learn` validates it with the rung's own `tutors`, then writes `learn/json/` and a website in `learn/html/`, which git ignores. `tests/unit/learn.test.ts` holds that it validates, builds and has two topics.
+[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a reading order through the checks, and the ideas behind them (mutation and property-based testing, ratchets, and a release as a claim with evidence). `pnpm learn:build` validates it with the rung's own `tutors`, then writes `learn/json/` and a website in `learn/html/`, which git ignores. `pnpm learn` does the same, then opens the course in this rung's reader. `tests/unit/learn.test.ts` holds that it validates, builds and has two topics.
 
 ## Rung 9 layout
 

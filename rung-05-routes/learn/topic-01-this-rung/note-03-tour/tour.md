@@ -45,7 +45,7 @@ pnpm test:e2e         # build the reader, serve it and drive it in Chromium (ele
 pnpm learn
 ```
 
-This course lives in `learn/`. `pnpm learn` checks it with the rung's own `tutors validate`, then builds it with `tutors website` into `learn/html/` and with `tutors build` into `learn/json/tutors.json`. Neither output is committed. Open `learn/html/index.html` to read the static site.
+This course lives in `learn/`. `pnpm learn:build` checks it with the rung's own `tutors validate`, then builds it with `tutors website` into `learn/html/` and with `tutors build` into `learn/json/tutors.json`. Neither output is committed. `pnpm learn` does the same, then opens the course in this rung's reader. To read the static site instead, open `learn/html/index.html`.
 
 ## Things to try
 

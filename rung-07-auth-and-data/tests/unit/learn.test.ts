@@ -25,7 +25,7 @@ describe("the course in learn/", () => {
 
   beforeAll(async () => {
     folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rung-7-learn-")), "learn");
-    // The output of `pnpm learn`, if it has been run, is not part of the course.
+    // The output of `pnpm learn:build`, if it has been run, is not part of the course.
     fs.cpSync(learn, folder, { recursive: true, filter: (source) => !/[\\/](html|json)$/.test(source) });
     let report = "";
     exitCodes = [validateCourse(folder, { format: "json", write: (text) => (report += text) })];

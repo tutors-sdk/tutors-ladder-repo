@@ -44,7 +44,7 @@ pnpm test:e2e              # build, serve and drive the reader in Chromium
 
 ## Learn
 
-[`learn/`](learn/) is a small Tutors course about this rung: what it adds and why, a tour of the code, and the ideas behind it (URLs as an interface, component layers and shared page state, testing what you ship). `pnpm learn` validates it with the rung's own `tutors validate`, then builds it into `learn/html/` and `learn/json/tutors.json`; neither is committed. `tests/unit/learn.test.ts` holds that it validates and builds with exactly two topics.
+[`learn/`](learn/) is a small Tutors course about this rung: what it adds and why, a tour of the code, and the ideas behind it (URLs as an interface, component layers and shared page state, testing what you ship). `pnpm learn:build` validates it with the rung's own `tutors validate`, then builds it into `learn/html/` and `learn/json/tutors.json`; neither is committed. `pnpm learn` does the same, then opens the course in this rung's reader. `tests/unit/learn.test.ts` holds that it validates and builds with exactly two topics.
 
 ## Rung 5 source layout
 

@@ -15,4 +15,4 @@ second gives the ideas behind it at a high level: authentication against authori
 and OAuth, row-level security and the server/client boundary, and configuration, migrations and
 going back. It is deliberately not comprehensive; each note ends with where to read further.
 
-Build it with `pnpm learn` from the rung's folder.
+From the rung's folder, `pnpm learn` builds it and opens it in this rung's reader.

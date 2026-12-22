@@ -3,7 +3,7 @@
  *
  * Not a requirement on the program, so not a Rule: a check that the course explaining this rung is
  * one the rung's `tutors` accepts. It validates with no error, and builds as tutors.json and as a
- * website with exactly two topics. `pnpm learn` builds it in place, where git ignores json/ and
+ * website with exactly two topics. `pnpm learn:build` builds it in place, where git ignores json/ and
  * html/; the test builds a temporary copy, so it leaves nothing in the repository.
  */
 import { describe, expect, it } from "vitest";
@@ -17,7 +17,7 @@ import { filesUnder } from "../support/courses.ts";
 
 const learn = fileURLToPath(new URL("../../learn", import.meta.url));
 
-/** A copy of learn/, without any output `pnpm learn` left in it, in a temporary folder of the same name. */
+/** A copy of learn/, without any output `pnpm learn:build` left in it, in a temporary folder of the same name. */
 function tempCopyOfLearn(): string {
   const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rung-9-learn-")), "learn");
   fs.cpSync(learn, dir, { recursive: true, filter: (source) => !["html", "json"].includes(path.basename(source)) });

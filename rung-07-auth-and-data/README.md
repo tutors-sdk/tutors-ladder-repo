@@ -51,7 +51,7 @@ pnpm test:e2e              # build, then drive the reader in Chromium: anonymous
 
 ## Learn
 
-[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a reading order through the code, and the ideas behind it (authentication against authorisation, sessions and OAuth, row-level security and the server/client boundary, configuration, migrations and going back). `pnpm learn` validates it and builds it with the rung's own `tutors`, into `learn/json/` and `learn/html/`, which git ignores. `tests/unit/learn.test.ts` holds that it builds and validates.
+[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a reading order through the code, and the ideas behind it (authentication against authorisation, sessions and OAuth, row-level security and the server/client boundary, configuration, migrations and going back). `pnpm learn:build` validates it and builds it with the rung's own `tutors`, into `learn/json/` and `learn/html/`, which git ignores. `pnpm learn` does the same, then opens the course in this rung's reader. `tests/unit/learn.test.ts` holds that it builds and validates.
 
 ## Rung 7 source layout
 

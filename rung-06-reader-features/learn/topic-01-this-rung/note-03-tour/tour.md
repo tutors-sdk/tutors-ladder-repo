@@ -17,7 +17,7 @@ pnpm install
 pnpm dev          # build the fixture course, then serve the reader on :5173
 pnpm check        # types, layers, dead code and every test
 pnpm test:e2e     # build, serve and drive the reader in Chromium
-pnpm learn        # build this course with the rung's own tutors program
+pnpm learn        # build this course with the rung's own tutors program and open it in the reader
 ```
 
 Open the reader, press Preferences at the top right, and change the theme, the mode, the code style and the language. Reload the page: each choice comes back. Press Ctrl+K or `/` to search. On a lab or a note, the reading width is beside the text.

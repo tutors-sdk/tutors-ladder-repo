@@ -15,7 +15,8 @@ pnpm install
 pnpm dev              # builds the minimal fixture course into static/, serves on :5173
 pnpm check            # types, layers, dead code and the Vitest suites
 pnpm test:e2e         # builds the reader, serves the build, drives Chromium
-pnpm learn            # builds this course with the rung's own tutors program
+pnpm learn:build      # builds this course with the rung's own tutors program
+pnpm learn            # the same, then opens its home page in the reader
 ```
 
 Open `http://localhost:5173/`. It redirects to `/course/demo-course?course=%2Ftutors.json`: the

@@ -2,7 +2,7 @@
  * The rung's small course in learn/ builds with the rung's own program.
  *
  * Not a requirement on the program, so not a Rule: learn/ is content, and this checks that the
- * content still fits the format the rung documents. `pnpm learn` runs the same three commands
+ * content still fits the format the rung documents. `pnpm learn:build` runs the same three commands
  * on the folder itself. The course is copied first, as every fixture is, so a test run never
  * writes html/ or json/ into the repository's own learn/ folder.
  */
