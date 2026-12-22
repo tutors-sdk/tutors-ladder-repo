@@ -58,6 +58,13 @@ http://localhost:5173/?course=/demo-course/tutors.json     the demo fixture, ser
 pnpm test:e2e              # build, then drive the reader and Tutors Live in Chromium: anonymous, and signed in as two people
 ```
 
+## Learn
+
+[`learn/`](learn/) is a very small Tutors course about this rung: what it adds and why, a tour of the
+code, and the ideas behind it (publish and subscribe and presence, ports and adapters, continuous
+integration and delivery). `pnpm learn` validates it and builds it with this rung's own `tutors`,
+into `learn/json/` and `learn/html/`, which git ignores. `tests/unit/learn.test.ts` holds that it builds and validates.
+
 ## Rung 8 source layout
 
 ```text
