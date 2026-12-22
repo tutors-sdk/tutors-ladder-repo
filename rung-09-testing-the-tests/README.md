@@ -120,10 +120,11 @@ The repository-level structure grows with the product and its quality gates:
 .
 ├─ src/                             applications, course, UI, services and platform
 ├─ tests/                           unit, component, integration, BDD, browser and quality checks
-├─ reports/                         generated API surfaces, baselines and check reports
+├─ reports/api/                     API surface reports; the floors and baselines live beside their tests
 ├─ tools/                           generators and developer/check scripts
+├─ release/                         release claims, rules and harness inputs
 ├─ operate/                         deployment and operational configuration
-└─ docs/                            ladder plan, architecture and contributor guidance
+└─ docs/                            the mono-repo's architecture and contributor guidance
 ```
 
 `course/` groups course types, rules, authoring and generation. `ui/` contains browser-facing components and visual systems. `services/` owns feature and integration services; `platform/` holds shared runtime capabilities; `apps/` contains executable entry points. The later rungs add to these areas rather than teaching a temporary folder structure.

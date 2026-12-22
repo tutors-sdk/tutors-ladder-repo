@@ -436,7 +436,7 @@ classDiagram
 - **Consequences:** an educator's role can be five minutes old (an hour while the host is down), and
   a host that cannot be read gives 503, not a guess. Which hosts are read is the operator's
   decision (`PRIVATE_COURSE_HOSTS`).
-- **Revisited in:** not in the ladder. [Rung 10](../../rung-10-target/docs/architecture.md), as upstream,
+- **Revisited in:** not in the ladder. [Rung 10](../../rung-10-target/docs/ladder-architecture.md), as upstream,
   still has both.
 
 ### 3. The browser never writes; the service key never leaves the server
@@ -466,7 +466,7 @@ classDiagram
 - **Why:** the app is the composition root and may import anything; the platform package then
   imports no service, so `platform-imports-no-services-ui-or-apps` holds without an exception.
 - **Consequences:** a deliberate difference from the mono-repo, recorded as a candidate fix there.
-- **Revisited in:** [rung 10](../../rung-10-target/docs/architecture.md) is upstream's shape, where
+- **Revisited in:** [rung 10](../../rung-10-target/docs/ladder-architecture.md) is upstream's shape, where
   `rbac/src/lock-store.ts` imports the services again.
 
 ### 5. JSON-only routes, and no CORS
@@ -480,7 +480,7 @@ classDiagram
   another site can send never reach a route that acts on them (Rule 0038, from
   [the-server.md](the-server.md)).
 - **Consequences:** no other origin may call the data API.
-- **Revisited in:** [rung 10](../../rung-10-target/docs/architecture.md), where `/api/time` lets the origins
+- **Revisited in:** [rung 10](../../rung-10-target/docs/ladder-architecture.md), where `/api/time` lets the origins
   in `PRIVATE_API_ALLOWED_ORIGINS` read it with the reader's cookie, for Tutors Time.
 
 ### 6. Proved on PGlite, inside `pnpm check`
@@ -549,7 +549,7 @@ Common mistakes the checks catch:
 - **A new lock reaching a reader at once:** a student sees it at their next course visit. Rung 8
   brings Realtime for presence; neither upstream nor the ladder uses it for locks.
 - **Metrics, error reporting and the deployment:** the server logs one line a request.
-  [Rung 10](../../rung-10-target/docs/architecture.md), with `operate/`.
+  [Rung 10](../../rung-10-target/docs/ladder-architecture.md), with `operate/`.
 - **The course catalogue as the front door:** the server keeps a reader's visited courses, but `/`
   still opens the default course. Rung 10's catalogue app.
 - **Ending a session from the server:** the session is the cookie; no rung adds a session list.

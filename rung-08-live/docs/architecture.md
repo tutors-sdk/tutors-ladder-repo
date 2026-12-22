@@ -456,9 +456,9 @@ A quiz is a plain `Lo` whose markdown holds a quiz fence; `@tutors/rules/quiz` s
   ([the-ports.md](the-ports.md)).
 - **Consequences:** Rule 0063 keeps `.channel(` in one module. The whiteboard editor's iframe joins
   a shared board's channel itself, outside the gateway, lifted as upstream has it and recorded.
-- **Revisited in:** not changed. [Rung 10](../../rung-10-target/docs/architecture.md) keeps the mono-repo's
+- **Revisited in:** not changed. [Rung 10](../../rung-10-target/docs/ladder-architecture.md) keeps the mono-repo's
   layer rule `realtime-contracts-self-contained`, which states the same boundary, in
-  `.dependency-cruiser.upstream.cjs`.
+  `tools/config/.dependency-cruiser.cjs`, and runs it in its `pnpm check`.
 
 ### 2. The browser never broadcasts presence
 
@@ -497,7 +497,7 @@ A quiz is a plain `Lo` whose markdown holds a quiz fence; `@tutors/rules/quiz` s
 - **Consequences:** Live is deployed and run separately (`pnpm dev:live`, :5175), linked to the
   reader by `PUBLIC_READER_ORIGIN` and `PUBLIC_LIVE_ORIGIN`. The ladder gives Live the reader's
   five-minute window (`PRESENCE_WINDOW_MS`); upstream's Live never takes a student off.
-- **Revisited in:** [rung 10](../../rung-10-target/docs/architecture.md), which adds three more apps.
+- **Revisited in:** [rung 10](../../rung-10-target/docs/ladder-architecture.md), which adds three more apps.
 
 ### 5. Two answers to a failed optimistic update
 
@@ -577,9 +577,10 @@ Common mistakes the checks catch:
 - **Running a notebook:** the ladder shows saved output; upstream runs Python with Pyodide from a
   CDN. No rung adds it.
 - **Images on a whiteboard:** the server stores a scene's files as none; upstream's fix is an open
-  pull request (#538), which [rung 10](../../rung-10-target/docs/architecture.md)'s refresh would bring.
+  pull request (#538), not merged when [rung 10](../../rung-10-target/docs/ladder-architecture.md) was
+  last regenerated; a later regeneration brings it.
 - **The shared whiteboard inside the gateway:** the editor joins its channel itself, as upstream.
 - **Some literals in English:** the quiz, notebook and whiteboard labels upstream writes as
   literals stay English; see [the-preferences.md](the-preferences.md).
 - **The remaining apps, metrics and the deployment:** catalogue, validator and Tutors Time,
-  `services/time`, `platform/metrics` and `operate/`. [Rung 10](../../rung-10-target/docs/architecture.md).
+  `services/time`, `platform/metrics` and `operate/`. [Rung 10](../../rung-10-target/docs/ladder-architecture.md).

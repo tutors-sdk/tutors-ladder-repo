@@ -2,8 +2,8 @@
 
 > **Status.** Rungs 1–9 are implemented. Rung-10 establishes the target structure: `apps/`, `course/`,
 > `ui/`, `services/` and `platform/` under `src/`. This proposal brings each earlier rung into
-> that same shape, adding areas and packages only when needed. Rung 10 records the implementation
-> now in the repository.
+> that same shape, adding areas and packages only when needed. Rung 10 is the implementation
+> itself: the mono-repo, regenerated from its `main`, passing its own `pnpm check`.
 
 
 ## What it is
@@ -346,15 +346,17 @@ are rung 10's.
 
 ## Rung 10 — The implemented target
 
-Rung-10 is now implemented and provides the target structure for the earlier rungs. The tree
-below shows its current `src/` layout; generated files, `node_modules` and package internals are
-omitted.
+Rung 10 is the real mono-repo. It is regenerated from one commit of
+[tutors-mono-repo](https://github.com/tutors-sdk/tutors-mono-repo)'s `main` (currently `5042b993`)
+with `git archive`, so `src/` is the mono-repo's byte for byte, and it provides the target
+structure for the earlier rungs. The tree below shows its `src/` layout; generated files,
+`node_modules` and package internals are omitted.
 
 ```text
 rung-10-target/src/
 ├─ apps/
-│  ├─ cli/
-│  │  └─ npm/tutors/                  npm wrapper for the unified CLI
+│  ├─ cli/                            the tutors program
+│  │  └─ npm/tutors/                  its npm package
 │  ├─ reader/ · catalogue/ · validator/ · live/ · time/
 ├─ course/
 │  ├─ creation/ · model/ · quiz/ · rules/ · types/
@@ -374,8 +376,9 @@ rung-10-target/src/
    ├─ privacy/ · rbac/ · runes/ · runtime/
 ```
 
-The root also contains `tests/`, `tools/`, `operate/` and documentation. `course/` brings
-together the course model, formats, rules and authoring tools. `ui/` holds client
+The root also contains `tests/`, `tools/`, `reports/`, `release/`, `operate/`, the mono-repo's
+documentation and its `.github/` workflows, which run upstream and are inert inside the ladder.
+`course/` brings together the course model, formats, rules and authoring tools. `ui/` holds client
 components and visual systems; `services/` contains feature and integration services; `platform/`
 holds cross-cutting runtime capabilities; `apps/` contains the CLI and user-facing applications.
 The proposal above stages these same areas from rung 1 onward. Rung 10 adds the remaining
@@ -383,6 +386,13 @@ applications and operations required to ship the complete system, among them `se
 which the plan once placed at rung 6: it serves Tutors Time, and the reader's calendar needs only
 the course's own `calendar.yaml`. Rung 10 also brings `platform/metrics`, which the plan once placed at
 rung 7: metrics, error reporting and their transport arrive with the deployment that reads them.
+
+Its `pnpm check` is the mono-repo's CI job "Build & Test", step for step: builds, types in all five
+apps, API surface reports, lint, knip, the portability ratchet, every Vitest suite with coverage and
+its floors (the layer rules among them), and the fuzz tests. One test is left out because it needs
+the repository's root to be the git root. The gates that need Docker, the network or a pull
+request run only in the mono-repo; the rung's README lists them, and says how to regenerate the
+rung.
 
 
 ## What the trees revealed
