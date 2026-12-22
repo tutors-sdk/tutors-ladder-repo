@@ -1,7 +1,7 @@
 /**
  * Builds the fixture courses into the reader's static/ folder.
  *
- *     pnpm generate:reader-course [minimal-course|demo-course]
+ *     pnpm generate:reader-course [minimal-course|demo-course|learn]
  *
  * The reader needs a course to read, and on this rung there is no server to fetch one from.
  * So `tutors build` writes tutors.json and its assets into `src/apps/reader/static/`, and
@@ -12,6 +12,9 @@
  * opens a second course on the same origin. That is what lets the browser tests prove that a
  * course chosen with `?course=` survives following its cards: the second course lives under a
  * path, so its id carries an encoded slash through every URL.
+ *
+ * `learn` is the rung's own small course, from learn/ rather than tests/fixtures/. `pnpm learn` asks
+ * for it, so the course about this rung opens in this rung's reader.
  *
  * This file is the seam between the two halves at their most literal: the authoring side
  * writes a file, the reading side reads it, and nothing else passes between them. A real
@@ -34,19 +37,22 @@ const root = path.join(here, "..");
 
 export const READER_STATIC = path.join(root, "src", "apps", "reader", "static");
 const FIXTURES = path.join(root, "tests", "fixtures");
+const LEARN = path.join(root, "learn");
+/** What `pnpm learn:build` writes into learn/. Output, not course. */
+const BUILT = new Set([path.join(LEARN, "json"), path.join(LEARN, "html")]);
 const KEEP = new Set(["icons", "excalidraw-editor.html", "excalidraw-viewer.html"]);
 
 async function built(fixture: string): Promise<string | undefined> {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), "reader-course-"));
   const dir = path.join(parent, fixture);
-  fs.cpSync(path.join(FIXTURES, fixture), dir, { recursive: true });
+  fs.cpSync(fixture === "learn" ? LEARN : path.join(FIXTURES, fixture), dir, { recursive: true, filter: (source) => !BUILT.has(source) });
   return (await buildJson(dir)) === 0 ? path.join(dir, "json") : undefined;
 }
 
 export async function buildReaderCourse(fixture: string): Promise<number> {
   const fixtures = fs.readdirSync(FIXTURES, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   const outputs = new Map<string, string>();
-  for (const name of fixtures) {
+  for (const name of fixture === "learn" ? [...fixtures, "learn"] : fixtures) {
     const json = await built(name);
     if (!json) return 1;
     outputs.set(name, json);

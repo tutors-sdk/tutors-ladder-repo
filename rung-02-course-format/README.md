@@ -146,7 +146,7 @@ browser with no file system at all.
 ## Quality: two new kinds of gate
 
 ```bash
-pnpm check        # types, architecture, tests — 79 of them
+pnpm check        # types, architecture, tests — 82 of them
 ```
 
 Rung 1 had three gates. Rung 2 adds two of a different sort: both check that **two things
@@ -199,6 +199,13 @@ that is actually there.
 Still no `.feature` file and no EARS audit: nothing on this rung binds a requirement to its
 test or lints the sentences, so a second document would drift the week it was written. Rung 3
 earns the runner.
+
+## Learn
+
+`learn/` is a very small Tutors course about this rung: what it adds and why, a reading order,
+and the ideas behind it (data contracts and schemas, golden files, semantic versioning as a
+promise). `pnpm learn` validates it and builds it with this rung's own `tutors` into
+`learn/json/` and `learn/html/`, which git ignores; `tests/bdd/learn.test.ts` holds that it does.
 
 ## Exercises
 

@@ -52,7 +52,7 @@
       "patch": "coverage-floors.patch",
       "command": "pnpm test:coverage",
       "expect": [
-        "Tests  1306 passed (1306)",
+        "Tests  1309 passed (1309)",
         "ERROR: Coverage for statements (90.59%) does not meet \"src/course/rules/**\" threshold (96%)"
       ]
     },

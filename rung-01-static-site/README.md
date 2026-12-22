@@ -116,6 +116,13 @@ In rough order of what they teach.
    `generator-site-knows-no-authoring` says. The other direction is allowed, so importing from `site/`
    into `authoring/` passes.
 
+## Learn
+
+`learn/` is a small Tutors course about this rung: what it is, why it exists, a tour of the
+code, and the ideas behind it. `pnpm learn` builds it with this rung's own `tutors website`
+into `learn/html/`, which git ignores; open `learn/html/index.html`. `tests/unit/learn.test.ts`
+holds that it keeps building.
+
 ## Quality, from the first rung
 
 Two-thirds of the real Tutors repository is assurance machinery. It is not bolted on at the

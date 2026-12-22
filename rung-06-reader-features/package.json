@@ -13,6 +13,8 @@
     "website": "node src/apps/cli/main.ts website",
     "build": "node src/apps/cli/main.ts build",
     "validate": "node src/apps/cli/main.ts validate",
+    "learn": "pnpm learn:build && node tools/build-reader-course.ts learn && pnpm --filter @tutors/reader dev --open",
+    "learn:build": "cd learn && node ../src/apps/cli/main.ts website && node ../src/apps/cli/main.ts build && node ../src/apps/cli/main.ts validate",
     "dev": "pnpm generate:reader-course && pnpm --filter @tutors/reader dev",
     "build:reader": "pnpm generate:reader-course && pnpm --filter @tutors/reader build",
     "preview": "pnpm --filter @tutors/reader preview",

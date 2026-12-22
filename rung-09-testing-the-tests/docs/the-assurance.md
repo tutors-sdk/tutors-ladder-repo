@@ -311,8 +311,8 @@ index …
 
 ```text
 $ pnpm test:coverage
- Test Files  41 passed (41)
-      Tests  1306 passed (1306)
+ Test Files  42 passed (42)
+      Tests  1309 passed (1309)
 ERROR: Coverage for lines (90.59%) does not meet "src/course/rules/**" threshold (96%)
 ERROR: Coverage for functions (87.09%) does not meet "src/course/rules/**" threshold (94%)
 ERROR: Coverage for statements (90.59%) does not meet "src/course/rules/**" threshold (96%)

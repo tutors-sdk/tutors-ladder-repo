@@ -13,6 +13,7 @@
   },
   "scripts": {
     "website": "node src/apps/cli/main.ts website",
+    "learn": "cd learn && node ../src/apps/cli/main.ts website",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:bdd": "vitest run tests/bdd",
