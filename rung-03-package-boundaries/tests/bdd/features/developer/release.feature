@@ -1,0 +1,95 @@
+Feature: Release the rung
+
+  A rung is something a person can release, not only something they can run: one version, a
+  changelog that says what it holds, and artefacts anyone can build again and compare. These
+  Rules are what a release owes the people who take it. `pnpm release:check` and
+  `pnpm release:pack` keep them; docs/the-release.md says how a release is made.
+
+  Rules 0064 to 0066 arrived on rung 1 and 0067 on rung 2, as test titles; this rung writes them
+  here with 0068, its own. They are numbered after the ladder's last Rule, so an id means one
+  thing on every rung.
+
+  @rule-0064 @ears-event-driven
+  Rule: When asked for its version, tutors shall print the version in the rung's package.json and exit zero.
+
+    Rationale: the version a person reports in a bug is only useful if it is the version that
+    was released.
+
+    Scenario: each way of asking
+      When the author runs tutors with each of:
+        | flag      |
+        | --version |
+        | -V        |
+        | version   |
+      Then each answer shall be tutors and the root package.json version
+
+  @rule-0065 @ears-event-driven
+  Rule: When a release is checked, tutors shall name every reason the rung cannot be released as the version in its package.json.
+
+    Rationale: a release that is refused should say every reason at once, not one per attempt.
+
+    Scenario: a rung in order
+      Given a rung at 1.0.0 with a changelog section for 1.0.0, a licence and a private package
+      When the release is checked
+      Then there shall be no problems
+
+    Scenario: a rung with four things wrong
+      Given a rung at 1.1.0 with a changelog section for 1.0.0 only, no licence and a package that is not private
+      When the release is checked
+      Then the problems shall be:
+        | problem                                                                                       |
+        | CHANGELOG.md has no section for 1.1.0; move the Unreleased entries under "## [1.1.0] - <date>" |
+        | CHANGELOG.md's newest section is 1.0.0, but package.json says 1.1.0                            |
+        | LICENSE is missing                                                                            |
+        | package.json must say "private": true; a rung is released on GitHub, never to a registry       |
+
+  @rule-0066 @ears-event-driven
+  Rule: When a release is packed, tutors shall write the same artefacts and the same SHA256SUMS from the same commit.
+
+    Rationale: a checksum only proves something if anyone can build the same commit and get the
+    same bytes.
+
+    Scenario: packed twice
+      When the rung is packed twice
+      Then both SHA256SUMS shall be the same
+      And SHA256SUMS shall list the schema and the site's archive
+
+  @rule-0067 @ears-event-driven
+  Rule: When a release is checked, tutors shall refuse a version whose bump is smaller than the change to the contract since the last release.
+
+    Rationale: whoever reads tutors.json or imports a package trusts the version number to say
+    whether their code still works.
+
+    Scenario: a field the last release wrote is gone
+      Given a rung whose release 1.0.0 is recorded
+      And the generator no longer writes the course's credits
+      When the release is checked as "1.0.1"
+      Then the problem shall be "tutors.json /properties/credits is no longer written: needs a major release, but 1.0.0 → 1.0.1 is a patch"
+
+    Scenario: an export is gone
+      Given a rung whose release 1.0.0 is recorded
+      And @tutors/model no longer exports decorateCourseTree
+      When the release is checked as "1.1.0"
+      Then the problem shall be "export @tutors/model decorateCourseTree removed: needs a major release, but 1.0.0 → 1.1.0 is a minor"
+
+    Scenario: an optional field is added
+      Given a rung whose release 1.0.0 is recorded
+      And the schema gains an optional licence on the course
+      When the release is checked as "1.1.0"
+      Then there shall be no problems
+
+    Scenario: the first release
+      Given a rung with no record of a release
+      When the release is checked as "1.0.0"
+      Then there shall be no problems
+
+  @rule-0068 @ears-ubiquitous
+  Rule: tutors shall carry one version, in the root package.json, and keep every package private.
+
+    Rationale: the packages are never released on their own, so a version of their own would be
+    a number nobody can act on, and a package that is not private could be published by accident.
+
+    Scenario: the workspace as it stands
+      When the workspace's package.json files are read
+      Then only the root shall have a version other than 0.0.0
+      And every package shall be private

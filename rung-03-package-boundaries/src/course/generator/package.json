@@ -1,6 +1,6 @@
 {
   "name": "@tutors/gen",
-  "version": "3.0.0",
+  "version": "0.0.0",
   "description": "A course folder becomes a Course, tutors.json or static website.",
   "license": "MIT",
   "type": "module",
