@@ -53,6 +53,8 @@ style: |
   .ladder { margin-top: -8px; }
   .small { font-size: 23px; }
   .go { display: grid; gap: 24px; grid-template-columns: 230px 1fr; }
+  section.dark .flow > div { background: #1E1E1E; border-color: #3A3A3A; }
+  section.dark code { background: #2A2A2A; color: #F6F6F6; }
   section.dark { background: #111111; color: #F6F6F6; }
   section.dark h1, section.dark h3 { color: #FFFFFF; }
   section.dark h5, section.dark a { color: #7DCBD3; }
@@ -72,7 +74,7 @@ style: |
 From one npm package in 2016 to four repositories, and a way in for you
 
 <!--
-Welcome. This is the story of Tutors in three moves: ten years of steady evolution, six months of revolution, and an invitation.
+Welcome. This is the story of Tutors in three moves: ten years of steady evolution, six months of revolution, and an invitation. The revolution is mostly about trust: a clear architecture, releases we can defend, and a hardened product.
 
 Every number in this deck was counted from git, GitHub and npm on 23 December 2026. The scripts that counted them are in presentation/tools, and the method is on the last slide.
 -->
@@ -90,7 +92,7 @@ The top bar is ten years. The bottom bar is the last six months, stretched out.
 
 tutors 1.0.0 went to npm on 1 November 2016. tutors-ts, the TypeScript rewrite, followed on 6 June 2017 and tutors-json on 27 June 2019. The tutors-sdk/tutors repository opened on 26 June 2022, moved to SvelteKit on 6 January 2023 (PR 193) and to Svelte 5 in November 2024.
 
-The mono-repo starts on 27 July 2026, the harness on 17 September, 17.0.0 ships on 14 October, Studio starts on 8 November and the ladder on 14 December.
+The mono-repo starts on 27 July 2026, the harness on 17 September, 17.0.0 ships on 14 October, Studio starts on 8 November, the ladder on 14 December and release-please on 18 December.
 -->
 
 ---
@@ -243,7 +245,7 @@ Jordan Harrison and Eamonn de Leastar built the reader together in 2022 and 2023
 
 Jordan's 2026 segment, without a label, is 140 commits. Jordan came back after two years and built the Paper design.
 
-Claude in red is commits where the AI assistant is the author. Slide 25 is honest about how that works.
+Claude in red is commits where the AI assistant is the author. Slide 33 is honest about how that works.
 -->
 
 ---
@@ -331,6 +333,56 @@ The package count is today's. The validator joined later in the year.
 
 ##### Part 3 · One repository
 
+# First we moved in, then we drew the lines
+
+| | August | September | December |
+|---|---|---|---|
+| Packages | 16 | 25 | **38** |
+| Boundary rules checked by CI | 0 | 7 | **16** |
+| Grouped by | how it was packaged | how it was packaged | **what it does** |
+
+- **16 September:** the first rules. An app may not reach into another app.
+- **16 December:** all product code moves into five areas under `src/`
+- The new shape was worked out **in the ladder first**. Rung 10 was the target.
+
+<!--
+The first import rules landed on 16 September 2026. More followed: no database client in browser code, no circular imports between packages, and sign-in kept behind one adapter so the provider can be swapped.
+
+The December move changed no behaviour and renamed no package. It moved files and updated what pointed at them. docs/REPO-RESTRUCTURE.md has the design.
+
+The columns are the repository on 6 August, 1 October (end of September) and 23 December. Rules are named rules in the dependency-cruiser configuration.
+-->
+
+---
+
+##### Part 3 · One repository
+
+# Guess where it lives, and be right
+
+<div class="flow">
+<div><b>course</b>What a course is: format, rules, generator</div>
+<div><b>platform</b>Languages, settings, logging, permissions</div>
+<div><b>services</b>Loading courses, sign-in, student data</div>
+<div><b>ui</b>Components, themes, navigation</div>
+<div><b>apps</b>The five websites and the command line</div>
+</div>
+
+- Five folders under `src/`. Each uses only itself and what is **to its left**.
+- That is checked on every pull request, so the map cannot go out of date
+- Want a new kind of card? Start in `course`. A new colour? `ui`. A new page? `apps`.
+
+<!--
+This is the layout since 16 December 2026, and every rung of the ladder uses the same folder names.
+
+The one rule about direction is what lets you change something without knowing everything. If you work in ui, nothing in course can depend on you.
+
+docs/ARCHITECTURE.md has a "Where to start" table for common tasks.
+-->
+
+---
+
+##### Part 3 · One repository
+
 # What students and lecturers got
 
 <div class="cols">
@@ -391,12 +443,288 @@ All six repositories together. September 2026 has the most commits, 681. October
 
 More pull requests were merged in 2026, 806, than in 2022 to 2025 together, 687.
 
-Volume alone proves nothing, and AI tools explain part of it. The next part is about what kept that volume safe. December is counted to the 23rd.
+Volume alone proves nothing, and AI tools explain part of it. The next two parts are about what kept that volume safe. December is counted to the 23rd.
 -->
 
 ---
 
-##### Part 4 · Growing up
+##### Part 4 · Release with confidence
+
+# The harness asks one question
+
+<div class="card question">Is every difference between this release and the last one intended?</div>
+
+<div class="flow">
+<div><b>Run both</b>The live version and the candidate, side by side</div>
+<div><b>Use them</b>Automated students and lecturers visit both</div>
+<div><b>Compare</b>Pages, pictures, network calls, headers, logs and speed</div>
+<div><b>Explain</b>Each difference is traced to the change that caused it</div>
+</div>
+
+One find: error reports were being **thrown away** when a student closed the page.
+
+<!--
+Normal tests check what we thought of. The harness finds what we did not.
+
+The example is mono-repo issue 353. Error reports sent as a page closed were refused in production with a 400. The harness saw it in the network log.
+
+It currently has 1,903 tests of its own and is at version 1.69.0.
+-->
+
+---
+
+##### Part 4 · Release with confidence
+
+# Who checks the checker?
+
+<div class="cols">
+<div>
+
+<div class="big">24</div>
+
+faults we plant on purpose. The harness must catch **every one**, or it has no business judging a release.
+
+</div>
+<div class="card">
+
+### And it judges itself first
+
+Every night it compares the live version **with itself**. Anything that differs is noise, not a finding.
+
+Without a clean run from the last seven days, it may warn but it may not fail a release.
+
+</div>
+</div>
+
+The harness only sees published images, so the change it is judging **cannot quietly weaken it**.
+
+<!--
+The planted faults include a missing security header, a vulnerable package, a secret in the environment and an unsigned build. They are listed in mutants/mutants.yaml in the harness repository.
+
+Comparing production with itself is called an A/A run. It is what turns "something moved" into "something moved because of you".
+
+The harness started on 17 September 2026, four days before the mono-repo began telling it what was deployed.
+-->
+
+---
+
+<!-- _class: dark -->
+
+##### Part 4 · Release with confidence
+
+# From 892 unexplained differences to none
+
+<div class="cols">
+<div>
+<div class="big">892</div>
+
+**28 September.** Next release against the live one. Most were real changes that nobody had written down.
+
+</div>
+<div>
+<div class="big">0</div>
+
+**22 December.** 18.0 against 18.1. Every difference traced to a change someone meant to make.
+
+</div>
+</div>
+
+&nbsp;
+
+This lets us release often without holding our breath.
+
+<!--
+The 892 was the forecast on 28 September against 16.2.2. 717 of them came from one change to the container image, and 155 from the Paper design.
+
+The zero is the harness run of 22 December, 18.0.0 against 18.1.0, which passed.
+
+Zero unexplained does not mean zero differences. It means each one has an owner and a reason.
+-->
+
+---
+
+##### Part 4 · Release with confidence
+
+# Then we wrote the release down
+
+<div class="three">
+<div class="card"><h3>3 August</h3>A release strategy. How branches, versions and candidates should work.</div>
+<div class="card"><h3>27 September</h3>One page of standard work. Three roles, twelve steps, one owner for each.</div>
+<div class="card"><h3>14 October</h3>17.0 is the first release cut after it, with the new design inside.</div>
+</div>
+
+&nbsp;
+
+- Every step has a **done-when** that is a file or a recorded action, never a feeling
+- **Stop the line:** if the harness fails a release, no score and no argument talks it back on
+- "Human error" is never an accepted cause. It is where the questions start.
+
+<!--
+The page is release/SOP.md in the mono-repo. The roles are Captain, Reviewer and Contributors. The Reviewer must not have written any of the changes in the release.
+
+The ideas are from Lean: standard work, stopping the line, going to look for yourself, and improving the system after every stop.
+
+You cannot automate a process nobody has written down. This page is what made the next slides possible.
+-->
+
+---
+
+##### Part 4 · Release with confidence
+
+# Written down, we could see what hands forget
+
+| Release | What slipped |
+|---|---|
+| 17.0 | The step that records what production runs was never done, so the harness kept judging against the old release |
+| 17.1 | Went live with no version tag, so the harness judged the wrong release |
+| 18.0 | Cut with no changes declared: **250** unexplained differences |
+
+<div class="stats">
+<div class="stat"><b>17</b>things to do by hand</div>
+<div class="stat"><b>3 hours</b>of someone's attention</div>
+<div class="stat"><b>7</b>were only paperwork</div>
+</div>
+
+<!--
+These come from the mono-repo's own review of its release path in docs/RELEASES.md, and from the comments in deploy-pin-pr.yml.
+
+None of these was carelessness. Each is a step a tired person skips once. That is the argument for a machine doing it.
+
+The 17 count steps in the table of the 18.0.0 release. The seven that went are choosing the version, the branch, the version bump, the changelog headings, opening the release pull request, the hand-made tag and the hand-made GitHub release.
+-->
+
+---
+
+##### Part 4 · Release with confidence
+
+# release-please takes over the paperwork
+
+<div class="flow">
+<div><b>1. Merge</b>A pull request says what it changes, in its title and the changelog</div>
+<div><b>2. Collect</b>One release pull request keeps the next version and its notes</div>
+<div><b>3. Build</b>One click builds a candidate and signs its images</div>
+<div><b>4. Judge</b>The harness sets the <strong>release gate</strong> on that exact commit</div>
+<div><b>5. Ship</b>A person merges. Tag, release and images follow</div>
+</div>
+
+- The gate is **required**. No pass, no merge, and any new commit needs a new pass.
+- **Hotfixes take the same road**, so the most hurried release is judged like every other
+- People keep the judgement: is it ready, and do we go?
+
+<!--
+release-please arrived on 18 December 2026 (pull request 709). 18.1.0 on 21 December was the first release to go through it.
+
+The version number comes from the pull request titles. A fix makes a patch, a feature makes a minor, a breaking change makes a major.
+
+If somebody bypassed the gate, the release would be tagged but nothing would be promoted or published. Production would not change.
+-->
+
+---
+
+<!-- _class: dark -->
+
+##### Part 4 · Release with confidence
+
+# Continuous delivery: 18.1 released in 56 minutes
+
+<div class="flow">
+<div><b>12:02</b>Eamonn cuts the candidate with one click</div>
+<div><b>12:45</b>The harness passes it, and the gate goes green</div>
+<div><b>12:58</b>Eamonn merges. The release is out 18 seconds later</div>
+<div><b>13:03</b>A bot opens the pull request to put it live</div>
+<div><b>Next day, 09:24</b>Eamonn merges that too</div>
+</div>
+
+- `main` is **always a release in waiting**. Every night the harness judges it as if we shipped today.
+- The images we publish are **the exact build that was judged**, not a rebuild
+- A person still presses the button, on purpose
+
+<!--
+The 56 minutes run from cutting the final candidate to the published release. The times are UTC on 21 and 22 December 2026, from the workflow runs, the gate status, the release and the pull requests (737 for the release, 742 for going live).
+
+It was not perfect. It took a second candidate, and one small job after the release, which keeps a copy of the released code on a branch, failed. A fix is waiting in pull request 744.
+
+This is continuous delivery, not continuous deployment. We can ship at any time, and a person decides when. After the final merge, someone still rolls it out, on Netlify or Kubernetes, and confirms it. Netlify builds its own copy from the released commit. npm publishing also waits for an approval.
+
+From a release strategy on 3 August to this took under five months.
+-->
+
+---
+
+##### Part 5 · Hardened
+
+# Hardened, layer by layer
+
+<div class="cols">
+<div class="card">
+
+### What we build with
+
+GitHub Actions pinned to exact versions. Images signed, with a list of what is inside and proof of where they were built.
+
+</div>
+<div class="card">
+
+### Student data
+
+Every public table has row-level security. Student data goes through our own server, and signed-out access is switched off in the database.
+
+</div>
+<div class="card">
+
+### Where it runs
+
+Containers run without root, on a read-only disk, and report whether they are healthy.
+
+</div>
+<div class="card">
+
+### The code itself
+
+Scanners look for unsafe code, unsafe workflows and vulnerable packages.
+
+</div>
+</div>
+
+**OpenSSF security score:** 6.4 in August, **8.3 out of 10** in December.
+
+<!--
+Dates: workflow hardening on 29 August, CodeQL and Scorecard on 31 August, containers on 15 September, signing and the list of contents (SBOM) on 19 September, row-level security on every public table on 24 September, build provenance on 16 October, and the database lockdown in 18.1 on 21 December.
+
+The score is OpenSSF Scorecard, an outside measure of open source security practice. 6.4 is from 31 August and 8.3 from 16 December, both recorded in docs/security/scorecard-baseline.md.
+
+The scanners are CodeQL, zizmor, Trivy and SonarCloud.
+-->
+
+---
+
+##### Part 5 · Hardened
+
+# An outage that became a check
+
+<div class="flow">
+<div><b>What happened</b>17.1 needed two new settings. Production did not have them.</div>
+<div><b>What we saw</b>The health check said fine, while part of the reader answered with errors.</div>
+<div><b>What changed</b>An app now names what it is missing, and reports itself unhealthy.</div>
+</div>
+
+- A Netlify build with a missing setting **fails**, so the working version stays up
+- On Kubernetes, the old copies keep running until the new ones are ready
+- CI fails if the code reads a setting nobody has declared
+
+This is the habit behind the whole part: **fix it once, then make it impossible to repeat.**
+
+<!--
+This was 3 November 2026. The change was written the same day, with seven new requirements, Rules 0683 to 0689.
+
+The missing settings were a database key and a list of allowed addresses. Every setting had been marked optional, so nothing complained.
+
+Tell this one honestly. A project that shows its outages is one a newcomer can trust.
+-->
+
+---
+
+##### Part 5 · Hardened
 
 # From 27 tests to 2,839
 
@@ -412,7 +740,7 @@ The harness adds 1,903 tests of its own and Studio adds 456. Coverage floors ros
 
 ---
 
-##### Part 4 · Growing up
+##### Part 5 · Hardened
 
 # Requirements you can run
 
@@ -440,7 +768,7 @@ There are 919 scenarios in the mono-repo.
 
 ---
 
-##### Part 4 · Growing up
+##### Part 5 · Hardened
 
 # Tests that are tested
 
@@ -483,7 +811,7 @@ A high test count is easy to fake. This slide is why ours means something.
 
 ---
 
-##### Part 4 · Growing up
+##### Part 5 · Hardened
 
 # Someone else reads every change
 
@@ -499,105 +827,21 @@ It is good news for a newcomer too. Somebody will read what you send. July's six
 
 ---
 
-##### Part 4 · Growing up
-
-# The release paperwork does itself
-
-<div class="flow">
-<div><b>1. Merge</b>Every pull request says what it changes, in its title and the changelog</div>
-<div><b>2. Collect</b>A release pull request keeps the next version and its notes up to date</div>
-<div><b>3. Build</b>A candidate is built, and its images are signed</div>
-<div><b>4. Judge</b>The harness compares it with what students use today</div>
-<div><b>5. Ship</b>A person merges. The tag and release follow</div>
-</div>
-
-- **7 steps done by hand are gone**, such as picking the version, cutting the branch and writing the tag
-- People keep the parts that need judgement: is it ready, and do we go?
-- **23 workflows** do the checking and building, up from 4 in August
-
-<!--
-The tool that keeps the release pull request is release-please, added on 18 December. Images go to quay.io, signed with cosign, each with a list of what is inside it.
-
-The seven hand steps are listed in docs/RELEASES.md in the mono-repo. It also records why they had to go: 17.1.0 once went live without its tag, so the harness judged the wrong release.
--->
-
----
-
-##### Part 5 · The family
+##### Part 6 · The family
 
 # Four repositories, one job each
 
 <img class="chart" src="img/family.svg" alt="Studio, the mono-repo, the release harness and the ladder, and what passes between them">
 
 <!--
-The mono-repo is the product. Studio is for lecturers who would rather not open a terminal. The harness decides whether a release is safe. The ladder is for you.
+The mono-repo is the product. Studio is for lecturers who would rather not open a terminal. The harness, which we have met, decides whether a release is safe. The ladder is for you.
 
 They are separate because they change for different reasons and at different speeds. They stay in step through published things: npm packages, signed images and release files, never through copied code with local edits.
 -->
 
 ---
 
-##### Part 5 · The family
-
-# The harness asks one question
-
-<div class="card question">Is every difference between this release and the last one intended?</div>
-
-<div class="flow">
-<div><b>Run both</b>The live version and the candidate, side by side</div>
-<div><b>Use them</b>Automated students and lecturers visit both</div>
-<div><b>Compare</b>Pages, pictures, network calls, headers, logs and speed</div>
-<div><b>Explain</b>Each difference is traced to the change that caused it</div>
-</div>
-
-One find: error reports were being **thrown away** when a student closed the page.
-
-<!--
-Normal tests check what we thought of. The harness finds what we did not.
-
-The example is mono-repo issue 353. Error reports sent as a page closed were refused in production with a 400. The harness saw it in the network log.
-
-It currently has 1,903 tests of its own and is at version 1.69.0.
--->
-
----
-
-<!-- _class: dark -->
-
-##### Part 5 · The family
-
-# From 892 unexplained differences to none
-
-<div class="cols">
-<div>
-<div class="big">892</div>
-
-**28 September.** Next release against the live one. Most were real changes that nobody had written down.
-
-</div>
-<div>
-<div class="big">0</div>
-
-**22 December.** 18.0 against 18.1. Every difference traced to a change someone meant to make.
-
-</div>
-</div>
-
-&nbsp;
-
-This lets us release often without holding our breath.
-
-<!--
-The 892 was the forecast on 28 September against 16.2.2. 717 of them came from one change to the container image, and 155 from the Paper design.
-
-The zero is the harness run of 22 December, 18.0.0 against 18.1.0, which passed.
-
-Zero unexplained does not mean zero differences. It means each one has an owner and a reason.
--->
-
----
-
-##### Part 5 · The family
+##### Part 6 · The family
 
 # Studio: Tutors without the terminal
 
@@ -627,7 +871,7 @@ The picture shows the course check. It proposes renaming a folder and adding a m
 
 ---
 
-##### Part 5 · The family
+##### Part 6 · The family
 
 # How we build with AI, honestly
 
@@ -663,33 +907,7 @@ In Studio and the harness, Claude also merges its own pull requests once every c
 
 ---
 
-##### Part 6 · Open the door
-
-# Guess where it lives, and be right
-
-<div class="flow">
-<div><b>course</b>What a course is: format, rules, generator</div>
-<div><b>platform</b>Languages, settings, logging, permissions</div>
-<div><b>services</b>Loading courses, sign-in, student data</div>
-<div><b>ui</b>Components, themes, navigation</div>
-<div><b>apps</b>The five websites and the command line</div>
-</div>
-
-- Five folders under `src/`. Each uses only itself and what is **to its left**.
-- That is checked on every pull request, so the map cannot go out of date
-- Want a new kind of card? Start in `course`. A new colour? `ui`. A new page? `apps`.
-
-<!--
-This is the layout since 16 December 2026, and every rung of the ladder uses the same folder names.
-
-The one rule about direction is what lets you change something without knowing everything. If you work in ui, nothing in course can depend on you.
-
-docs/ARCHITECTURE.md has a "Where to start" table for common tasks.
--->
-
----
-
-##### Part 6 · Open the door
+##### Part 7 · Open the door
 
 # Clean, and kept clean
 
@@ -710,7 +928,7 @@ The coverage figure is the floor for statements that CI enforces. TODO and FIXME
 
 ---
 
-##### Part 6 · Open the door
+##### Part 7 · Open the door
 
 # Ten minutes to a running course
 
@@ -735,7 +953,7 @@ In October we walked through this as a brand new contributor, wrote down everyth
 
 ---
 
-##### Part 6 · Open the door
+##### Part 7 · Open the door
 
 # People have already walked in
 
@@ -772,7 +990,7 @@ Thank them by name when you present this. They are the proof that the door is op
 
 ---
 
-##### Part 7 · Your turn
+##### Part 8 · Your turn
 
 # The ladder: ten rungs into Tutors
 
@@ -788,7 +1006,7 @@ Rung 1 is about 2,900 lines of TypeScript. Its reading order takes you through a
 
 ---
 
-##### Part 7 · Your turn
+##### Part 8 · Your turn
 
 # Your first evening
 
@@ -816,7 +1034,7 @@ These are the first and last exercises in rung 1's README. In between, you show 
 
 <!-- _class: dark -->
 
-##### Part 7 · Your turn
+##### Part 8 · Your turn
 
 # Pick a rung, then pick an issue
 

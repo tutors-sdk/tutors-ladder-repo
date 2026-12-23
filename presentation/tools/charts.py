@@ -172,8 +172,8 @@ def timeline():
     parts.append(f'<path d="M{x(date(2026, 7, 27)):.1f} {y + 26} L{x0} {z - 8} H{x1} L{x(date(2026, 12, 23)):.1f} {y + 26}z" fill="{TEAL}" opacity="0.1"/>')
     parts += [rect(x0, z, x1 - x0, 24, TEAL, 4), text((x0 + x1) / 2, z + 17, "July to December 2026", 15, "#FFFFFF", "middle", 600)]
     zoom = lambda d: x0 + (d - a).days * (x1 - x0) / (b - a).days
-    for day, name, more, low in [(date(2026, 7, 27), "One repository", "27 July", 0), (date(2026, 9, 17), "Release harness", "17 September", 0), (date(2026, 10, 14), "17.0, the new look", "14 October", 70), (date(2026, 11, 8), "Studio", "8 November", 0), (date(2026, 12, 14), "The ladder", "14 December", 70)]:
-        parts += [line(zoom(day), z + 24, zoom(day), z + 40 + low, MUTED), text(zoom(day), z + 60 + low, name, 19, INK, "start" if day.month < 12 else "middle", 600), text(zoom(day), z + 82 + low, more, 15, MUTED, "start" if day.month < 12 else "middle")]
+    for day, name, more, low in [(date(2026, 7, 27), "One repository", "27 July", 0), (date(2026, 9, 17), "Release harness", "17 September", 0), (date(2026, 10, 14), "17.0, the new look", "14 October", 70), (date(2026, 11, 8), "Studio", "8 November", 0), (date(2026, 12, 14), "The ladder", "14 December", 0), (date(2026, 12, 18), "release-please", "18 December", 70)]:
+        parts += [line(zoom(day), z + 24, zoom(day), z + 40 + low, MUTED), text(zoom(day), z + 60 + low, name, 19, INK, "start" if day.month < 12 else "middle" if low else "end", 600), text(zoom(day), z + 82 + low, more, 15, MUTED, "start" if day.month < 12 else "middle" if low else "end")]
     save("timeline", 1140, 425, parts, "Timeline: npm package 2016, open repository 2022, one repository, harness, Studio and ladder in 2026")
 
 

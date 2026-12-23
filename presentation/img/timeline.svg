@@ -52,7 +52,10 @@
 <line x1="793.0" y1="286.0" x2="793.0" y2="302.0" stroke="#636363" stroke-width="1"/>
 <text x="793.0" y="322.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Studio</text>
 <text x="793.0" y="344.0" font-size="15" fill="#636363" text-anchor="start" font-weight="400">8 November</text>
-<line x1="1001.5" y1="286.0" x2="1001.5" y2="372.0" stroke="#636363" stroke-width="1"/>
-<text x="1001.5" y="392.0" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">The ladder</text>
-<text x="1001.5" y="414.0" font-size="15" fill="#636363" text-anchor="middle" font-weight="400">14 December</text>
+<line x1="1001.5" y1="286.0" x2="1001.5" y2="302.0" stroke="#636363" stroke-width="1"/>
+<text x="1001.5" y="322.0" font-size="19" fill="#202020" text-anchor="end" font-weight="600">The ladder</text>
+<text x="1001.5" y="344.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">14 December</text>
+<line x1="1024.7" y1="286.0" x2="1024.7" y2="372.0" stroke="#636363" stroke-width="1"/>
+<text x="1024.7" y="392.0" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">release-please</text>
+<text x="1024.7" y="414.0" font-size="15" fill="#636363" text-anchor="middle" font-weight="400">18 December</text>
 </svg>
