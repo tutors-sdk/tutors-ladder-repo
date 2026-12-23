@@ -1,0 +1,192 @@
+/**
+ * The contract decides the bump: each kind of difference, the bump it needs, and the record of
+ * the last release that the comparison reads.
+ *
+ * The schemas here are small made-up ones, so each test changes one thing and says what it
+ * expects of it. The record is written into a temporary copy of the rung's own contract files.
+ */
+import { describe, expect, it } from "vitest";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import {
+  API_FILE,
+  apiChanges,
+  bumpBetween,
+  bumpProblems,
+  contractProblems,
+  currentContract,
+  GOLDEN_FILE,
+  readReleased,
+  RELEASED,
+  ruleChanges,
+  SCHEMA_FILE,
+  schemaChanges,
+  shapeChanges,
+  shapeOf
+} from "../../tools/release/contract.ts";
+import { ROOT } from "../../tools/release/check.ts";
+import { record } from "../../tools/release/record.ts";
+
+const schema = {
+  description: "A course.",
+  type: "object",
+  required: ["id", "title"],
+  properties: {
+    id: { type: "string" },
+    title: { type: "string" },
+    kind: { enum: ["talk", "lab"] }
+  }
+};
+const edit = (change: (copy: any) => void) => {
+  const copy = structuredClone(schema);
+  change(copy);
+  return copy;
+};
+const bumps = (changes: { bump: string }[]) => changes.map((change) => change.bump);
+
+describe("a change to the schema", () => {
+  it.each([
+    ["a field removed", (s: any) => delete s.properties.title, "major"],
+    ["a field retyped", (s: any) => (s.properties.id.type = "number"), "major"],
+    ["a field made required", (s: any) => s.required.push("kind"), "major"],
+    ["a kind removed", (s: any) => (s.properties.kind.enum = ["talk"]), "major"],
+    ["an optional field added", (s: any) => (s.properties.summary = { type: "string" }), "minor"],
+    ["a field no longer required", (s: any) => (s.required = ["id"]), "minor"],
+    ["a kind added", (s: any) => s.properties.kind.enum.push("note"), "minor"],
+    ["a description reworded", (s: any) => (s.description = "A Tutors course."), "patch"]
+  ])("%s needs a %s release", (_, change, bump) => {
+    expect(bumps(schemaChanges(schema, edit(change)))).toEqual([bump]);
+  });
+
+  it("names the field", () => {
+    expect(schemaChanges(schema, edit((s) => delete s.properties.title))).toEqual([{ bump: "major", what: "schema /properties/title removed" }]);
+  });
+
+  it("finds nothing when nothing changed, whatever order required is in", () => {
+    expect(schemaChanges(schema, edit((s) => s.required.reverse()))).toEqual([]);
+  });
+});
+
+describe("a change to what the generator writes", () => {
+  const before = shapeOf({ title: "A course", los: [{ id: "a", hide: false }] });
+
+  it("reads a document as paths and types, the elements of an array together", () => {
+    expect(before).toEqual({ "/": ["object"], "/los": ["array"], "/los[]": ["object"], "/los[]/hide": ["boolean"], "/los[]/id": ["string"], "/title": ["string"] });
+  });
+
+  it("calls a field no longer written, or written as another type, major", () => {
+    const after = shapeOf({ title: 3, los: [{ id: "a" }] });
+    expect(shapeChanges(before, after)).toEqual([
+      { bump: "major", what: "tutors.json /los[]/hide is no longer written" },
+      { bump: "major", what: "tutors.json /title was string, now number" }
+    ]);
+  });
+
+  it("calls a new field minor", () => {
+    expect(shapeChanges(before, shapeOf({ title: "A course", los: [{ id: "a", hide: false, img: "x.png" }] }))).toEqual([{ bump: "minor", what: "tutors.json /los[]/img added" }]);
+  });
+});
+
+describe("a change to the rules", () => {
+  const before = [
+    { id: "V001", severity: "error" },
+    { id: "V007", severity: "warn" }
+  ];
+
+  it.each([
+    ["a rule removed", [{ id: "V001", severity: "error" }], "major"],
+    ["a rule that now fails a course", [{ id: "V001", severity: "error" }, { id: "V007", severity: "error" }], "major"],
+    ["a rule added", [...before, { id: "V012", severity: "info" }], "minor"],
+    ["a rule that no longer fails a course", [{ id: "V001", severity: "warn" }, { id: "V007", severity: "warn" }], "minor"],
+    ["a warning made information", [{ id: "V001", severity: "error" }, { id: "V007", severity: "info" }], "patch"]
+  ])("%s needs a %s release", (_, after, bump) => {
+    expect(bumps(ruleChanges(before, after))).toEqual([bump]);
+  });
+});
+
+describe("a change to a package's exports", () => {
+  const before = "## @tutors/model\n\n```ts\nexport function a: () => void\nexport const b: string\n```\n\n## @tutors/cli\n\n```ts\nexport function a: () => number\n```\n";
+
+  it.each([
+    ["an export removed", before.replace("export const b: string\n", ""), "major", "export @tutors/model b removed"],
+    ["an export whose type changed", before.replace("export const b: string", "export const b: number"), "major", "export @tutors/model b changed"],
+    ["an export added", before.replace("export const b: string", "export const b: string\nexport type C = string"), "minor", "export @tutors/model C added"]
+  ])("%s needs a %s release", (_, after, bump, what) => {
+    expect(apiChanges(before, after)).toEqual([{ bump, what }]);
+  });
+
+  it("tells two packages' exports of the same name apart", () => {
+    expect(apiChanges(before, before.replace("export function a: () => number", "export function a: () => string"))).toEqual([{ bump: "major", what: "export @tutors/cli a changed" }]);
+  });
+});
+
+describe("the bump", () => {
+  it("is the largest part of the version that moved", () => {
+    expect(bumpBetween("1.2.3", "2.0.0")).toBe("major");
+    expect(bumpBetween("1.2.3", "1.3.0")).toBe("minor");
+    expect(bumpBetween("1.2.3", "1.2.4")).toBe("patch");
+    expect(bumpBetween("1.2.3", "1.2.3")).toBeUndefined();
+    expect(bumpBetween("1.2.3", "1.1.9")).toBeUndefined();
+  });
+
+  it("refuses a patch for a removed field, naming the change", () => {
+    expect(bumpProblems("1.0.0", "1.0.1", [{ bump: "major", what: "schema /properties/title removed" }])).toEqual([
+      "schema /properties/title removed: needs a major release, but 1.0.0 → 1.0.1 is a patch"
+    ]);
+  });
+
+  it("allows a bump bigger than it needs", () => {
+    expect(bumpProblems("1.0.0", "2.0.0", [{ bump: "minor", what: "rule V013 added" }])).toEqual([]);
+  });
+
+  it("refuses a version that does not move forward", () => {
+    expect(bumpProblems("1.0.0", "1.0.0", [])).toEqual(["package.json's version 1.0.0 is not later than the last release, 1.0.0 (reports/released/)"]);
+  });
+});
+
+/** A rung with just the files the contract is read from, and a package.json at `version`. */
+function rungAt(version: string): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "release-contract-"));
+  for (const file of [SCHEMA_FILE, GOLDEN_FILE, API_FILE]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, file), path.join(root, file));
+  }
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "tutors-rung-2", version }));
+  return root;
+}
+
+describe("the record of the last release", () => {
+  it("is absent before the first release, and then nothing is compared", () => {
+    const root = rungAt("1.0.0");
+    expect(readReleased(path.join(root, RELEASED))).toBeUndefined();
+    expect(contractProblems(root, "1.0.0")).toEqual([]);
+  });
+
+  it("reads back as the contract it recorded, at the version it was recorded at", () => {
+    const root = rungAt("1.0.0");
+    record(root);
+    expect(readReleased(path.join(root, RELEASED))).toEqual({ version: "1.0.0", contract: currentContract(root) });
+  });
+
+  it("is the same bytes when recorded twice from the same tree", () => {
+    const root = rungAt("1.0.0");
+    const read = () => fs.readdirSync(path.join(root, RELEASED)).map((name) => fs.readFileSync(path.join(root, RELEASED, name), "utf8"));
+    record(root);
+    const first = read();
+    record(root);
+    expect(read()).toEqual(first);
+  });
+
+  it("refuses a patch after a field the last release wrote is removed from the schema", () => {
+    const root = rungAt("1.0.0");
+    record(root);
+    const file = path.join(root, SCHEMA_FILE);
+    const changed = JSON.parse(fs.readFileSync(file, "utf8"));
+    delete changed.$defs.loBase.properties.summary;
+    fs.writeFileSync(file, JSON.stringify(changed));
+
+    expect(contractProblems(root, "1.0.1")).toEqual(["schema /$defs/loBase/properties/summary removed: needs a major release, but 1.0.0 → 1.0.1 is a patch"]);
+    expect(contractProblems(root, "2.0.0")).toEqual([]);
+  });
+});

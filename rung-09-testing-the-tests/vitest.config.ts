@@ -74,7 +74,7 @@ export default defineConfig({
           // (performance). Fixtures hold deliberate violations and are never run. The property tests in
           // tests/fuzz run in pnpm check:deep, under vitest.config.fuzz.ts.
           include: ["tests/{unit,bdd,contract,architecture,security,suite-health,conformance,generator,performance}/**/*.{test,steps}.ts"],
-          exclude: ["tests/**/fixtures/**", "tests/architecture/packages.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          exclude: ["tests/**/fixtures/**", "tests/architecture/packages.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts", "tests/bdd/steps/developer/upgrade.steps.ts"],
           environment: "node",
           // Rung 9: `pnpm check` measures coverage, which slows every test; five seconds became too few,
           // and on a busy machine the dependency-cruiser run in apps.steps.ts needed more than thirty.
@@ -106,7 +106,7 @@ export default defineConfig({
         },
         test: {
           name: "component",
-          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts"],
+          include: ["tests/component/**/*.test.ts", "tests/bdd/steps/home.steps.ts", "tests/bdd/steps/navigation.steps.ts", "tests/bdd/steps/preferences.steps.ts", "tests/bdd/steps/finding.steps.ts", "tests/bdd/steps/locks.steps.ts", "tests/bdd/steps/presence.steps.ts", "tests/bdd/steps/dynamic.steps.ts", "tests/bdd/steps/developer/upgrade.steps.ts"],
           environment: "happy-dom",
           testTimeout: 30_000,
           // Course pages embed YouTube and Spotify players and link KaTeX's stylesheet from a CDN.

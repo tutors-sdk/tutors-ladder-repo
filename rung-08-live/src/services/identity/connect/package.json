@@ -1,6 +1,6 @@
 {
   "name": "@tutors/connect",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "Signing in and out, the signed-in reader's courses, what happens when a course is visited, and whether the reader shares presence",

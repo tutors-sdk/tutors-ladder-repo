@@ -1,6 +1,6 @@
 {
   "name": "@tutors/community",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "Who else is reading: presence for the reader, the live feed for Tutors Live, and the anonymous database client they read with",

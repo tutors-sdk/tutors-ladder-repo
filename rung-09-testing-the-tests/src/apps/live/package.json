@@ -1,6 +1,6 @@
 {
   "name": "@tutors/live",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "description": "Tutors Live: which courses are being read now, and by whom, for every student who shares presence. The second application, built from the reader's packages.",
   "license": "MIT",
   "type": "module",

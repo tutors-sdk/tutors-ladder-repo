@@ -1,10 +1,11 @@
 {
   "name": "tutors-rung-9",
-  "version": "9.0.0",
+  "version": "1.0.0",
   "description": "Rung 9 of the Tutors ladder: the tests are tested - mutation floors, seeded fuzzing, the EARS audit, suite health, coverage floors, a generator corpus and a bundle budget, with src/ unchanged from rung 8",
   "license": "MIT",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.24.0",
   "engines": {
     "node": ">=24"
   },
@@ -51,7 +52,11 @@
     "check:bundle": "node tools/scripts/checks/bundle-budget.ts",
     "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm check:ratchets && pnpm test:coverage && pnpm check:coverage-floors && pnpm test:packages",
     "check:deep": "pnpm test:fuzz && pnpm test:mutation && pnpm check:mutation-floors && pnpm build:reader && pnpm build:live && pnpm check:bundle",
-    "check:worked-failures": "node tools/scripts/worked-failures.ts"
+    "check:worked-failures": "node tools/scripts/worked-failures.ts",
+    "release:check": "pnpm check && node tools/release/check.ts",
+    "release:pack": "node tools/release/pack.ts",
+    "release:record": "node tools/release/record.ts",
+    "release:verify": "node tools/release/verify.ts"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^7.0.0",

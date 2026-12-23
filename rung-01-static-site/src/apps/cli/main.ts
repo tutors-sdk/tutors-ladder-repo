@@ -9,10 +9,13 @@
  */
 import process from "node:process";
 import { buildWebsite } from "./tutors.ts";
+// The rung has one version, in its root package.json (docs/the-release.md).
+import rung from "../../../package.json" with { type: "json" };
 
 const usage = `Usage: tutors website
 
   website     build the course in this folder into html/, a website of its own
+  --version   print the version of this rung, from its package.json
 
 Rung 1 of the Tutors ladder. One command, no server, no account, no database.
 `;
@@ -22,6 +25,11 @@ async function main(argv: readonly string[]): Promise<number> {
   switch (command) {
     case "website":
       return await buildWebsite(process.cwd());
+    case "--version":
+    case "-V":
+    case "version":
+      process.stdout.write(`tutors ${rung.version}\n`);
+      return 0;
     case undefined:
     case "help":
     case "--help":

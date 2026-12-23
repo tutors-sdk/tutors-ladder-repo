@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-components",
-  "version": "5.0.0",
+  "version": "0.0.0",
   "description": "Learning objects drawn as pages, panels and cards: content renderers, card layouts and the page structures that hold them.",
   "type": "module",
   "private": true,

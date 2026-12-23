@@ -24,6 +24,9 @@ What changed since [rung 2](../../rung-02-course-format/docs/architecture.md):
 - The six requirements of rung 1 and seven of rung 2 moved into three Gherkin feature files in
   `tests/bdd/features/`, bound by `@amiceli/vitest-cucumber` in `tests/bdd/steps/`.
 - `.dependency-cruiser.cjs` was rewritten for the package layout (see the rules below).
+- One version for the workspace: the root's. Every package is at `0.0.0` and private, and
+  `packageManager` pins pnpm. `reports/api-surface.md` joins the contract that `release:check`
+  compares with the last release ([the-release.md](the-release.md)).
 
 ## System context
 
@@ -442,7 +445,9 @@ exports. The contract types are rung 2's, shown in brief; their full field lists
 - **Why.** Nothing needs a build yet, and every file a reader opens is the file that runs.
 - **Consequences.** Every package is `private` with `workspace:*` ranges; there is nothing to
   publish.
-- **Revisited in.** Rung 4 brings Vite with the browser; versions and publishing arrive at rung 10.
+- **Revisited in.** Rung 4 brings Vite with the browser. Nothing is published to a registry on
+  any rung; the rung is released as a whole on GitHub, with one version at its root
+  ([the-release.md](the-release.md)).
 
 ## For contributors
 
@@ -458,10 +463,16 @@ contract are in [the-format.md](the-format.md) and [the-contract.md](the-contrac
 | `pnpm test:architecture` | the package graph and the API-surface report on their own |
 | `pnpm generate:api-surface` | rewrites the report after a deliberate change to a surface |
 | `pnpm check` | types, layers, dead code and tests, in that order |
+| `pnpm release:check` | `pnpm check`, then that the version, changelog, licence and privacy allow a release, and that the bump is big enough for the change to the contract and the API surface since `reports/released/` |
+| `pnpm release:pack` | writes the demo site as a reproducible zip, the schema, the release notes and `SHA256SUMS` into `release-artefacts/` |
+| `pnpm release:record` | after a release: writes its contract into `reports/released/`, to be committed |
 
 Which test guards which boundary:
 
-- `tests/architecture/packages.test.ts` guards the manifests, the entry points and the surface.
+- `tests/architecture/packages.test.ts` guards the manifests, the entry points and the surface,
+  and that the root holds the only version and every package is private.
+- `tests/bdd/features/developer/release.feature` (Rules 0064 to 0068) guards a release;
+  `tests/unit/release.test.ts` and `release-contract.test.ts` the parts of `tools/release/`.
 - `.dependency-cruiser.cjs` guards the directions, whatever the manifests allow.
 - `knip.json` guards against dead files and unused dependencies across the workspace.
 - `tests/contract/schema.test.ts` and `tests/bdd/features/build.feature` guard `tutors.json`, as on
@@ -480,6 +491,6 @@ a rule; and a Rule in a feature file that no step claims.
 |---|---|
 | A browser, a build step (Vite) and anything that reads `tutors.json` | rung 4 |
 | `ui/`, `services/` and `platform/` packages | rung 4 onward |
-| Versions, publishing, a changelog | rung 10 |
+| Publishing a package to a registry | no rung: a rung is released as a whole, on GitHub ([the-release.md](the-release.md)) |
 | The EARS audit of requirement wording | rung 9 (planned) |
 | `quiz`, `notebook`, `whiteboard` | rung 8 |

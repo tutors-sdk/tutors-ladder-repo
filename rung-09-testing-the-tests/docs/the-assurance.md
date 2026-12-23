@@ -26,14 +26,20 @@ The question each one asks:
 Docker, no account and no network. It now runs the suite with coverage, all but one file: the
 API-surface test builds a TypeScript program per package, V8's coverage slowed it tenfold, and it
 covers no product code, so it runs after, on its own (`pnpm test:packages`). `pnpm check:deep` holds what
-takes longer, and is run before a change is merged rather than before it is committed.
+takes longer. It gates the release, not each pull request: the release job runs it before it packs,
+`release:pack` refuses without its mutation report, and the release carries what it measured
+(docs/the-release.md). It needs Node and the installed packages, and no browser, Docker or network.
+Run it yourself before merging a change to a mutated module, a floor or a budget, and you hear the
+news at your own pull request rather than at the release.
 Measured on the Windows machine that built this rung, in a clean `git archive` extraction:
 
 | Command | Time | What took it |
 |---|---:|---|
 | `pnpm check` | 2 min 1 s | 1,034 tests with coverage, then the 35 package tests |
+| `pnpm check`, with rung 8's release kit | 2 min 16 s | 1,337 tests with coverage, then the 37 package tests, in the working copy |
 | `pnpm check:deep`, first run | 11 min 0 s | mutation 9 min 58 s (938 mutants tested); property tests 8 s; both builds |
 | `pnpm check:deep`, second run | 11 min 33 s | mutation 10 min 31 s, with every mutant's result the same as the first |
+| `pnpm check:deep`, with rung 8's release kit | 7 min 35 s | mutation 6 min 52 s (938 mutants tested), in the working copy rather than an extraction |
 | `pnpm test:e2e` | 1 min 41 s | 122 browser tests, 51 of them the accessibility sweep |
 
 The machine was shared with other work, and the same `pnpm check` took over seven minutes while it
@@ -103,12 +109,15 @@ extraction the check says there is nothing to compare with, and the worked failu
 
 A rung that is about the tests must not quietly fix the code, or its proof that the tests notice a
 fault would be a proof about different code. `tests/conformance/rung-8-src.sha256` lists every file
-of rung 8's `src/` at 88922ae with the SHA-256 of its content, line endings read as LF, in the form
+of rung 8's `src/` at cbcc844 (the commit that carried rung 8's release kit) with the SHA-256 of its content, line endings read as LF, in the form
 `sha256sum` writes. `tools/scripts/checks/src-unchanged.ts` hashes the working tree's `src/` the
 same way (leaving out what a build or `pnpm install` writes) and names every file changed, missing or
 added. It needs no git, so it works in a copy of rung 9 alone, and the test in
-`tests/conformance/src-unchanged.test.ts` runs it in `pnpm check`. The manifest is ratcheted too: it
-may not change at all.
+`tests/conformance/src-unchanged.test.ts` runs it in `pnpm check`. The manifest is ratcheted too:
+`pnpm check:ratchets` refuses a change to it unless the new manifest lists exactly what rung 8's
+`src/` holds in the same checkout, and refuses any change where rung 8 is not beside this rung. It is written again only when rung 8's `src/`
+changes, from rung 8's commit (`node tools/scripts/checks/src-unchanged.ts --write --git
+<commit>:rung-08-live/src`), in the same change that copies rung 8's `src/` here.
 
 When a new check here found a bug in `src/`, the bug stayed. It is recorded as a test that states
 what should happen and is expected to fail (`it.fails`), listed in the known findings, and described
@@ -233,7 +242,7 @@ index 819580d..b01cdbe 100644
 $ node tools/scripts/checks/ears-audit.ts
 tests/bdd/features/dynamic.feature:94: shall-count: Rule title has 0 "shall"; a requirement has exactly one.
 tests/bdd/features/dynamic.feature:94: unbound-rule: No steps file binds this Rule: expected Rule("If the server does not save a whiteboard, then the reader says the changes were not saved and keeps the drawing open.", ...) in the file that loads the feature.
-FAIL: 15 feature file(s), 63 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries.
+FAIL: 17 feature file(s), 84 Rule(s), 2 new violation(s), 6 baselined, 0 stale baseline entries.
 ```
 
 `ears-audit.patch`. The steps file still names the old title, so the audit also reports the Rule as
@@ -251,8 +260,8 @@ The floors, in per cent, with each package named by its folder under `src/`:
 | Scope | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
 | Everything in `src/` | 81 | 76 | 77 | 81 |
-| `apps/cli` | 45 | 87 | 84 | 45 |
-| `apps/live` | 51 | 82 | 72 | 51 |
+| `apps/cli` | 96 | 92 | 86 | 96 |
+| `apps/live` | 51 | 82 | 74 | 51 |
 | `apps/reader` | 66 | 71 | 79 | 66 |
 | `course/generator` | 88 | 87 | 89 | 88 |
 | `course/model` | 80 | 78 | 81 | 80 |
@@ -261,17 +270,17 @@ The floors, in per cent, with each package named by its folder under `src/`:
 | `course/types` | 99 | 99 | 99 | 99 |
 | `platform/i18n` | 99 | 82 | 99 | 99 |
 | `platform/identity` | 99 | 99 | 99 | 99 |
-| `platform/logger` | 52 | 41 | 45 | 52 |
+| `platform/logger` | 52 | 47 | 45 | 52 |
 | `platform/privacy` | 99 | 99 | 99 | 99 |
 | `platform/rbac` | 77 | 90 | 69 | 77 |
 | `platform/runes` | 99 | 99 | 83 | 99 |
-| `platform/runtime` | 50 | 32 | 59 | 50 |
+| `platform/runtime` | 68 | 39 | 74 | 68 |
 | `services/community` | 82 | 73 | 76 | 82 |
 | `services/community/realtime` | 97 | 93 | 85 | 97 |
 | `services/community/realtime-supabase` | 61 | 99 | 59 | 61 |
 | `services/course` | 80 | 76 | 78 | 80 |
-| `services/data` | 91 | 89 | 68 | 91 |
-| `services/identity/connect` | 51 | 43 | 40 | 51 |
+| `services/data` | 91 | 94 | 68 | 91 |
+| `services/identity/connect` | 51 | 46 | 40 | 51 |
 | `services/identity/sveltekit` | 76 | 77 | 99 | 76 |
 | `ui/accessibility` | 36 | 49 | 15 | 36 |
 | `ui/components` | 68 | 75 | 82 | 68 |
@@ -280,7 +289,10 @@ The floors, in per cent, with each package named by its folder under `src/`:
 | `ui/themes` | 92 | 81 | 82 | 92 |
 
 Each is the measured figure rounded down, less a point; the suite as a whole measured 82.07% of
-statements, 77.81% of branches and 78.49% of functions. `app-config` is plain JavaScript that
+statements, 77.81% of branches and 78.49% of functions. The release kit, carried up from rung 8,
+moved six scopes far enough to make their floors stale, and they were raised by the same rule:
+`apps/cli` most of all, because `tests/unit/cli.test.ts` runs the command in the test's own process,
+where coverage can see it. The suite then measured 82.62%, 78.13% and 78.69%. `app-config` is plain JavaScript that
 Vitest does not instrument, and has no floor.
 
 Coverage says a line ran, not that anything looked at what it did. That is the next section's
@@ -300,8 +312,8 @@ index …
 
 ```text
 $ pnpm test:coverage
- Test Files  31 passed (31)
-      Tests  1003 passed (1003)
+ Test Files  41 passed (41)
+      Tests  1306 passed (1306)
 ERROR: Coverage for lines (90.59%) does not meet "src/course/rules/**" threshold (96%)
 ERROR: Coverage for functions (87.09%) does not meet "src/course/rules/**" threshold (94%)
 ERROR: Coverage for statements (90.59%) does not meet "src/course/rules/**" threshold (96%)
@@ -665,7 +677,8 @@ The two remote courses of upstream's corpus are not lifted.
 
 **The bundle budget measures what is emitted, not what a page loads.** A lazily loaded chunk counts
 the same as the one every page needs. Lighthouse, which measures a page as a browser loads it, is rung
-10's, with the load tests, the container and the release checks: they need something deployed.
+10's, with the load tests, the container, and the mono-repo's release harness, which starts the
+deployed release against a migrated database in containers: they need something deployed.
 
 **axe finds what axe finds.** An automated check catches perhaps a third of accessibility problems.
 The sweep proves each kind of page clears that bar in each look; it is not a test with a screen
@@ -673,7 +686,9 @@ reader, and nothing here is.
 
 **The ratchets trust the last commit.** `pnpm check:ratchets` compares the working tree with HEAD, so
 a floor lowered and committed in one step passes locally. `--base main` catches it, and a CI job
-that runs it on every pull request is rung 10's.
+that runs it on every pull request is rung 10's. What the ratchets miss between commits the release
+catches: `release:check` compares every floor with the one the last release was made with
+(docs/the-release.md).
 
 **Worked failures are not a gate.** `pnpm check:worked-failures` builds, mutates and drives a
 browser, and is run when a check changes, not on every commit.

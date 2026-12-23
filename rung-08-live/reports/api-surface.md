@@ -205,7 +205,7 @@ export interface SessionPort
 
 ## @tutors/runtime
 
-`src/platform/runtime` — 6 exports
+`src/platform/runtime` — 10 exports
 
 ```ts
 export const CLOCK_ENV: "HARNESS_NOW"
@@ -213,6 +213,10 @@ export function announceClock: (logger: { warn(message: string, data?: unknown):
 export function clockStatus: (env?: Env) => ClockStatus
 export function now: (env?: Env) => Date
 export function nowMs: (env?: Env) => number
+export function versionEndpoint: (options: VersionOptions) => Response
+export function versionInfo: (options: VersionOptions) => VersionInfo
+export interface VersionInfo
+export interface VersionOptions
 export type ClockStatus = | { mode: "system" } | { mode: "frozen"; instant: string } /** `HARNESS_NOW` was set but is not an ISO instan…
 ```
 
@@ -303,9 +307,11 @@ export type Role = "student" | "educator"
 
 ## @tutors/app-config
 
-`src/platform/app-config` — 4 files, 10 exports
+`src/platform/app-config` — 5 files, 11 exports
 
 ```ts
+// ./build-identity
+export function buildIdentity: (env: Record<string, string | undefined>) => { revision: string; built: string; }
 // ./env
 export const variables: DefinedEnvVars<{ [k: string]: { schema: (value: string | undefined) => string | undefined; } | { public: true…
 // ./env-contract
@@ -365,7 +371,7 @@ export interface WhiteboardScene
 
 ## @tutors/community
 
-`src/services/community` — 3 files, 31 exports
+`src/services/community` — 3 files, 32 exports
 
 ```ts
 // .
@@ -381,6 +387,7 @@ export function isReceivedAtOnLocalDay: (iso: string | null | undefined, ref?: D
 export interface LiveService
 export interface LoUser
 export interface PresenceService
+export interface RealtimeMessages
 export type LoEvent = LoRecord
 export type TutorsConnectLatestRow = { course_id: string; student_id: string; payload: Record<string, unknown>; received_at: string; }
 // ./live-activity
@@ -513,7 +520,7 @@ export const toaster: ToastStore<any>
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 29 files, 43 exports
+`src/ui/navigation` — 30 files, 44 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
@@ -548,6 +555,8 @@ export component CourseNavigation
 export component Footer
 // ./footers/TutorsMessage.svelte
 export component TutorsMessage
+// ./footers/TutorsVersion.svelte
+export component TutorsVersion
 // ./layout/AppearanceSwitcher.svelte
 export component AppearanceSwitcher
 // ./layout/CodeThemeSwitcher.svelte

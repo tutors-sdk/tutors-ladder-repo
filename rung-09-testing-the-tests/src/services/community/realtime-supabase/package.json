@@ -1,6 +1,6 @@
 {
   "name": "@tutors/realtime-supabase",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "The Supabase Realtime adapter for the @tutors/realtime port",

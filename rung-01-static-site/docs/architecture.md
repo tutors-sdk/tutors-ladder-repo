@@ -465,10 +465,12 @@ Start with the README's reading order: `resource-builder.ts` and `file-utils.ts`
 
 | Command | What it proves |
 |---|---|
-| `pnpm check:types` | `tsc --noEmit` across `src/` and `tests/`, with erasable syntax only |
+| `pnpm check:types` | `tsc --noEmit` across `src/`, `tests/` and `tools/`, with erasable syntax only |
 | `pnpm check:layers` | the five dependency-cruiser rules above |
-| `pnpm test` | Vitest: `tests/unit/` and the six requirements in `tests/bdd/` |
+| `pnpm test` | Vitest: `tests/unit/` and the requirements in `tests/bdd/` |
 | `pnpm check` | all three, in that order |
+| `pnpm release:check` | `pnpm check`, then that the version, changelog, licence and privacy allow a release ([the-release.md](the-release.md)) |
+| `pnpm release:pack` | writes the demo site as a reproducible zip, the release notes and `SHA256SUMS` into `release-artefacts/` |
 
 Which test guards which boundary:
 
@@ -477,7 +479,11 @@ Which test guards which boundary:
   pictures, nesting and copied assets.
 - `tests/unit/folder-typing.test.ts` guards the folder-name rule; `pictures.test.ts` the three
   ways a card gets its picture; `parse-course.test.ts` the authoring half on its own.
-- `.dependency-cruiser.cjs` guards the direction between the folders.
+- `tests/bdd/release.test.ts` guards a release: 0064 (`tutors --version` prints the root
+  version), 0065 (every reason a release is refused) and 0066 (packing twice gives the same
+  sums); `tests/unit/release.test.ts` the parts of `tools/release/`.
+- `.dependency-cruiser.cjs` guards the direction between the folders. `tools/` is outside its
+  cruise: the release scripts run the CLI as a process and import nothing from `src/`.
 
 Mistakes the checks catch: importing `authoring/` code from `site/`, importing the generator or
 the CLI from the model, a cycle, a TypeScript construct Node cannot strip, a card image that

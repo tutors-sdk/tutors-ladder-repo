@@ -2,9 +2,9 @@
   import { currentCourse } from "@tutors/runes";
   import TutorsIcon from "@tutors/ui-primitives/components/TutorsIcon.svelte";
   import TutorsMessage from "./TutorsMessage.svelte";
+  import TutorsVersion from "./TutorsVersion.svelte";
 
-  // Lifted from the mono-repo, less the build's version number (it comes from the shared Vite
-  // configuration, `@tutors/app-config`) and the sponsor's logo, which is fetched from its own site.
+  // Lifted from the mono-repo, less the sponsor's logo, which is fetched from its own site.
 </script>
 
 {#if currentCourse?.value?.footer}
@@ -14,6 +14,7 @@
 {:else}
   <div class="footer-content">
     <TutorsIcon widthPlease="28px" />
+    <TutorsVersion />
     <div class="footer-message"><TutorsMessage /></div>
   </div>
 {/if}

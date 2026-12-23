@@ -1,6 +1,6 @@
 {
   "name": "@tutors/app-config",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "The reader's build configuration, and the one table of environment variables it may read",
@@ -9,7 +9,8 @@
     "./vite": "./src/vite.js",
     "./svelte": "./src/svelte.js",
     "./env": "./src/env.js",
-    "./env-contract": "./src/env-contract.js"
+    "./env-contract": "./src/env-contract.js",
+    "./build-identity": "./src/build-identity.js"
   },
   "dependencies": {
     "@sveltejs/adapter-node": "6.0.1",

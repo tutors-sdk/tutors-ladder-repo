@@ -1,10 +1,11 @@
 {
   "name": "tutors-rung-5",
-  "version": "5.0.0",
+  "version": "1.0.0",
   "description": "Rung 5 of the Tutors ladder: every card navigates, with a typed route for each kind of page and the course carried in the URL",
   "license": "MIT",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.24.0",
   "engines": {
     "node": ">=24"
   },
@@ -29,7 +30,11 @@
     "check:types": "pnpm --filter @tutors/reader check && tsc --noEmit",
     "check:layers": "depcruise src tools --config .dependency-cruiser.cjs",
     "check:deadcode": "knip",
-    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm test"
+    "check": "pnpm check:types && pnpm check:layers && pnpm check:deadcode && pnpm test",
+    "release:check": "pnpm check && node tools/release/check.ts",
+    "release:pack": "node tools/release/pack.ts",
+    "release:record": "node tools/release/record.ts",
+    "release:verify": "node tools/release/verify.ts"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^7.0.0",

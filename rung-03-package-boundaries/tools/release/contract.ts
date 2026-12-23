@@ -1,0 +1,266 @@
+/**
+ * The contract decides the bump.
+ *
+ * A version number is a promise about what changed: a major release may break you, a minor one
+ * adds something, a patch fixes something. At rung 1 a person chose the number and nothing
+ * checked it. From rung 2 the course leaves the process as `tutors.json`, programs we did not
+ * write read it, and a wrong number breaks them. So `release:check` compares the contract as
+ * it stands with the contract of the last release, works out the smallest bump the difference
+ * allows, and refuses a version that bumps less.
+ *
+ * The contract at this rung is four things, each already generated, committed and gated:
+ *
+ *   the JSON Schema     src/course/types/tutors-json.schema.json   what tutors.json may hold
+ *   the shape           tests/contract/golden/minimal-course.json  what the generator writes
+ *   the rule codes      ruleCatalogue in @tutors/rules             what validate can say
+ *   the API surface     reports/api-surface.md                     what each package exports
+ *
+ * The last release's copy is `reports/released/`, written by `pnpm release:record` on the
+ * release's tag and committed. A first release has none, and needs no comparison.
+ *
+ * | Change since the last release                                   | Bump  |
+ * |------------------------------------------------------------------|-------|
+ * | a field removed or retyped; a field made required; a kind gone   | major |
+ * | a rule code removed; a rule that now fails a course (→ error)    | major |
+ * | an export removed or changed                                     | major |
+ * | an optional field or a kind added; a rule code added; an export  | minor |
+ * | anything else: descriptions, a rule made milder, nothing at all  | patch |
+ */
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { ruleCatalogue } from "@tutors/rules";
+
+export type Bump = "major" | "minor" | "patch";
+const RANK: Record<Bump, number> = { patch: 0, minor: 1, major: 2 };
+
+/** One difference from the last release, and the smallest bump that may carry it. */
+export interface Change {
+  bump: Bump;
+  what: string;
+}
+
+/** A JSON path pattern, arrays written `[]`, and the JSON types found there. */
+export type Shape = Record<string, string[]>;
+
+export interface Rule {
+  id: string;
+  severity: string;
+}
+
+export interface Contract {
+  schema: unknown;
+  shape: Shape;
+  rules: Rule[];
+  /** reports/api-surface.md, as written. */
+  api: string;
+}
+
+export const SCHEMA_FILE = path.join("src", "course", "types", "tutors-json.schema.json");
+export const GOLDEN_FILE = path.join("tests", "contract", "golden", "minimal-course.json");
+export const API_FILE = path.join("reports", "api-surface.md");
+export const RELEASED = path.join("reports", "released");
+
+/* ---------------- what the contract is today ---------------- */
+
+const typeOf = (value: unknown) => (value === null ? "null" : Array.isArray(value) ? "array" : typeof value);
+
+/** Every path in a JSON document with the types found there; the elements of an array share `[]`. */
+export function shapeOf(value: unknown, at = "", shape: Record<string, Set<string>> = {}): Shape {
+  (shape[at || "/"] ??= new Set()).add(typeOf(value));
+  if (Array.isArray(value)) for (const item of value) shapeOf(item, `${at}[]`, shape);
+  else if (value !== null && typeof value === "object") for (const [key, item] of Object.entries(value)) shapeOf(item, `${at}/${key}`, shape);
+  return Object.fromEntries(
+    Object.keys(shape)
+      .sort()
+      .map((key) => [key, [...shape[key]!].sort()])
+  );
+}
+
+/** The contract as the rung at `root` stands. */
+export function currentContract(root: string): Contract {
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+  return {
+    schema: read(SCHEMA_FILE),
+    shape: shapeOf(read(GOLDEN_FILE)),
+    rules: ruleCatalogue.map(({ id, severity }) => ({ id, severity })),
+    api: fs.readFileSync(path.join(root, API_FILE), "utf8")
+  };
+}
+
+/* ---------------- the record of the last release ---------------- */
+
+const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+
+/** The files of `reports/released/` for `contract` released as `version`. Same input, same bytes. */
+export function recordedFiles(contract: Contract, version: string): Record<string, string> {
+  return {
+    "release.json": json({ version }),
+    "tutors-json.schema.json": json(contract.schema),
+    "shape.json": json(contract.shape),
+    "rules.json": json(contract.rules),
+    "api-surface.md": contract.api
+  };
+}
+
+/** The last release's version and contract, or undefined before the first release. */
+export function readReleased(dir: string): { version: string; contract: Contract } | undefined {
+  if (!fs.existsSync(path.join(dir, "release.json"))) return undefined;
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+  return {
+    version: read("release.json").version,
+    contract: {
+      schema: read("tutors-json.schema.json"),
+      shape: read("shape.json"),
+      rules: read("rules.json"),
+      api: fs.readFileSync(path.join(dir, "api-surface.md"), "utf8")
+    }
+  };
+}
+
+/* ---------------- the differences ---------------- */
+
+type Difference = { pointer: string; kind: "added" | "removed" | "changed" };
+const isPrimitive = (value: unknown) => value === null || typeof value !== "object";
+
+/**
+ * Leaf-level differences between two JSON values. Lifted from the mono-repo's
+ * `tools/scripts/checks/generator-compare.ts` (`jsonDifferences`) and trimmed: no previews and no
+ * matching array elements by id. One change: an array of plain values (`required`, `enum`) is
+ * compared as a set, so `/required/title` is added or removed whatever its position.
+ */
+export function jsonDifferences(base: unknown, candidate: unknown, pointer = ""): Difference[] {
+  if (JSON.stringify(base) === JSON.stringify(candidate)) return [];
+  if (Array.isArray(base) && Array.isArray(candidate)) {
+    if ([...base, ...candidate].every(isPrimitive)) {
+      return [
+        ...base.filter((item) => !candidate.includes(item)).map((item) => ({ pointer: `${pointer}/${String(item)}`, kind: "removed" as const })),
+        ...candidate.filter((item) => !base.includes(item)).map((item) => ({ pointer: `${pointer}/${String(item)}`, kind: "added" as const }))
+      ];
+    }
+    const out: Difference[] = [];
+    for (let i = 0; i < Math.max(base.length, candidate.length); i++) {
+      if (i >= candidate.length) out.push({ pointer: `${pointer}/${i}`, kind: "removed" });
+      else if (i >= base.length) out.push({ pointer: `${pointer}/${i}`, kind: "added" });
+      else out.push(...jsonDifferences(base[i], candidate[i], `${pointer}/${i}`));
+    }
+    return out;
+  }
+  if (typeOf(base) === "object" && typeOf(candidate) === "object") {
+    const a = base as Record<string, unknown>;
+    const b = candidate as Record<string, unknown>;
+    const out: Difference[] = [];
+    for (const key of Object.keys(a)) {
+      if (!(key in b)) out.push({ pointer: `${pointer}/${key}`, kind: "removed" });
+      else out.push(...jsonDifferences(a[key], b[key], `${pointer}/${key}`));
+    }
+    for (const key of Object.keys(b)) if (!(key in a)) out.push({ pointer: `${pointer}/${key}`, kind: "added" });
+    return out;
+  }
+  return [{ pointer: pointer || "/", kind: "changed" }];
+}
+
+/** Words in a schema that explain and constrain nothing. */
+const PROSE = new Set(["title", "description", "$comment", "examples"]);
+
+/** What one difference between two schemas means to a program reading tutors.json. */
+function schemaChange({ pointer, kind }: Difference): Change {
+  const segments = pointer.split("/");
+  const [parent, last] = [segments.at(-2), segments.at(-1)];
+  const where = `schema ${pointer}`;
+  if (parent === "properties" || parent === "$defs") {
+    return kind === "removed" ? { bump: "major", what: `${where} removed` } : kind === "added" ? { bump: "minor", what: `${where} added` } : { bump: "major", what: `${where} changed` };
+  }
+  if (parent === "required") return kind === "added" ? { bump: "major", what: `${where}: now required` } : { bump: "minor", what: `${where}: no longer required` };
+  if (parent === "enum") return kind === "added" ? { bump: "minor", what: `${where}: value added` } : { bump: "major", what: `${where}: value removed` };
+  if (PROSE.has(last ?? "")) return { bump: "patch", what: `${where} reworded` };
+  return { bump: "major", what: `${where} ${kind}` };
+}
+
+export const schemaChanges = (released: unknown, current: unknown): Change[] => jsonDifferences(released, current).map(schemaChange);
+
+export function shapeChanges(released: Shape, current: Shape): Change[] {
+  const changes: Change[] = [];
+  for (const [at, types] of Object.entries(released)) {
+    const now = current[at];
+    if (now === undefined) changes.push({ bump: "major", what: `tutors.json ${at} is no longer written` });
+    else if (now.join() !== types.join()) changes.push({ bump: "major", what: `tutors.json ${at} was ${types.join("|")}, now ${now.join("|")}` });
+  }
+  for (const at of Object.keys(current)) if (!(at in released)) changes.push({ bump: "minor", what: `tutors.json ${at} added` });
+  return changes;
+}
+
+export function ruleChanges(released: readonly Rule[], current: readonly Rule[]): Change[] {
+  const changes: Change[] = [];
+  for (const rule of released) {
+    const now = current.find((candidate) => candidate.id === rule.id);
+    if (now === undefined) changes.push({ bump: "major", what: `rule ${rule.id} removed` });
+    else if (now.severity !== rule.severity) {
+      const bump: Bump = now.severity === "error" ? "major" : rule.severity === "error" ? "minor" : "patch";
+      changes.push({ bump, what: `rule ${rule.id} is now ${now.severity}, was ${rule.severity}` });
+    }
+  }
+  for (const rule of current) if (!released.some((candidate) => candidate.id === rule.id)) changes.push({ bump: "minor", what: `rule ${rule.id} added` });
+  return changes;
+}
+
+/** Each export in an api-surface report, keyed `@tutors/pkg name`, with its line. */
+export function exportsIn(report: string): Map<string, string> {
+  const found = new Map<string, string>();
+  let pkg = "";
+  for (const line of report.split(/\r?\n/)) {
+    if (line.startsWith("## ")) pkg = line.slice(3).trim();
+    const name = /^export \w+ ([\w$]+)/.exec(line)?.[1];
+    if (name !== undefined) found.set(`${pkg} ${name}`, line);
+  }
+  return found;
+}
+
+export function apiChanges(released: string, current: string): Change[] {
+  const [before, after] = [exportsIn(released), exportsIn(current)];
+  const changes: Change[] = [];
+  for (const [key, line] of before) {
+    const now = after.get(key);
+    if (now === undefined) changes.push({ bump: "major", what: `export ${key} removed` });
+    else if (now !== line) changes.push({ bump: "major", what: `export ${key} changed` });
+  }
+  for (const key of after.keys()) if (!before.has(key)) changes.push({ bump: "minor", what: `export ${key} added` });
+  return changes;
+}
+
+export function contractChanges(released: Contract, current: Contract): Change[] {
+  return [
+    ...schemaChanges(released.schema, current.schema),
+    ...shapeChanges(released.shape, current.shape),
+    ...ruleChanges(released.rules, current.rules),
+    ...apiChanges(released.api, current.api)
+  ];
+}
+
+/* ---------------- the bump ---------------- */
+
+const parts = (version: string) => version.split(".").map(Number) as [number, number, number];
+
+/** The kind of release `from` → `to` is, or undefined when `to` is not later than `from`. */
+export function bumpBetween(from: string, to: string): Bump | undefined {
+  const [a, b] = [parts(from), parts(to)];
+  if (b[0] !== a[0]) return b[0] > a[0] ? "major" : undefined;
+  if (b[1] !== a[1]) return b[1] > a[1] ? "minor" : undefined;
+  return b[2] > a[2] ? "patch" : undefined;
+}
+
+/** One line for each change the version's bump is too small to carry, or for a version that does not move forward. */
+export function bumpProblems(releasedVersion: string, version: string, changes: readonly Change[]): string[] {
+  const bump = bumpBetween(releasedVersion, version);
+  if (bump === undefined) return [`package.json's version ${version} is not later than the last release, ${releasedVersion} (reports/released/)`];
+  return changes
+    .filter((change) => RANK[change.bump] > RANK[bump])
+    .map((change) => `${change.what}: needs a ${change.bump} release, but ${releasedVersion} → ${version} is a ${bump}`);
+}
+
+/** The contract problems of releasing the rung at `root` as `version`; none before the first release. */
+export function contractProblems(root: string, version: string): string[] {
+  const released = readReleased(path.join(root, RELEASED));
+  // A version that is not X.Y.Z has its own line from releaseProblems; there is no bump to judge.
+  if (released === undefined || !/^\d+\.\d+\.\d+$/.test(version)) return [];
+  return bumpProblems(released.version, version, contractChanges(released.contract, currentContract(root)));
+}

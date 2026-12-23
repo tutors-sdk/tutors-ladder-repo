@@ -1,6 +1,6 @@
 {
   "name": "@tutors/identity-sveltekit",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
   "description": "Sign-in with GitHub for a SvelteKit app, with separate server and browser entry points: the only package that knows the identity provider",

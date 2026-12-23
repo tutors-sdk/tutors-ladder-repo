@@ -201,7 +201,7 @@ export interface SessionPort
 
 ## @tutors/runtime
 
-`src/platform/runtime` — 6 exports
+`src/platform/runtime` — 10 exports
 
 ```ts
 export const CLOCK_ENV: "HARNESS_NOW"
@@ -209,6 +209,10 @@ export function announceClock: (logger: { warn(message: string, data?: unknown):
 export function clockStatus: (env?: Env) => ClockStatus
 export function now: (env?: Env) => Date
 export function nowMs: (env?: Env) => number
+export function versionEndpoint: (options: VersionOptions) => Response
+export function versionInfo: (options: VersionOptions) => VersionInfo
+export interface VersionInfo
+export interface VersionOptions
 export type ClockStatus = | { mode: "system" } | { mode: "frozen"; instant: string } /** `HARNESS_NOW` was set but is not an ISO instan…
 ```
 
@@ -299,9 +303,11 @@ export type Role = "student" | "educator"
 
 ## @tutors/app-config
 
-`src/platform/app-config` — 4 files, 10 exports
+`src/platform/app-config` — 5 files, 11 exports
 
 ```ts
+// ./build-identity
+export function buildIdentity: (env: Record<string, string | undefined>) => { revision: string; built: string; }
 // ./env
 export const variables: DefinedEnvVars<{ [k: string]: { schema: (value: string | undefined) => string | undefined; } | { public: true…
 // ./env-contract
@@ -466,7 +472,7 @@ export const toaster: ToastStore<any>
 
 ## @tutors/ui-navigators
 
-`src/ui/navigation` — 26 files, 40 exports
+`src/ui/navigation` — 27 files, 41 exports
 
 ```ts
 // ./buttons/Breadcrumbs.svelte
@@ -495,6 +501,8 @@ export component CourseNavigation
 export component Footer
 // ./footers/TutorsMessage.svelte
 export component TutorsMessage
+// ./footers/TutorsVersion.svelte
+export component TutorsVersion
 // ./layout/AppearanceSwitcher.svelte
 export component AppearanceSwitcher
 // ./layout/CodeThemeSwitcher.svelte

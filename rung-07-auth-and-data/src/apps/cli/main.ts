@@ -17,12 +17,15 @@ import process from "node:process";
 import * as path from "node:path";
 import { buildJson, buildWebsite, validateCourse } from "./tutors.ts";
 import type { ReportFormat } from "@tutors/rules";
+// The rung has one version, in its root package.json (docs/the-release.md).
+import rung from "../../../package.json" with { type: "json" };
 
 const usage = `Usage: tutors <command>
 
   website     build the course in this folder into html/, a website of its own
   build       build the course in this folder into json/tutors.json, for any reader
   validate    check a course folder: tutors validate [folder] [--format text|json] [--strict]
+  --version   print the version of this rung, from its package.json
 
 Rung 2 of the Tutors ladder. No server, no account, no database.
 `;
@@ -66,6 +69,11 @@ async function main(argv: readonly string[]): Promise<number> {
       }
       return validateCourse(parsed.folder, { format: parsed.format, strict: parsed.strict });
     }
+    case "--version":
+    case "-V":
+    case "version":
+      process.stdout.write(`tutors ${rung.version}\n`);
+      return 0;
     case undefined:
     case "help":
     case "--help":

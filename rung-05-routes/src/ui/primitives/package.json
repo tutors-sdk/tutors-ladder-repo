@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-primitives",
-  "version": "5.0.0",
+  "version": "0.0.0",
   "description": "Leaf visual components used by the Tutors reader, and the sanitiser every page of course HTML goes through.",
   "type": "module",
   "private": true,

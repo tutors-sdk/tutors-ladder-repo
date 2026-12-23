@@ -72,6 +72,40 @@ src/
 
 The reader composes the course service and the UI packages. UI imports point one way, components → navigation → primitives → themes and accessibility, and nothing under `services/` or `platform/` imports UI; dependency-cruiser enforces each arrow. That is why the reader, not the course service, registers a course's companion icons with the theme service, where the mono-repo's course service imports the themes to do it. The CLI composes the course model, rules and generator. Browser-safe package checks keep the file-system generator away from the reader.
 
+## Release it
+
+As on rung 5: one version, at the root, a `CHANGELOG.md`, the reader built once and shipped as an
+archive with a manifest, and the browser tests run against that archive. What is new is what a
+student's browser keeps. A preference stored by one release is read by the next, so the stored
+keys, the values each accepts, and the message keys are now part of what the version promises:
+
+```bash
+pnpm release:check    # pnpm check, then: version, changelog, licence, privacy, the bump, and the gates
+pnpm release:pack     # the demo site, the schema, the built reader with its manifest, notes and SHA256SUMS
+pnpm release:verify   # the browser tests, axe included, against the reader's archive
+pnpm release:record   # after a release, on its tag: write reports/released/ and commit it
+```
+
+`tools/release/stored.ts` reads each preference's values from the code that defines them (the
+theme service's themes, modes and card styles, the code styles, the supported languages) and
+finds every key the source stores, so a new one cannot slip past the contract. A key or a value
+removed needs a major release, one added a minor; so does a message key. A test starts the reader
+on every value the last release recorded and checks that each one it still accepts comes back.
+Before a first release it reads `tests/upgrade/preferences.json`, written by the real store.
+
+`release:check` also runs, by name, the test that every language has every message and the
+compiler's accessibility checks, and refuses unless both ran and passed: `pnpm check` stops a
+failing test, not a missing one. axe needs a browser, so it runs in `release:verify`, which
+refuses unless the axe tests ran. The details are in [docs/the-release.md](docs/the-release.md).
+
+**Exercise.** On a branch, run `pnpm release:record`, then set the version to 1.1.0 with a
+changelog section to match. In `src/ui/themes/src/services/themes.svelte.ts`, rename the "rose"
+theme to "rosewood" and run `node tools/release/check.ts`. What happens to a student who chose
+rose yesterday? Run `pnpm exec vitest run tests/bdd/steps/developer/upgrade.steps.ts` and see
+why it still passes. Now make `initDisplay` read the card style with
+`JSON.parse(localStorage.cardStyle)` and run the upgrade test again. Discard the branch when you
+are done.
+
 ## Rung 10 is the target
 
 The ladder uses the final source areas from the beginning and introduces their packages as each rung needs them. Rung 10 expands the same shape into the complete Tutors system:

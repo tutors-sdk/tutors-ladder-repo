@@ -22,6 +22,8 @@ What changed since [rung 1](../../rung-01-static-site/docs/architecture.md):
   builders.
 - Two new dependency rules, and `tools/` is now cruised too. `course/model` and
   `course/generator` are unchanged from rung 1, file for file.
+- `tools/release/`: the release scripts from rung 1, with the contract comparison
+  (`contract.ts`) and `release:record`; see [the-release.md](the-release.md).
 
 ## System context
 
@@ -465,11 +467,14 @@ The format is in [the-format.md](the-format.md).
 
 | Command | What it proves |
 |---|---|
-| `pnpm check:types` | `tsc --noEmit` across `src/` and `tests/` |
+| `pnpm check:types` | `tsc --noEmit` across `src/`, `tests/` and `tools/` |
 | `pnpm check:layers` | the seven dependency-cruiser rules, over `src/` and `tools/` |
 | `pnpm test` | unit, requirement and contract tests |
 | `pnpm test:contract` | the schema drift gate and the golden file on their own |
 | `pnpm check` | types, layers and tests, in that order |
+| `pnpm release:check` | `pnpm check`, then that the version, changelog, licence and privacy allow a release, and that the bump is big enough for the change to the contract since `reports/released/` |
+| `pnpm release:pack` | writes the demo site as a reproducible zip, the schema, the release notes and `SHA256SUMS` into `release-artefacts/` |
+| `pnpm release:record` | after a release: writes its contract into `reports/released/`, to be committed |
 
 Which test guards which boundary:
 
@@ -482,6 +487,9 @@ Which test guards which boundary:
   lecturer.
 - `tests/unit/rules.test.ts` tests every rule against a course that breaks it and one that does
   not.
+- `tests/bdd/release.test.ts` guards a release: 0064 to 0066 as on rung 1, and 0067 (a bump too
+  small for the change to the contract is refused); `tests/unit/release.test.ts` and
+  `release-contract.test.ts` the parts of `tools/release/`.
 - `.dependency-cruiser.cjs` guards the directions, above all `course-rules-knows-no-generator`.
 
 Mistakes the checks catch: adding a field to a learning object without declaring it (0008 and the

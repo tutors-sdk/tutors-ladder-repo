@@ -2,12 +2,13 @@
  * The boundaries, checked.
  *
  * A package split is only worth the trouble if the boundaries are real, and a boundary is
- * real when something fails. Four things fail here:
+ * real when something fails. Five things fail here:
  *
  *   1. a package offering more than `reports/api-surface.md` records
  *   2. an import that reaches past a package's entry point
  *   3. an import of a package that is not in the importer's dependencies
  *   4. a declared dependency nothing imports
+ *   5. a package with a version of its own, or one that is not private
  *
  * 3 and 4 are the pair that matters. Between them, `package.json` stops being a wish and
  * becomes a description — which is the only reason reading the dependency graph tells you
@@ -24,7 +25,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 interface Package {
   name: string;
   dir: string;
-  manifest: { exports?: Record<string, unknown>; dependencies?: Record<string, string> };
+  manifest: { version?: string; private?: boolean; exports?: Record<string, unknown>; dependencies?: Record<string, string> };
   sources: string[];
 }
 
@@ -169,6 +170,24 @@ describe("package.json describes the graph, rather than hoping", () => {
         if (name.startsWith("@tutors/")) expect(range, `${pkg.name} → ${name}`).toBe("workspace:*");
       }
     }
+  });
+});
+
+describe("one workspace, one version", () => {
+  // The packages are released together, as the rung, never one by one. A version of their own
+  // would be a number nobody could act on, and two versions would sooner or later disagree.
+  // The rung's version is the root's (docs/the-release.md); each package says 0.0.0.
+  const rootManifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+
+  it("gives the root the only real version", () => {
+    expect(rootManifest.version, "the root package.json carries the rung's version").toMatch(/^\d+\.\d+\.\d+$/);
+    expect(rootManifest.version).not.toBe("0.0.0");
+    for (const pkg of all) expect(pkg.manifest.version, `${pkg.name} should be at 0.0.0; the rung's version is the root's`).toBe("0.0.0");
+  });
+
+  it("keeps every package private, the root too, so nothing can be published by accident", () => {
+    expect(rootManifest.private).toBe(true);
+    expect(all.filter((pkg) => pkg.manifest.private !== true).map((pkg) => pkg.name)).toEqual([]);
   });
 });
 

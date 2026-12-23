@@ -56,6 +56,13 @@ A standing principle: **every rung brings its own assurance.** Rung 1 already sh
 dependency-cruiser, type checking and requirement-level tests. Testing is not a rung; it is a
 property of every rung.
 
+A second standing principle: **every rung can be released.** Each rung has one version, in its
+root `package.json`, a `CHANGELOG.md`, and two scripts: `pnpm release:check` says whether the rung
+is fit to release, and `pnpm release:pack` writes what a release carries, with checksums. A release
+is a tag `rung-NN-vX.Y.Z`, a GitHub release and a green build that agree. Releasing is not a rung
+either: each rung adds one release idea that fits its theme, and carries the ones below it. See
+[`design/release-readiness.md`](design/release-readiness.md).
+
 ---
 
 ## Rung 1 — A course is a folder, and here is the program that reads it

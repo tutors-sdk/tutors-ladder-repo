@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-components",
-  "version": "4.0.0",
+  "version": "0.0.0",
   "description": "Course home page composition and learning object cards.",
   "type": "module",
   "private": true,

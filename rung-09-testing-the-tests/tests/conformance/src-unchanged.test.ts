@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { contentHash, formatManifest, hashWorkingTree, parseManifest, readManifest, srcDifferences } from "../../tools/scripts/checks/src-unchanged.ts";
 
 /**
- * Rung 9 tests the tests and changes no product code: its src/ is rung 8's at 88922ae, file for file.
+ * Rung 9 tests the tests and changes no product code: its src/ is rung 8's at cbcc844, file for file.
  * See tools/scripts/checks/src-unchanged.ts for how the manifest was written.
  */
 describe("src/ is rung 8's", () => {
   it("holds every file the manifest lists, each with rung 8's content, and nothing more", () => {
     const manifest = readManifest();
-    expect(manifest.size).toBe(355);
+    expect(manifest.size).toBe(360);
     expect(srcDifferences(manifest, hashWorkingTree())).toEqual([]);
   });
 

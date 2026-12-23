@@ -1,9 +1,9 @@
 {
   "name": "@tutors/runtime",
-  "version": "7.0.0",
+  "version": "0.0.0",
   "license": "MIT",
   "private": true,
-  "description": "The server's clock: the one place a stored record's time comes from",
+  "description": "The server's clock, the one place a stored record's time comes from, and the build identity GET /version answers",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

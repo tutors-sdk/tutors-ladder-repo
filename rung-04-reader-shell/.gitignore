@@ -16,3 +16,4 @@ src/apps/reader/static/
 # Playwright's own output.
 test-results/
 playwright-report/
+release-artefacts/

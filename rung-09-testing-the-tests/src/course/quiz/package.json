@@ -1,6 +1,6 @@
 {
   "name": "@tutors/quiz",
-  "version": "8.0.0",
+  "version": "0.0.0",
   "description": "Quiz scoring for Tutors; the quiz format itself (parse and diagnose) is @tutors/rules/quiz",
   "license": "MIT",
   "type": "module",

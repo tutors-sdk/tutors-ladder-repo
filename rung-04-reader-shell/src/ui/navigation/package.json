@@ -1,6 +1,6 @@
 {
   "name": "@tutors/ui-navigators",
-  "version": "4.0.0",
+  "version": "0.0.0",
   "description": "Reader shell and primary navigation components.",
   "type": "module",
   "private": true,
