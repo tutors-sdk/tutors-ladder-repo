@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 365" width="1140" height="365" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-label="Mono-repo merges approved by someone other than the author, by month">
+<rect x="70.0" y="12.0" width="14.0" height="14.0" rx="3" fill="#00989B"/>
+<text x="91.0" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Approved by another person</text>
+<rect x="334.2" y="12.0" width="14.0" height="14.0" rx="3" fill="#B4B4B4"/>
+<text x="355.2" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Merged without that approval</text>
+<line x1="70.0" y1="330.0" x2="1120.0" y2="330.0" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="335.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">0</text>
+<line x1="70.0" y1="243.6" x2="1120.0" y2="243.6" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="248.6" font-size="15" fill="#636363" text-anchor="end" font-weight="400">40</text>
+<line x1="70.0" y1="157.2" x2="1120.0" y2="157.2" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="162.2" font-size="15" fill="#636363" text-anchor="end" font-weight="400">80</text>
+<line x1="70.0" y1="70.8" x2="1120.0" y2="70.8" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="75.8" font-size="15" fill="#636363" text-anchor="end" font-weight="400">120</text>
+<path fill="#00989B" d="M135.0 330.0V329.8q0 0 0 0h80.0q0 0 0 0V330.0z"/>
+<path fill="#B4B4B4" d="M135.0 327.8V156.9q0 -4 4 -4h72.0q4 0 4 4V327.8z"/>
+<text x="175.0" y="142.9" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">1 of 82</text>
+<text x="175.0" y="356.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">Aug</text>
+<path fill="#00989B" d="M345.0 330.0V323.4q0 0 0 0h80.0q0 0 0 0V330.0z"/>
+<path fill="#B4B4B4" d="M345.0 321.4V79.1q0 -4 4 -4h72.0q4 0 4 4V321.4z"/>
+<text x="385.0" y="65.1" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">4 of 118</text>
+<text x="385.0" y="356.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">Sep</text>
+<path fill="#00989B" d="M555.0 330.0V105.2q0 0 0 0h80.0q0 0 0 0V330.0z"/>
+<path fill="#B4B4B4" d="M555.0 103.2V83.4q0 -4 4 -4h72.0q4 0 4 4V103.2z"/>
+<text x="595.0" y="69.4" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">105 of 116</text>
+<text x="595.0" y="356.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">Oct</text>
+<path fill="#00989B" d="M765.0 330.0V249.8q0 -4 4 -4h72.0q4 0 4 4V330.0z"/>
+<text x="805.0" y="235.8" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">39 of 39</text>
+<text x="805.0" y="356.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">Nov</text>
+<path fill="#00989B" d="M975.0 330.0V161.2q0 -4 4 -4h72.0q4 0 4 4V330.0z"/>
+<text x="1015.0" y="147.2" font-size="19" fill="#202020" text-anchor="middle" font-weight="600">80 of 80</text>
+<text x="1015.0" y="356.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">Dec</text>
+</svg>

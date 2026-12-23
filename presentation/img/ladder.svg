@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 440" width="1140" height="440" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-label="The ten rungs: Your folder, read by a program, The format is a contract, Packages with boundaries, The browser arrives, Every card navigates, Themes, languages, search, Sign-in, server, database, Live classes and quizzes, Tests that are tested, The full system">
+<rect x="20.0" y="396.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="20.0" y="396.0" width="44.0" height="36.0" rx="6" fill="#CB9D00"/>
+<text x="42.0" y="421.0" font-size="19" fill="#202020" text-anchor="middle" font-weight="700">1</text>
+<text x="78.0" y="421.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Your folder, read by a program</text>
+<rect x="96.0" y="354.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="96.0" y="354.0" width="44.0" height="36.0" rx="6" fill="#CB9D00"/>
+<text x="118.0" y="379.0" font-size="19" fill="#202020" text-anchor="middle" font-weight="700">2</text>
+<text x="154.0" y="379.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">The format is a contract</text>
+<rect x="172.0" y="312.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="172.0" y="312.0" width="44.0" height="36.0" rx="6" fill="#CB9D00"/>
+<text x="194.0" y="337.0" font-size="19" fill="#202020" text-anchor="middle" font-weight="700">3</text>
+<text x="230.0" y="337.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Packages with boundaries</text>
+<rect x="248.0" y="270.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="248.0" y="270.0" width="44.0" height="36.0" rx="6" fill="#00989B"/>
+<text x="270.0" y="295.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">4</text>
+<text x="306.0" y="295.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">The browser arrives</text>
+<rect x="324.0" y="228.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="324.0" y="228.0" width="44.0" height="36.0" rx="6" fill="#00989B"/>
+<text x="346.0" y="253.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">5</text>
+<text x="382.0" y="253.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Every card navigates</text>
+<rect x="400.0" y="186.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="400.0" y="186.0" width="44.0" height="36.0" rx="6" fill="#00989B"/>
+<text x="422.0" y="211.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">6</text>
+<text x="458.0" y="211.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Themes, languages, search</text>
+<rect x="476.0" y="144.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="476.0" y="144.0" width="44.0" height="36.0" rx="6" fill="#6366F1"/>
+<text x="498.0" y="169.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">7</text>
+<text x="534.0" y="169.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Sign-in, server, database</text>
+<rect x="552.0" y="102.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="552.0" y="102.0" width="44.0" height="36.0" rx="6" fill="#6366F1"/>
+<text x="574.0" y="127.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">8</text>
+<text x="610.0" y="127.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Live classes and quizzes</text>
+<rect x="628.0" y="60.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="628.0" y="60.0" width="44.0" height="36.0" rx="6" fill="#D00034"/>
+<text x="650.0" y="85.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">9</text>
+<text x="686.0" y="85.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">Tests that are tested</text>
+<rect x="704.0" y="18.0" width="400.0" height="36.0" rx="6" fill="#FFFFFF"/>
+<rect x="704.0" y="18.0" width="44.0" height="36.0" rx="6" fill="#D00034"/>
+<text x="726.0" y="43.0" font-size="19" fill="#FFFFFF" text-anchor="middle" font-weight="700">10</text>
+<text x="762.0" y="43.0" font-size="19" fill="#202020" text-anchor="start" font-weight="600">The full system</text>
+</svg>

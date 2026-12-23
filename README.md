@@ -17,6 +17,9 @@ but this ladder's revised structure supersedes that document for the organizatio
 The climb ends where the real repository begins: able to open a pull request against
 [tutors-mono-repo](https://github.com/tutors-sdk/tutors-mono-repo).
 
+For how Tutors got here, and why the ladder exists, see the deck
+[The (R)evolution of Tutors](./presentation).
+
 ## The rungs
 
 | | Rung | Theme | Status |

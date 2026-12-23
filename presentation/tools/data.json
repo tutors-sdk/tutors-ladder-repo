@@ -1,0 +1,526 @@
+{
+  "counted_on": "2026-12-23",
+  "npm": {
+    "by_year": {
+      "2016": 11,
+      "2017": 54,
+      "2018": 61,
+      "2019": 56,
+      "2020": 73,
+      "2021": 37,
+      "2022": 77,
+      "2023": 96,
+      "2024": 18,
+      "2025": 40,
+      "2026": 2
+    },
+    "packages": {
+      "tutors": {
+        "releases": 34,
+        "first": "2016-11-01",
+        "last": "2026-12-22"
+      },
+      "tutors-ts": {
+        "releases": 110,
+        "first": "2017-06-06",
+        "last": "2019-12-19"
+      },
+      "tutors-js": {
+        "releases": 16,
+        "first": "2019-06-27",
+        "last": "2020-04-26"
+      },
+      "tutors-ar": {
+        "releases": 5,
+        "first": "2020-04-17",
+        "last": "2020-04-18"
+      },
+      "tutors-json": {
+        "releases": 68,
+        "first": "2019-06-27",
+        "last": "2023-01-17"
+      },
+      "tutors-json-dev": {
+        "releases": 4,
+        "first": "2020-05-27",
+        "last": "2020-05-27"
+      },
+      "tutors-html": {
+        "releases": 28,
+        "first": "2020-04-26",
+        "last": "2023-02-22"
+      },
+      "@tutors-sdk/tutors-lib": {
+        "releases": 43,
+        "first": "2020-04-22",
+        "last": "2022-03-11"
+      },
+      "tutors-lib": {
+        "releases": 7,
+        "first": "2022-07-05",
+        "last": "2023-01-17"
+      },
+      "tutors-reader-lib": {
+        "releases": 28,
+        "first": "2021-11-16",
+        "last": "2022-07-14"
+      },
+      "tutors-generator": {
+        "releases": 2,
+        "first": "2022-07-05",
+        "last": "2022-07-05"
+      },
+      "tutors-publish": {
+        "releases": 60,
+        "first": "2023-01-05",
+        "last": "2025-06-08"
+      },
+      "tutors-publish-html": {
+        "releases": 37,
+        "first": "2023-08-04",
+        "last": "2025-03-07"
+      },
+      "tutors-gen-lib": {
+        "releases": 35,
+        "first": "2023-08-04",
+        "last": "2025-06-08"
+      },
+      "tutors-publish-npm": {
+        "releases": 17,
+        "first": "2025-06-20",
+        "last": "2025-07-18"
+      },
+      "tutors-lib-alpha": {
+        "releases": 3,
+        "first": "2022-06-28",
+        "last": "2022-06-30"
+      },
+      "tutors-html-alpha": {
+        "releases": 7,
+        "first": "2022-06-28",
+        "last": "2022-06-30"
+      },
+      "tutors-json-alpha": {
+        "releases": 6,
+        "first": "2022-06-28",
+        "last": "2022-06-30"
+      },
+      "tutors-lib-beta": {
+        "releases": 5,
+        "first": "2022-06-30",
+        "last": "2022-07-05"
+      },
+      "tutors-html-beta": {
+        "releases": 5,
+        "first": "2022-06-30",
+        "last": "2022-07-05"
+      },
+      "tutors-json-beta": {
+        "releases": 5,
+        "first": "2022-06-30",
+        "last": "2022-07-05"
+      }
+    }
+  },
+  "jsr": {
+    "by_year": {
+      "2025": 141,
+      "2026": 61
+    },
+    "packages": {
+      "@jsr/tutors__tutors": {
+        "releases": 15,
+        "first": "2025-09-09",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-lite": {
+        "releases": 17,
+        "first": "2025-09-09",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-create": {
+        "releases": 6,
+        "first": "2026-08-31",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-gen-lib": {
+        "releases": 54,
+        "first": "2025-06-12",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-model-lib": {
+        "releases": 53,
+        "first": "2025-06-13",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-time-lib": {
+        "releases": 10,
+        "first": "2026-02-18",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-publish": {
+        "releases": 16,
+        "first": "2025-06-12",
+        "last": "2025-08-10"
+      },
+      "@jsr/tutors__tutors-publish-html": {
+        "releases": 31,
+        "first": "2025-06-23",
+        "last": "2025-09-07"
+      }
+    }
+  },
+  "commits": {
+    "by_repo": {
+      "tutors": 3043,
+      "tutors-apps": 192,
+      "tutors-mono-repo": 1541,
+      "tutors-release-harness": 387,
+      "tutors-studio": 233,
+      "tutors-ladder-repo": 107
+    },
+    "by_month": {
+      "2022-06": 1,
+      "2022-08": 38,
+      "2022-09": 130,
+      "2022-10": 301,
+      "2022-11": 143,
+      "2023-01": 173,
+      "2023-02": 118,
+      "2023-03": 86,
+      "2023-04": 5,
+      "2023-05": 2,
+      "2023-06": 33,
+      "2023-07": 109,
+      "2023-08": 310,
+      "2023-09": 292,
+      "2023-10": 79,
+      "2023-11": 63,
+      "2023-12": 26,
+      "2024-01": 128,
+      "2024-02": 45,
+      "2024-03": 14,
+      "2024-05": 115,
+      "2024-06": 48,
+      "2024-07": 13,
+      "2024-08": 4,
+      "2024-09": 55,
+      "2024-10": 23,
+      "2024-11": 84,
+      "2024-12": 135,
+      "2025-01": 133,
+      "2025-02": 60,
+      "2025-03": 45,
+      "2025-04": 9,
+      "2025-05": 12,
+      "2025-06": 12,
+      "2025-07": 34,
+      "2025-08": 25,
+      "2025-09": 25,
+      "2025-10": 56,
+      "2025-11": 70,
+      "2025-12": 5,
+      "2026-01": 2,
+      "2026-02": 21,
+      "2026-04": 33,
+      "2026-05": 14,
+      "2026-06": 9,
+      "2026-07": 170,
+      "2026-08": 252,
+      "2026-09": 681,
+      "2026-10": 555,
+      "2026-11": 363,
+      "2026-12": 344
+    },
+    "by_year_and_person": {
+      "2022": {
+        "Jordan Harrison": 268,
+        "Eamonn de Leastar": 183,
+        "bots": 34,
+        "Leigh Griffin": 5,
+        "zenby": 4,
+        "bonjo7": 3,
+        "David Fan": 3,
+        "Ian Hutchinson": 2,
+        "Nik": 1,
+        "Seamus McCarthy": 1,
+        "Ekaterina Dainoivch": 1,
+        "JoshBennett793": 1
+      },
+      "2023": {
+        "Jordan Harrison": 480,
+        "Eamonn de Leastar": 462,
+        "Michael Kelly": 69,
+        "bots": 13,
+        "bonjo7": 1,
+        "Berncat": 1
+      },
+      "2024": {
+        "Eamonn de Leastar": 325,
+        "Michael Kelly": 95,
+        "emmaroche": 11,
+        "Peter Fortune": 5,
+        "Jordan Harrison": 4,
+        "Leigh Griffin": 3,
+        "tom": 2,
+        "val": 1,
+        "DeanKelly751": 1,
+        "Piotr Płaczek": 1
+      },
+      "2025": {
+        "Eamonn de Leastar": 360,
+        "emmaroche": 5,
+        "Leigh Griffin": 3,
+        "Kacper": 2,
+        "Ruslan Zhabskyi": 1
+      },
+      "2026": {
+        "Leigh Griffin": 682,
+        "Claude": 460,
+        "Eamonn de Leastar": 304,
+        "Jordan Harrison": 140,
+        "bots": 38,
+        "Danny-Cert-AI": 6,
+        "Hazey000": 5,
+        "Pushkar Panwar": 1,
+        "yuwk": 1,
+        "Polly Labs": 1
+      }
+    },
+    "mono_non_merge": 980,
+    "mono_claude_co_authored": 739
+  },
+  "pulls": {
+    "by_repo": {
+      "tutors": {
+        "opened": 922,
+        "merged": 732
+      },
+      "tutors-apps": {
+        "opened": 18,
+        "merged": 11
+      },
+      "tutors-mono-repo": {
+        "opened": 580,
+        "merged": 441
+      },
+      "tutors-release-harness": {
+        "opened": 180,
+        "merged": 165
+      },
+      "tutors-studio": {
+        "opened": 135,
+        "merged": 132
+      },
+      "tutors-ladder-repo": {
+        "opened": 18,
+        "merged": 12
+      }
+    },
+    "merged_by_month": {
+      "2022-08": 26,
+      "2022-09": 38,
+      "2022-10": 41,
+      "2022-11": 17,
+      "2022-12": 10,
+      "2023-01": 39,
+      "2023-02": 35,
+      "2023-03": 24,
+      "2023-04": 1,
+      "2023-05": 1,
+      "2023-06": 3,
+      "2023-07": 14,
+      "2023-08": 25,
+      "2023-09": 33,
+      "2023-10": 26,
+      "2023-11": 23,
+      "2023-12": 6,
+      "2024-01": 44,
+      "2024-02": 17,
+      "2024-03": 6,
+      "2024-05": 20,
+      "2024-06": 21,
+      "2024-07": 5,
+      "2024-08": 1,
+      "2024-09": 22,
+      "2024-10": 8,
+      "2024-11": 30,
+      "2024-12": 38,
+      "2025-01": 38,
+      "2025-02": 15,
+      "2025-03": 9,
+      "2025-04": 4,
+      "2025-05": 5,
+      "2025-06": 1,
+      "2025-07": 7,
+      "2025-09": 4,
+      "2025-10": 11,
+      "2025-11": 16,
+      "2025-12": 3,
+      "2026-01": 1,
+      "2026-02": 5,
+      "2026-04": 10,
+      "2026-05": 6,
+      "2026-06": 4,
+      "2026-07": 36,
+      "2026-08": 82,
+      "2026-09": 175,
+      "2026-10": 205,
+      "2026-11": 139,
+      "2026-12": 143
+    },
+    "people_with_a_merge": {
+      "lgriffin": 623,
+      "edeleastar": 522,
+      "jouwdan": 173,
+      "20041540MichaelKelly": 37,
+      "emmaroche": 13,
+      "pfortune": 5,
+      "bonjo7": 4,
+      "zenby": 4,
+      "Danny-cert-AI": 4,
+      "kacperslenzak": 2,
+      "Berncat": 2,
+      "Irhutchi": 2,
+      "Fan": 2,
+      "Hazey000": 2,
+      "Ruslan-Zhabskyi": 1,
+      "val8elster": 1,
+      "DeanKelly751": 1,
+      "tcaraher": 1,
+      "piotrpdev": 1,
+      "niktek": 1,
+      "SeamusMcCarthy": 1,
+      "citrinin": 1,
+      "JoshBennett793": 1,
+      "TheVoidJulius": 1,
+      "ump45nose": 1,
+      "pollychen-lab": 1
+    },
+    "mono_review": {
+      "2026-07": {
+        "merged": 6,
+        "approved": 0
+      },
+      "2026-08": {
+        "merged": 82,
+        "approved": 1
+      },
+      "2026-09": {
+        "merged": 118,
+        "approved": 4
+      },
+      "2026-10": {
+        "merged": 116,
+        "approved": 105
+      },
+      "2026-11": {
+        "merged": 39,
+        "approved": 39
+      },
+      "2026-12": {
+        "merged": 80,
+        "approved": 80
+      }
+    },
+    "mono_last_merge_without_approval": "2026-10-11"
+  },
+  "practice": {
+    "tutors-mono-repo": [
+      {
+        "day": "2026-08-06",
+        "commit": "f19d7196",
+        "tests": 1409,
+        "test_files": 84,
+        "rules": 0,
+        "scenarios": 115,
+        "workflows": 4,
+        "jobs": 18
+      },
+      {
+        "day": "2026-08-31",
+        "commit": "767a18f2",
+        "tests": 1498,
+        "test_files": 87,
+        "rules": 0,
+        "scenarios": 115,
+        "workflows": 6,
+        "jobs": 20
+      },
+      {
+        "day": "2026-09-16",
+        "commit": "81673486",
+        "tests": 1593,
+        "test_files": 95,
+        "rules": 0,
+        "scenarios": 115,
+        "workflows": 7,
+        "jobs": 21
+      },
+      {
+        "day": "2026-09-28",
+        "commit": "90cb9989",
+        "tests": 2158,
+        "test_files": 151,
+        "rules": 93,
+        "scenarios": 189,
+        "workflows": 12,
+        "jobs": 51
+      },
+      {
+        "day": "2026-10-31",
+        "commit": "ceaad90a",
+        "tests": 2323,
+        "test_files": 186,
+        "rules": 345,
+        "scenarios": 564,
+        "workflows": 14,
+        "jobs": 56
+      },
+      {
+        "day": "2026-11-30",
+        "commit": "2b96b69b",
+        "tests": 2607,
+        "test_files": 213,
+        "rules": 441,
+        "scenarios": 765,
+        "workflows": 17,
+        "jobs": 66
+      },
+      {
+        "day": "2026-12-23",
+        "commit": "18ba19a6",
+        "tests": 2839,
+        "test_files": 241,
+        "rules": 521,
+        "scenarios": 919,
+        "workflows": 23,
+        "jobs": 74
+      }
+    ],
+    "tutors-release-harness": [
+      {
+        "day": "2026-12-23",
+        "commit": "194002b6",
+        "tests": 1903,
+        "test_files": 130,
+        "rules": 0,
+        "scenarios": 0,
+        "workflows": 11,
+        "jobs": 33
+      }
+    ],
+    "tutors-studio": [
+      {
+        "day": "2026-12-23",
+        "commit": "b51dfb25",
+        "tests": 456,
+        "test_files": 87,
+        "rules": 451,
+        "scenarios": 622,
+        "workflows": 8,
+        "jobs": 13
+      }
+    ]
+  }
+}

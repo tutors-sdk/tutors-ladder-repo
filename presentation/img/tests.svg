@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 375" width="1140" height="375" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-label="Declared tests in the product code, June to December 2026">
+<line x1="70.0" y1="340.0" x2="1060.0" y2="340.0" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="345.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">0</text>
+<line x1="70.0" y1="236.7" x2="1060.0" y2="236.7" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="241.7" font-size="15" fill="#636363" text-anchor="end" font-weight="400">1,000</text>
+<line x1="70.0" y1="133.3" x2="1060.0" y2="133.3" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="138.3" font-size="15" fill="#636363" text-anchor="end" font-weight="400">2,000</text>
+<line x1="70.0" y1="30.0" x2="1060.0" y2="30.0" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="35.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">3,000</text>
+<text x="70.0" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Jun</text>
+<text x="209.4" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Jul</text>
+<text x="353.5" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Aug</text>
+<text x="497.6" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Sep</text>
+<text x="637.0" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Oct</text>
+<text x="781.1" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Nov</text>
+<text x="920.6" y="366.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">Dec</text>
+<polygon fill="#00989B" opacity="0.1" points="70,340 70.0,337.2 325.6,319.7 376.8,194.4 493.0,185.2 567.3,175.4 623.1,117.0 776.5,100.0 915.9,70.6 1022.8,46.6 1022.8,340"/>
+<polyline fill="none" stroke="#00989B" stroke-width="2.5" stroke-linejoin="round" points="70.0,337.2 325.6,319.7 376.8,194.4 493.0,185.2 567.3,175.4 623.1,117.0 776.5,100.0 915.9,70.6 1022.8,46.6"/>
+<circle cx="70.0" cy="337.2" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="325.6" cy="319.7" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="376.8" cy="194.4" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="493.0" cy="185.2" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="567.3" cy="175.4" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="623.1" cy="117.0" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="776.5" cy="100.0" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="915.9" cy="70.6" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="1022.8" cy="46.6" r="5" fill="#00989B" stroke="#FFFFFF" stroke-width="2"/>
+<text x="80.0" y="307.2" font-size="17" fill="#202020" text-anchor="start" font-weight="600">27, in one side repo</text>
+<text x="364.8" y="186.4" font-size="17" fill="#202020" text-anchor="end" font-weight="600">1,409: the test framework</text>
+<text x="609.1" y="107.0" font-size="17" fill="#202020" text-anchor="end" font-weight="600">2,158: checks that must be able to fail</text>
+<text x="1016.8" y="30.6" font-size="17" fill="#202020" text-anchor="end" font-weight="600">2,839 today</text>
+</svg>
