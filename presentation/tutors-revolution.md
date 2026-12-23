@@ -102,7 +102,7 @@ The mono-repo starts on 27 July 2026, the harness on 17 September, 17.0.0 ships 
 # Tutors in numbers
 
 <div class="stats">
-<div class="stat"><b>525</b>npm releases, of 21 packages</div>
+<div class="stat"><b>727</b>releases, on npm and JSR</div>
 <div class="stat"><b>5,503</b>commits since 2022, across six repositories</div>
 <div class="stat"><b>1,493</b>merged pull requests</div>
 <div class="stat"><b>26</b>people with a merged pull request</div>
@@ -196,16 +196,16 @@ Dates are from npm. tutors-html is still what you get when you want a course wit
 
 ##### Part 1 · The npm years
 
-# 525 releases of 21 packages
+# 727 releases in ten years
 
-<img class="chart" src="img/npm-releases.svg" alt="npm releases per year from 2016 to 2026">
+<img class="chart" src="img/package-releases.svg" alt="Releases per year on npm and JSR, from 2016 to 2026">
 
 <!--
-Bars are releases per year over all 21 packages. The gold lines show which package led each period.
+Bars are releases per year, 525 on npm over 21 packages and 202 on JSR over eight. The gold lines show which npm package led each period.
 
 The name comes full circle. The tutors package stopped in 2017 and came back on 13 December 2026 as version 5.4.0, one command to build, check and publish a course.
 
-2025 and 2026 look quieter than they were, because the course tools were published on JSR from June 2025 until December 2026. JSR releases are not in this chart.
+In June 2025 the course tools moved to JSR, a newer registry, and 2025 became the busiest year of all. They came home to npm in December 2026. There is a slide on why later.
 -->
 
 ---
@@ -245,7 +245,7 @@ Jordan Harrison and Eamonn de Leastar built the reader together in 2022 and 2023
 
 Jordan's 2026 segment, without a label, is 140 commits. Jordan came back after two years and built the Paper design.
 
-Claude in red is commits where the AI assistant is the author. Slide 33 is honest about how that works.
+Claude in red is commits where the AI assistant is the author. Slide 36 is honest about how that works.
 -->
 
 ---
@@ -443,7 +443,7 @@ All six repositories together. September 2026 has the most commits, 681. October
 
 More pull requests were merged in 2026, 806, than in 2022 to 2025 together, 687.
 
-Volume alone proves nothing, and AI tools explain part of it. The next two parts are about what kept that volume safe. December is counted to the 23rd.
+Volume alone proves nothing, and AI tools explain part of it. The next three parts are about what kept that volume safe. December is counted to the 23rd.
 -->
 
 ---
@@ -651,7 +651,97 @@ From a release strategy on 3 August to this took under five months.
 
 ---
 
-##### Part 5 · Hardened
+##### Part 5 · Modern tools
+
+# To JSR, and home to npm
+
+<div class="flow">
+<div><b>June 2025</b>The course tools move to JSR, a new registry for TypeScript, and to Deno</div>
+<div><b>202 releases</b>Eight packages in fifteen months, from the old repos and then the mono-repo</div>
+<div><b>12 December 2026</b>One pull request brings everything back to npm and Node</div>
+</div>
+
+- JSR suited the code. It also meant **every lecturer and every build needed Deno**.
+- Now a course needs one command and nothing extra: `npx tutors@5 build`
+- One runtime to install, test and secure. The move removed **3,484 more lines** than it added.
+- The old JSR versions stay online, so older courses still build
+
+<!--
+The first JSR release was on 12 June 2025 and the last on 17 September 2026. The return is pull request 641, merged on 12 December 2026, and tutors 5.4.0 reached npm the next day.
+
+This was not a mistake so much as an experiment that taught us something. JSR publishes TypeScript as it is written, which was a real gain. The cost landed on lecturers, and they come first.
+
+The pull request changed 168 files, with 2,627 lines added and 6,111 removed.
+-->
+
+---
+
+##### Part 5 · Modern tools
+
+# The whole toolbox moved up
+
+| | August 2026 | Today |
+|---|---|---|
+| TypeScript | 6.0 | **7.1** |
+| Node.js | 18 or newer | **26** |
+| SvelteKit | 2 | **3.5** |
+| Vitest | 4 | **5** |
+| Linting | not set up | **oxlint and ESLint 10** |
+| Course tools | Deno and JSR | **Node and npm** |
+
+**TypeScript 7.1 landed on 23 December.** It is the only TypeScript we use now, and it ships with the next release. The same type check went from **11.6 to 2.7 seconds**.
+
+<!--
+August is the repository on 7 August 2026. Today is main on 23 December. 18.1 still has TypeScript 6 and SvelteKit 3.1 inside.
+
+TypeScript 7 is the compiler rewritten in Go. Getting there took a chain of pull requests: 656 took the old compiler out of our linting and checks, 658 dropped a build step, 757 moved SvelteKit, and 765 made 7.1 the only version.
+
+The timing is one type check of six projects on the same machine, TypeScript 6 against 7, measured in pull request 662. That work landed as part of 765.
+
+For a newcomer this means current tools, and skills that are worth having elsewhere.
+-->
+
+---
+
+##### Part 5 · Modern tools
+
+# Current every week, patched in days
+
+<div class="cols">
+<div>
+
+<div class="big">7 of 11</div>
+
+security-fix pull requests merged **within a day**. The slowest took six.
+
+</div>
+<div class="card">
+
+### How it works
+
+- **Dependabot** looks every Monday. It has opened 97 pull requests since August.
+- Ordinary updates **wait a week**, so others find the bad ones. Security fixes do not wait.
+- Every pull request is **audited** for known holes
+- An image with a serious hole that has a fix **is blocked**
+
+</div>
+</div>
+
+**Latest:** a serious parse5 hole, fixed and merged in 23 hours.
+
+<!--
+The 11 are mono-repo pull requests merged since August whose title names a CVE, a vulnerability or an advisory. Time is from opening to merging. One of them (547) replaced an earlier pull request opened four days before. The slowest, 652, only touched development tools.
+
+Of the 97 Dependabot pull requests, 22 were merged as they were. We usually roll the rest into one combined, tested pull request a week, or a newer version overtakes them.
+
+parse5 is CVE-2026-133245, pull request 749, 23 hours from opening to merging. It is on main and reaches students with the next release.
+
+The audit is pnpm audit, and the image scanner is Trivy.
+-->
+
+---
+
+##### Part 6 · Hardened
 
 # Hardened, layer by layer
 
@@ -698,7 +788,7 @@ The scanners are CodeQL, zizmor, Trivy and SonarCloud.
 
 ---
 
-##### Part 5 · Hardened
+##### Part 6 · Hardened
 
 # An outage that became a check
 
@@ -724,7 +814,7 @@ Tell this one honestly. A project that shows its outages is one a newcomer can t
 
 ---
 
-##### Part 5 · Hardened
+##### Part 6 · Hardened
 
 # From 27 tests to 2,839
 
@@ -740,7 +830,7 @@ The harness adds 1,903 tests of its own and Studio adds 456. Coverage floors ros
 
 ---
 
-##### Part 5 · Hardened
+##### Part 6 · Hardened
 
 # Requirements you can run
 
@@ -768,7 +858,7 @@ There are 919 scenarios in the mono-repo.
 
 ---
 
-##### Part 5 · Hardened
+##### Part 6 · Hardened
 
 # Tests that are tested
 
@@ -811,7 +901,7 @@ A high test count is easy to fake. This slide is why ours means something.
 
 ---
 
-##### Part 5 · Hardened
+##### Part 6 · Hardened
 
 # Someone else reads every change
 
@@ -827,7 +917,7 @@ It is good news for a newcomer too. Somebody will read what you send. July's six
 
 ---
 
-##### Part 6 · The family
+##### Part 7 · The family
 
 # Four repositories, one job each
 
@@ -841,7 +931,7 @@ They are separate because they change for different reasons and at different spe
 
 ---
 
-##### Part 6 · The family
+##### Part 7 · The family
 
 # Studio: Tutors without the terminal
 
@@ -871,7 +961,7 @@ The picture shows the course check. It proposes renaming a folder and adding a m
 
 ---
 
-##### Part 6 · The family
+##### Part 7 · The family
 
 # How we build with AI, honestly
 
@@ -907,7 +997,7 @@ In Studio and the harness, Claude also merges its own pull requests once every c
 
 ---
 
-##### Part 7 · Open the door
+##### Part 8 · Open the door
 
 # Clean, and kept clean
 
@@ -928,7 +1018,7 @@ The coverage figure is the floor for statements that CI enforces. TODO and FIXME
 
 ---
 
-##### Part 7 · Open the door
+##### Part 8 · Open the door
 
 # Ten minutes to a running course
 
@@ -953,7 +1043,7 @@ In October we walked through this as a brand new contributor, wrote down everyth
 
 ---
 
-##### Part 7 · Open the door
+##### Part 8 · Open the door
 
 # People have already walked in
 
@@ -990,7 +1080,7 @@ Thank them by name when you present this. They are the proof that the door is op
 
 ---
 
-##### Part 8 · Your turn
+##### Part 9 · Your turn
 
 # The ladder: ten rungs into Tutors
 
@@ -1006,7 +1096,7 @@ Rung 1 is about 2,900 lines of TypeScript. Its reading order takes you through a
 
 ---
 
-##### Part 8 · Your turn
+##### Part 9 · Your turn
 
 # Your first evening
 
@@ -1034,7 +1124,7 @@ These are the first and last exercises in rung 1's README. In between, you show 
 
 <!-- _class: dark -->
 
-##### Part 8 · Your turn
+##### Part 9 · Your turn
 
 # Pick a rung, then pick an issue
 
@@ -1096,7 +1186,7 @@ Leave this slide up during questions so people can scan the codes.
 
 - **Tests:** tests declared in the code, so a test that runs over ten examples counts once
 - **Reviewed:** approved by an account other than the author
-- **npm:** every version still listed on the registry. JSR releases from 2025 and 2026 are not counted.
+- **Releases:** every version still listed on npm. JSR is counted the same way.
 
 </div>
 </div>

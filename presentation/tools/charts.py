@@ -55,21 +55,26 @@ def legend(parts, items, x, y):
         x += 21 + len(name) * 8.2 + 30
 
 
-def npm_releases():
-    years = DATA["npm"]["by_year"]
-    parts, base, top, x0, x1 = [], 330, 40, 60, 1120
-    y = lambda v: base - v * (base - top) / 110
-    axis(parts, [0, 50, 100], y, x0, x1)
-    band = (x1 - x0) / len(years)
-    for i, (year, count) in enumerate(years.items()):
-        mid = x0 + band * (i + 0.5)
-        parts += [column(mid - 20, base, 40, base - y(count), TEAL), text(mid, y(count) - 8, count, 17, INK, "middle", 600), text(mid, base + 24, year, 16, MUTED, "middle")]
+def package_releases():
+    npm, jsr = DATA["npm"]["by_year"], DATA["jsr"]["by_year"]
+    parts, base, top, x0, x1 = [], 330, 55, 60, 1120
+    y = lambda v: base - v * (base - top) / 200
+    axis(parts, [0, 100, 200], y, x0, x1)
+    legend(parts, [("npm", TEAL), ("JSR", INDIGO)], x0, 24)
+    band = (x1 - x0) / len(npm)
+    for i, (year, count) in enumerate(npm.items()):
+        mid, more = x0 + band * (i + 0.5), jsr.get(year, 0)
+        parts.append(column(mid - 20, base, 40, base - y(count) - (2 if more else 0), TEAL, 0 if more else 4))
+        if more:
+            parts.append(column(mid - 20, y(count), 40, base - y(more), INDIGO))
+            parts.append(text(mid, y(count + more / 2) + 6, more, 16, "#FFFFFF", "middle", 600))
+        parts += [text(mid, y(count + more) - 8, count + more, 17, INK, "middle", 600), text(mid, base + 24, year, 16, MUTED, "middle")]
     eras = [("tutors", 0, 1), ("tutors-ts", 1, 4), ("tutors-json and tutors-html", 3, 7), ("tutors-publish", 7, 10), ("tutors", 10, 11)]
     for i, (name, a, b) in enumerate(eras):
         row = base + 48 + (24 if i == 2 else 0)
         left, right = x0 + band * a + 6, x0 + band * b - 6
         parts += [line(left, row, right, row, GOLD, 3), text((left + right) / 2, row + 18, name, 15, INK, "middle")]
-    save("npm-releases", 1140, 430, parts, "npm releases per year, 2016 to 2026, with the package that led each period")
+    save("package-releases", 1140, 430, parts, "Package releases per year on npm and JSR, 2016 to 2026, with the package that led each period")
 
 
 def people():
@@ -201,5 +206,5 @@ def family():
 
 
 if __name__ == "__main__":
-    for draw in (timeline, npm_releases, people, activity, tests, reviews, family, ladder):
+    for draw in (timeline, package_releases, people, activity, tests, reviews, family, ladder):
         draw()

@@ -122,6 +122,54 @@
       }
     }
   },
+  "jsr": {
+    "by_year": {
+      "2025": 141,
+      "2026": 61
+    },
+    "packages": {
+      "@jsr/tutors__tutors": {
+        "releases": 15,
+        "first": "2025-09-09",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-lite": {
+        "releases": 17,
+        "first": "2025-09-09",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-create": {
+        "releases": 6,
+        "first": "2026-08-31",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-gen-lib": {
+        "releases": 54,
+        "first": "2025-06-12",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-model-lib": {
+        "releases": 53,
+        "first": "2025-06-13",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-time-lib": {
+        "releases": 10,
+        "first": "2026-02-18",
+        "last": "2026-09-17"
+      },
+      "@jsr/tutors__tutors-publish": {
+        "releases": 16,
+        "first": "2025-06-12",
+        "last": "2025-08-10"
+      },
+      "@jsr/tutors__tutors-publish-html": {
+        "releases": 31,
+        "first": "2025-06-23",
+        "last": "2025-09-07"
+      }
+    }
+  },
   "commits": {
     "by_repo": {
       "tutors": 3043,

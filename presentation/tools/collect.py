@@ -3,7 +3,7 @@
     REPOS=/folder/of/full/clones python3 collect.py
 
 Needs full clones of the six repositories, an authenticated `gh`, and network access to
-registry.npmjs.org. Takes about two minutes.
+registry.npmjs.org and npm.jsr.io. Takes about two minutes.
 """
 import collections, datetime, json, os, re, subprocess, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +22,8 @@ MONO = "tutors-mono-repo"
 NPM = """tutors tutors-ts tutors-js tutors-ar tutors-json tutors-json-dev tutors-html @tutors-sdk/tutors-lib
 tutors-lib tutors-reader-lib tutors-generator tutors-publish tutors-publish-html tutors-gen-lib tutors-publish-npm
 tutors-lib-alpha tutors-html-alpha tutors-json-alpha tutors-lib-beta tutors-html-beta tutors-json-beta""".split()
+JSR = [f"@jsr/tutors__{name}" for name in """tutors tutors-lite tutors-create tutors-gen-lib tutors-model-lib tutors-time-lib
+tutors-publish tutors-publish-html""".split()]
 TEST_DATES = {
     MONO: ["2026-08-06", "2026-08-31", "2026-09-16", "2026-09-28", "2026-10-31", "2026-11-30", "2026-12-23"],
     "tutors-release-harness": ["2026-12-23"],
@@ -61,10 +63,12 @@ def person(name, email):
     return name
 
 
-def npm():
+def releases(registry, names):
     years, packages = collections.Counter(), {}
-    for package in NPM:
-        with urllib.request.urlopen("https://registry.npmjs.org/" + urllib.parse.quote(package, safe="@")) as reply:
+    for package in names:
+        # JSR refuses Python's default client name
+        request = urllib.request.Request(registry + urllib.parse.quote(package, safe="@"), headers={"User-Agent": "tutors-deck"})
+        with urllib.request.urlopen(request) as reply:
             times = json.load(reply)["time"]
         dates = sorted(day[:10] for version, day in times.items() if version not in ("created", "modified"))
         packages[package] = {"releases": len(dates), "first": dates[0], "last": dates[-1]}
@@ -151,7 +155,8 @@ def practice(repo, day):
 
 
 if __name__ == "__main__":
-    data = {"counted_on": datetime.date.today().isoformat(), "npm": npm(), "commits": commits(), "pulls": pulls(),
+    data = {"counted_on": datetime.date.today().isoformat(), "npm": releases("https://registry.npmjs.org/", NPM),
+            "jsr": releases("https://npm.jsr.io/", JSR), "commits": commits(), "pulls": pulls(),
             "practice": {repo: [practice(repo, day) for day in days] for repo, days in TEST_DATES.items()}}
     target = Path(__file__).with_name("data.json")
     target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

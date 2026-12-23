@@ -2,11 +2,11 @@
 
 A [Marp](https://marp.app) deck on how Tutors grew from one npm package in 2016 to the mono-repo, the
 release harness, Studio and this ladder. At its centre are the architecture, how releases went from a written
-checklist to continuous delivery, and the hardening. It ends by inviting people to climb rung 1.
+checklist to continuous delivery, the modern tooling and the hardening. It ends by inviting people to climb rung 1.
 
 | File | What it is |
 |---|---|
-| [`tutors-revolution.md`](./tutors-revolution.md) | The deck: 39 slides and an appendix, with speaker notes that say where each number comes from |
+| [`tutors-revolution.md`](./tutors-revolution.md) | The deck: 42 slides and an appendix, with speaker notes that say where each number comes from |
 | [`tutors-revolution.pdf`](./tutors-revolution.pdf) | The same deck, ready to show |
 | `img/` | Charts, screenshots and QR codes |
 | `tools/` | The scripts that count the numbers and draw the charts |
@@ -20,8 +20,8 @@ npx @marp-team/marp-cli@4 --preview --allow-local-files tutors-revolution.md   #
 npx @marp-team/marp-cli@4 --pdf --allow-local-files tutors-revolution.md       # write the PDF again
 ```
 
-**Short of time?** These 18 slides tell the story on their own:
-1, 2, 3, 4, 10, 12, 13, 18, 20, 21, 23, 24, 25, 30, 31, 37, 38 and 39.
+**Short of time?** These 20 slides tell the story on their own:
+1, 2, 3, 4, 10, 12, 13, 18, 20, 21, 23, 24, 26, 27, 28, 33, 34, 40, 41 and 42.
 
 ## Refresh the numbers
 
