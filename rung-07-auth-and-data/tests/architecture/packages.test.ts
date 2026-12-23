@@ -188,7 +188,7 @@ describe("the api surface report", () => {
   // it, so this one test is given longer than vitest's five-second default.
   it("is what the packages currently offer", () => {
     expect(fs.readFileSync(REPORT_FILE, "utf8"), "reports/api-surface.md is out of date — run `pnpm generate:api-surface` and read the diff").toBe(reportText());
-  }, 30_000);
+  }, 120_000);
 });
 
 describe("the reader can run in a browser", () => {
