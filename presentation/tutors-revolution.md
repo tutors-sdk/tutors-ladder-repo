@@ -52,6 +52,8 @@ style: |
   .tall { height: 440px; object-fit: cover; object-position: top; }
   .ladder { margin-top: -8px; }
   .small { font-size: 23px; }
+  section.dense table { font-size: 23px; margin-bottom: 0; }
+  section.dense table td { padding: 8px 12px; }
   .go { display: grid; gap: 24px; grid-template-columns: 230px 1fr; }
   section.dark .flow > div { background: #1E1E1E; border-color: #3A3A3A; }
   section.dark code { background: #2A2A2A; color: #F6F6F6; }
@@ -245,7 +247,7 @@ Jordan Harrison and Eamonn de Leastar built the reader together in 2022 and 2023
 
 Jordan's 2026 segment, without a label, is 140 commits. Jordan came back after two years and built the Paper design.
 
-Claude in red is commits where the AI assistant is the author. Slide 36 is honest about how that works.
+Claude in red is commits where the AI assistant is the author. Slide 39 is honest about how that works.
 -->
 
 ---
@@ -790,6 +792,35 @@ The scanners are CodeQL, zizmor, Trivy and SonarCloud.
 
 ##### Part 6 · Hardened
 
+# One container image, from laptop to cluster
+
+<div class="flow">
+<div><b>1. Build</b>One recipe builds every app, on a base fixed to an exact version</div>
+<div><b>2. Inspect</b>Each image is scanned, then started and tested, on every pull request</div>
+<div><b>3. Sign</b>It carries a signature, a list of contents and proof of where it was built</div>
+<div><b>4. Promote</b>The image the harness judged is the one we release</div>
+</div>
+
+- **Locked down:** no root, a read-only disk, and no package manager inside
+- **Same image everywhere:** settings come from outside, so no secret is baked in
+- **No gap when it updates:** two copies run, and an old one stops only when a new one is healthy
+
+tutors.dev runs on Netlify today. The images are for the harness, and for **anyone who wants to host Tutors themselves**.
+
+<!--
+Containers arrived on 15 September 2026. Four apps are published to quay.io: reader, catalogue, live and time. The validator is built and tested as a container in CI, but not published.
+
+They are built for both Intel and ARM machines. There are Kubernetes files for a plain cluster and for OpenShift.
+
+The scanner is Trivy, the signature is cosign, the list of contents is an SPDX SBOM, and the proof of origin is SLSA build provenance.
+
+The two copies and the rolling update apply to the Kubernetes setup. To try it on a laptop, use the compose file in the root of the mono-repo.
+-->
+
+---
+
+##### Part 6 · Hardened
+
 # An outage that became a check
 
 <div class="flow">
@@ -816,6 +847,35 @@ Tell this one honestly. A project that shows its outages is one a newcomer can t
 
 ##### Part 6 · Hardened
 
+# Three rounds of checks
+
+<div class="three">
+<div class="card"><h3>Every pull request</h3><strong>43 checks</strong>, about 11 minutes. Types, tests, security, accessibility, containers, and the course tools on Windows and Linux.</div>
+<div class="card"><h3>Every merge</h3>The checks run again on <code>main</code>. New images are built, scanned and signed, and the release pull request updates itself.</div>
+<div class="card"><h3>Every night</h3>The slow ones, about 80 minutes. Full journeys in three browsers, load, time zones and mutation tests. Then the harness compares <code>main</code> with the live version.</div>
+</div>
+
+<br>
+
+- **Quick checks block a merge.** Slow ones report the next morning.
+- Nothing merges until the checks are green **and a person approves**
+
+**Still improving:** the nightly was red most nights until 19 December. Since then, three of five runs passed and two ran out of time.
+
+<!--
+43 is the number of checks that ran on pull request 765, the TypeScript 7.1 change, on 23 December. Five more were skipped because they did not apply. A documentation change runs fewer.
+
+11 minutes is the median for the main CI workflow over the last 96 pull request runs that passed first time.
+
+The nightly has nine test jobs, and all nine passed on 22 December. Of 142 scheduled nights since August, 10 were fully green. Say so if you are asked. The two that ran out of time were the mutation run, and pull request 753, still open, gives it longer.
+
+The harness has its own nightly run. It compares the live version with itself first, then with main.
+-->
+
+---
+
+##### Part 6 · Hardened
+
 # From 27 tests to 2,839
 
 <img class="chart" src="img/tests.svg" alt="Declared tests from June to December 2026">
@@ -826,6 +886,33 @@ These are declared tests in the product code, counted the same way at each date.
 The first two points are the old repositories. The jump in August is a proper test framework. The jump in September is work on tests that must be able to fail.
 
 The harness adds 1,903 tests of its own and Studio adds 456. Coverage floors rose from 59 to 88 percent of statements, and CI fails if they drop.
+-->
+
+---
+
+<!-- _class: dense -->
+
+##### Part 6 · Hardened
+
+# Every kind of test answers a different question
+
+| Kind | The question | How many |
+|---|---|---|
+| **Unit** | Does each piece do its job? | 2,001 |
+| **Behaviour** | Does Tutors do what we promised? | 919 scenarios |
+| **Browser** | Can a person use it, with a keyboard too? | 154 |
+| **Contract** | Did we break something others rely on? | 128 |
+| **Property** | What about input nobody thought of? | 70 |
+| **Platform** | Is it secure, fast and healthy once it runs? | 372 |
+| **Repository** | Are the structure, docs and tests in order? | 114 |
+| **Mutation** | Would the tests notice a mistake? | 29 packages scored |
+
+<!--
+The six plain numbers add up to the 2,839 on the slide before. Behaviour scenarios are counted separately, and some of the browser tests prove one of those scenarios.
+
+By folder: unit is tests/unit. Browser is the apps' own browser tests and tests/e2e-stack. Contract and property are tests/contract and tests/fuzz. Platform is conformance, performance, observability and security. Repository is suite-health, architecture, generator, completeness and mutation.
+
+The house rule is that no kind of test joins the suite until someone has watched it fail on purpose.
 -->
 
 ---
@@ -862,41 +949,25 @@ There are 919 scenarios in the mono-repo.
 
 # Tests that are tested
 
-<div class="cols">
-<div class="card">
+```js
+if (today >= week.start) show(week);    // our code
+if (today >  week.start) show(week);    // the same line, broken on purpose
+```
 
-### Break the code on purpose
+Every night a tool plants small mistakes like this one. If every test still passes, **we have found a gap**.
 
-Every night a tool makes small deliberate mistakes in our code. If no test notices, the test is not doing its job. Every library has a score it must not fall below.
-
-</div>
-<div class="card">
-
-### Feed it nonsense
-
-Fuzz tests throw random courses, labs and calendars at the code, to find the case nobody thought of.
-
-</div>
-<div class="card">
-
-### Check that everyone can use it
-
-Accessibility checks run on real pages, in a real browser.
-
-</div>
-<div class="card">
-
-### Raise the floor, never lower it
-
-When coverage goes up, the minimum goes up with it. Lists of known problems may only get shorter.
-
-</div>
+<div class="three">
+<div class="card"><h3>21 of 29 packages</h3>catch at least 80% of the planted mistakes. The weakest are a good place to start.</div>
+<div class="card"><h3>Feed it nonsense</h3>Property tests throw random courses, labs and calendars at the code.</div>
+<div class="card"><h3>Floors only rise</h3>When a score or coverage goes up, the minimum goes up with it.</div>
 </div>
 
 <!--
-The first one is mutation testing, with Stryker. Rung 9 of the ladder teaches all four with a worked failure for each, so you can see a good test catch a mistake.
+This is mutation testing, with a tool called Stryker. The two lines are an example, not code from the repository: a week that starts today would disappear.
 
-A high test count is easy to fake. This slide is why ours means something.
+Scores are from the nightly of 22 December, the latest full set. Quiz, tutors-lite and realtime-supabase catch everything. The weakest are privacy at 0, ui-primitives at 28 and themes at 46 percent. Pull requests 759, 761 and 763 improve three of the weak ones and are waiting for review. Privacy has nobody on it.
+
+Changed code is also mutated on every pull request, so a gap shows up before the merge. Rung 9 of the ladder teaches this with a worked failure.
 -->
 
 ---
@@ -1080,6 +1151,56 @@ Thank them by name when you present this. They are the proof that the door is op
 
 ---
 
+<!-- _class: dark -->
+
+##### Part 9 · Your turn
+
+# Tutors is 38 packages. Start with one.
+
+The ladder takes the system apart and builds it again in front of you.
+
+<div class="flow">
+<div><b>See one part alone</b>Rung 1 is a folder, a program and a website. No server, no account, no database.</div>
+<div><b>Read the real thing</b>Each rung is Tutors with the later parts taken out, not a toy made for teaching.</div>
+<div><b>Watch it grow up</b>Each rung adds one idea, and the checks that make it fit for real classes.</div>
+</div>
+
+Stop at any rung. You will understand that much of Tutors, **and you can already help with it**.
+
+<!--
+This is the turn from our story to theirs. Slow down here.
+
+Most people who open a large repository close it again, because nothing tells them where to begin. The ladder is our answer. It is written for people who already publish a course and have never looked inside.
+
+You do not need to finish it. Someone who stops at rung 6 knows enough to fix a page in the reader.
+-->
+
+---
+
+##### Part 9 · Your turn
+
+# From one part to production quality
+
+| Rungs | The part, on its own | What made it production quality |
+|---|---|---|
+| **1 to 3** | A folder becomes a website | A published format, a validator, clear boundaries |
+| **4 to 6** | A reader in the browser | Six languages, keyboard use, accessibility checks |
+| **7 and 8** | Sign-in, data and live classes | Permission checks on the server and in the database |
+| **9** | No new features at all | Planted mistakes, random input, floors that only rise |
+| **10** | The full system | Every app and package, in the layout we use today |
+
+About **3,000 lines** of code at rung 1, **21,000** at rung 8 and **39,000** in the real product.
+
+<!--
+Read the middle column first: it is Tutors in pieces. The right-hand column is what we had to learn to run it for real classes, one lesson at a time.
+
+Rungs 1 to 9 install, run and pass their own checks. Rung 10 is the full layout to read, and its own checks do not pass yet. Pull request 15 in the ladder repository fixes that.
+
+Lines are TypeScript, Svelte, JavaScript and CSS under src, without tests. The exact counts are 2,990, 21,426 and 38,543. The release harness, containers and nightly runs live in the mono-repo, not in the ladder.
+-->
+
+---
+
 ##### Part 9 · Your turn
 
 # The ladder: ten rungs into Tutors
@@ -1087,9 +1208,7 @@ Thank them by name when you present this. They are the proof that the door is op
 <img class="chart ladder" src="img/ladder.svg" alt="The ten rungs of the ladder, from a static site to the full system">
 
 <!--
-Each rung is a complete, working Tutors that you can install, run and read. Each adds one idea to the one before.
-
-It is written for people who already publish a course and have never looked inside. Nothing in it is a toy: it is the real code with later parts taken out.
+Here is the whole climb. Each rung adds one idea to the one before. Rungs 1 to 9 are complete, working versions of Tutors that you can install, run and read.
 
 Rung 1 is about 2,900 lines of TypeScript. Its reading order takes you through about 700 of them.
 -->
