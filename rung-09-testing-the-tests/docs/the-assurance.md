@@ -114,7 +114,8 @@ of rung 8's `src/` at cbcc844 (the commit that carried rung 8's release kit) wit
 same way (leaving out what a build or `pnpm install` writes) and names every file changed, missing or
 added. It needs no git, so it works in a copy of rung 9 alone, and the test in
 `tests/conformance/src-unchanged.test.ts` runs it in `pnpm check`. The manifest is ratcheted too:
-`pnpm check:ratchets` refuses any change to it. It is written again only when rung 8's `src/`
+`pnpm check:ratchets` refuses a change to it unless the new manifest lists exactly what rung 8's
+`src/` holds in the same checkout, and refuses any change where rung 8 is not beside this rung. It is written again only when rung 8's `src/`
 changes, from rung 8's commit (`node tools/scripts/checks/src-unchanged.ts --write --git
 <commit>:rung-08-live/src`), in the same change that copies rung 8's `src/` here.
 

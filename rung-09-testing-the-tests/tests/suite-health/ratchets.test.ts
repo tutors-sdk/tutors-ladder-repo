@@ -39,9 +39,16 @@ describe("ratchets", () => {
     expect(loosenings("reports/suite-health-known-findings.txt", base, base + "only: c.test.ts :: z\n")).toEqual(["added: reports/suite-health-known-findings.txt only: c.test.ts :: z"]);
   });
 
-  it("refuses any change to rung 8's manifest, and a ratcheted file deleted", () => {
-    expect(loosenings("tests/conformance/rung-8-src.sha256", "a  src/x\n", "b  src/x\n")).toHaveLength(1);
-    expect(loosenings("tests/conformance/rung-8-src.sha256", "a  src/x\n", "a  src/x\r\n")).toEqual([]);
+  it("refuses a change to rung 8's manifest unless it is what rung 8's src/ holds, and a ratcheted file deleted", () => {
+    const manifest = "tests/conformance/rung-8-src.sha256";
+    const [was, now, other] = ["a", "b", "c"].map((digit) => digit.repeat(64));
+    const rung8 = new Map([["src/x", now]]);
+    expect(loosenings(manifest, `${was}  src/x\n`, `${now}  src/x\n`, rung8)).toEqual([]);
+    expect(loosenings(manifest, `${was}  src/x\n`, `${other}  src/x\n`, rung8)).toEqual([`changed: ${manifest} is not rung 8's src/: 1 difference(s), the first changed: src/x`]);
+    expect(loosenings(manifest, `${was}  src/x\n`, `${now}  src/x\n${other}  src/y\n`, rung8)).toEqual([`changed: ${manifest} is not rung 8's src/: 1 difference(s), the first added: src/y`]);
+    expect(loosenings(manifest, `${was}  src/x\n`, "", rung8)).toEqual([`changed: ${manifest} is not rung 8's src/: 1 difference(s), the first missing: src/x`]);
+    expect(loosenings(manifest, `${was}  src/x\n`, `${now}  src/x\n`)).toEqual([`changed: ${manifest}, and rung 8 is not here to compare it with`]);
+    expect(loosenings(manifest, `${was}  src/x\n`, `${was}  src/x\r\n`)).toEqual([]);
     expect(loosenings("reports/coverage-floors.json", "{}", null)).toEqual(["removed: reports/coverage-floors.json"]);
   });
 });

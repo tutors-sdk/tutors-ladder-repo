@@ -13,7 +13,12 @@
  *   reports/coverage-floors.json         a floor lowered or removed; staleMargin raised
  *   reports/bundle-budgets.json          a ceiling or the headroom raised, or a ceiling removed
  *   reports/*.txt                        a finding added (a line that is not a comment)
- *   tests/conformance/rung-8-src.sha256  any change at all: it is rung 8's, not this rung's
+ *   tests/conformance/rung-8-src.sha256  a change that does not match rung 8's own src/, file for file
+ *
+ * The manifest is a record of another rung, so it has no looser or tighter: it may change only when
+ * rung 8's src/ did, and only to exactly what that src/ holds. Rung 8 is read from the folder beside
+ * this one, in the same checkout. Where rung 9 stands alone there is no rung 8 to match, and any
+ * change is refused.
  *
  * Tightening is always allowed, and so is a new file. Upstream keeps the same rule in review (a raised
  * bundle ceiling "needs a reason in the PR"); the ladder makes it a check, because a rung is read as
@@ -28,6 +33,10 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REPO_ROOT, readText } from "./lib/repo.ts";
+import { hashWorkingTree, type Manifest, parseManifest, srcDifferences } from "./src-unchanged.ts";
+
+/** Rung 8, beside this rung in the ladder's checkout. */
+const RUNG_8 = "../rung-08-live";
 
 export const RATCHETED: readonly string[] = [
   "reports/mutation-floors.json",
@@ -72,10 +81,21 @@ const lines = (text: string) =>
     .map((line) => line.trim())
     .filter((line) => line !== "" && !line.startsWith("#"));
 
-/** Every way `current` loosens `base`, for one ratcheted file. Empty means it holds or tightens. */
-export function loosenings(file: string, base: string, current: string | null): string[] {
+/** A changed manifest is accepted only when it lists exactly what rung 8's src/ holds. */
+function manifestFindings(file: string, base: string, current: string, rung8: Manifest | null): string[] {
+  if (base.replaceAll("\r\n", "\n") === current.replaceAll("\r\n", "\n")) return [];
+  if (rung8 === null) return [`changed: ${file}, and rung 8 is not here to compare it with`];
+  const differences = srcDifferences(rung8, parseManifest(current));
+  return differences.length === 0 ? [] : [`changed: ${file} is not rung 8's src/: ${differences.length} difference(s), the first ${differences[0]}`];
+}
+
+/**
+ * Every way `current` loosens `base`, for one ratcheted file. Empty means it holds or tightens.
+ * `rung8` is rung 8's src/, hashed; only the manifest is compared with it.
+ */
+export function loosenings(file: string, base: string, current: string | null, rung8: Manifest | null = null): string[] {
   if (current === null) return [`removed: ${file}`];
-  if (file.endsWith(".sha256")) return base.replaceAll("\r\n", "\n") === current.replaceAll("\r\n", "\n") ? [] : [`changed: ${file} is rung 8's and never changes`];
+  if (file.endsWith(".sha256")) return manifestFindings(file, base, current, rung8);
   if (file.endsWith(".txt")) {
     const known = new Set(lines(base));
     return lines(current)
@@ -110,12 +130,18 @@ function inGit(root: string): boolean {
   }
 }
 
+/** Rung 8's src/, hashed from the folder beside this rung, or null when it is not there. */
+function rung8Src(root: string): Manifest | null {
+  const rung8 = join(root, RUNG_8);
+  return existsSync(join(rung8, "src")) ? hashWorkingTree(rung8) : null;
+}
+
 export function ratchetFindings(base = "HEAD", root: string = REPO_ROOT): string[] {
   return RATCHETED.flatMap((file) => {
     const before = committed(base, file, root);
     if (before === null) return [];
     const path = join(root, file);
-    return loosenings(file, before, existsSync(path) ? readText(path) : null);
+    return loosenings(file, before, existsSync(path) ? readText(path) : null, file.endsWith(".sha256") ? rung8Src(root) : null);
   });
 }
 
