@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 385" width="1140" height="385" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-label="Commits per year by person, 2022 to 2026">
+<line x1="70.0" y1="350.0" x2="1120.0" y2="350.0" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="355.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">0</text>
+<line x1="70.0" y1="263.2" x2="1120.0" y2="263.2" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="268.2" font-size="15" fill="#636363" text-anchor="end" font-weight="400">500</text>
+<line x1="70.0" y1="176.5" x2="1120.0" y2="176.5" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="181.5" font-size="15" fill="#636363" text-anchor="end" font-weight="400">1,000</text>
+<line x1="70.0" y1="89.7" x2="1120.0" y2="89.7" stroke="#DCDCDC" stroke-width="1"/>
+<text x="60.0" y="94.7" font-size="15" fill="#636363" text-anchor="end" font-weight="400">1,500</text>
+<rect x="70.0" y="12.0" width="14.0" height="14.0" rx="3" fill="#00989B"/>
+<text x="91.0" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Eamonn</text>
+<rect x="170.2" y="12.0" width="14.0" height="14.0" rx="3" fill="#CB9D00"/>
+<text x="191.2" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Jordan</text>
+<rect x="270.4" y="12.0" width="14.0" height="14.0" rx="3" fill="#6366F1"/>
+<text x="291.4" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Leigh</text>
+<rect x="362.4" y="12.0" width="14.0" height="14.0" rx="3" fill="#D00034"/>
+<text x="383.4" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Claude (AI)</text>
+<rect x="503.6" y="12.0" width="14.0" height="14.0" rx="3" fill="#B4B4B4"/>
+<text x="524.6" y="24.0" font-size="16" fill="#636363" text-anchor="start" font-weight="400">Everyone else</text>
+<path fill="#00989B" d="M133.0 350.0V320.2q0 0 0 0h84.0q0 0 0 0V350.0z"/>
+<text x="175.0" y="341.1" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">183</text>
+<path fill="#CB9D00" d="M133.0 316.2V271.7q0 0 0 0h84.0q0 0 0 0V316.2z"/>
+<text x="175.0" y="300.0" font-size="16" fill="#202020" text-anchor="middle" font-weight="600">268</text>
+<path fill="#6366F1" d="M133.0 269.7V268.7q0 0 0 0h84.0q0 0 0 0V269.7z"/>
+<path fill="#B4B4B4" d="M133.0 268.9V266.2q0 -4 4 -4h76.0q4 0 4 4V268.9z"/>
+<text x="175.0" y="252.2" font-size="18" fill="#202020" text-anchor="middle" font-weight="600">506</text>
+<text x="175.0" y="376.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">2022</text>
+<path fill="#00989B" d="M343.0 350.0V271.8q0 0 0 0h84.0q0 0 0 0V350.0z"/>
+<text x="385.0" y="316.9" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">462</text>
+<path fill="#CB9D00" d="M343.0 267.8V186.5q0 0 0 0h84.0q0 0 0 0V267.8z"/>
+<text x="385.0" y="233.2" font-size="16" fill="#202020" text-anchor="middle" font-weight="600">480</text>
+<path fill="#B4B4B4" d="M343.0 184.5V176.0q0 -4 4 -4h76.0q4 0 4 4V184.5z"/>
+<text x="385.0" y="162.0" font-size="18" fill="#202020" text-anchor="middle" font-weight="600">1,026</text>
+<text x="385.0" y="376.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">2023</text>
+<path fill="#00989B" d="M553.0 350.0V295.6q0 0 0 0h84.0q0 0 0 0V350.0z"/>
+<text x="595.0" y="328.8" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">325</text>
+<path fill="#CB9D00" d="M553.0 291.6V290.6q0 0 0 0h84.0q0 0 0 0V291.6z"/>
+<path fill="#6366F1" d="M553.0 290.9V289.9q0 0 0 0h84.0q0 0 0 0V290.9z"/>
+<path fill="#B4B4B4" d="M553.0 290.4V276.3q0 -4 4 -4h76.0q4 0 4 4V290.4z"/>
+<text x="595.0" y="262.3" font-size="18" fill="#202020" text-anchor="middle" font-weight="600">448</text>
+<text x="595.0" y="376.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">2024</text>
+<path fill="#00989B" d="M763.0 350.0V289.5q0 0 0 0h84.0q0 0 0 0V350.0z"/>
+<text x="805.0" y="325.8" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">360</text>
+<path fill="#6366F1" d="M763.0 285.5V284.5q0 0 0 0h84.0q0 0 0 0V285.5z"/>
+<path fill="#B4B4B4" d="M763.0 285.0V285.0q0 -1 1 -1h82.0q1 0 1 1V285.0z"/>
+<text x="805.0" y="275.6" font-size="18" fill="#202020" text-anchor="middle" font-weight="600">371</text>
+<text x="805.0" y="376.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">2025</text>
+<path fill="#00989B" d="M973.0 350.0V299.2q0 0 0 0h84.0q0 0 0 0V350.0z"/>
+<text x="1015.0" y="330.6" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">304</text>
+<path fill="#CB9D00" d="M973.0 295.2V273.0q0 0 0 0h84.0q0 0 0 0V295.2z"/>
+<path fill="#6366F1" d="M973.0 271.0V154.6q0 0 0 0h84.0q0 0 0 0V271.0z"/>
+<text x="1015.0" y="218.8" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">682</text>
+<path fill="#D00034" d="M973.0 152.6V74.8q0 0 0 0h84.0q0 0 0 0V152.6z"/>
+<text x="1015.0" y="119.7" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="600">460</text>
+<path fill="#B4B4B4" d="M973.0 72.8V69.8q0 -4 4 -4h76.0q4 0 4 4V72.8z"/>
+<text x="1015.0" y="55.8" font-size="18" fill="#202020" text-anchor="middle" font-weight="600">1,638</text>
+<text x="1015.0" y="376.0" font-size="17" fill="#636363" text-anchor="middle" font-weight="400">2026</text>
+</svg>

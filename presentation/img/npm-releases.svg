@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 430" width="1140" height="430" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-label="npm releases per year, 2016 to 2026, with the package that led each period">
+<line x1="60.0" y1="330.0" x2="1120.0" y2="330.0" stroke="#DCDCDC" stroke-width="1"/>
+<text x="50.0" y="335.0" font-size="15" fill="#636363" text-anchor="end" font-weight="400">0</text>
+<line x1="60.0" y1="198.2" x2="1120.0" y2="198.2" stroke="#DCDCDC" stroke-width="1"/>
+<text x="50.0" y="203.2" font-size="15" fill="#636363" text-anchor="end" font-weight="400">50</text>
+<line x1="60.0" y1="66.4" x2="1120.0" y2="66.4" stroke="#DCDCDC" stroke-width="1"/>
+<text x="50.0" y="71.4" font-size="15" fill="#636363" text-anchor="end" font-weight="400">100</text>
+<path fill="#00989B" d="M88.2 330.0V305.0q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="108.2" y="293.0" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">11</text>
+<text x="108.2" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2016</text>
+<path fill="#00989B" d="M184.5 330.0V191.6q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="204.5" y="179.6" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">54</text>
+<text x="204.5" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2017</text>
+<path fill="#00989B" d="M280.9 330.0V173.2q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="300.9" y="161.2" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">61</text>
+<text x="300.9" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2018</text>
+<path fill="#00989B" d="M377.3 330.0V186.4q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="397.3" y="174.4" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">56</text>
+<text x="397.3" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2019</text>
+<path fill="#00989B" d="M473.6 330.0V141.5q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="493.6" y="129.5" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">73</text>
+<text x="493.6" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2020</text>
+<path fill="#00989B" d="M570.0 330.0V236.5q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="590.0" y="224.5" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">37</text>
+<text x="590.0" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2021</text>
+<path fill="#00989B" d="M666.4 330.0V131.0q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="686.4" y="119.0" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">77</text>
+<text x="686.4" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2022</text>
+<path fill="#00989B" d="M762.7 330.0V80.9q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="782.7" y="68.9" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">96</text>
+<text x="782.7" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2023</text>
+<path fill="#00989B" d="M859.1 330.0V286.5q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="879.1" y="274.5" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">18</text>
+<text x="879.1" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2024</text>
+<path fill="#00989B" d="M955.5 330.0V228.5q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="975.5" y="216.5" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">40</text>
+<text x="975.5" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2025</text>
+<path fill="#00989B" d="M1051.8 330.0V328.7q0 -4 4 -4h32.0q4 0 4 4V330.0z"/>
+<text x="1071.8" y="316.7" font-size="17" fill="#202020" text-anchor="middle" font-weight="600">2</text>
+<text x="1071.8" y="354.0" font-size="16" fill="#636363" text-anchor="middle" font-weight="400">2026</text>
+<line x1="66.0" y1="378.0" x2="150.4" y2="378.0" stroke="#CB9D00" stroke-width="3"/>
+<text x="108.2" y="396.0" font-size="15" fill="#202020" text-anchor="middle" font-weight="400">tutors</text>
+<line x1="162.4" y1="378.0" x2="439.5" y2="378.0" stroke="#CB9D00" stroke-width="3"/>
+<text x="300.9" y="396.0" font-size="15" fill="#202020" text-anchor="middle" font-weight="400">tutors-ts</text>
+<line x1="355.1" y1="402.0" x2="728.5" y2="402.0" stroke="#CB9D00" stroke-width="3"/>
+<text x="541.8" y="420.0" font-size="15" fill="#202020" text-anchor="middle" font-weight="400">tutors-json and tutors-html</text>
+<line x1="740.5" y1="378.0" x2="1017.6" y2="378.0" stroke="#CB9D00" stroke-width="3"/>
+<text x="879.1" y="396.0" font-size="15" fill="#202020" text-anchor="middle" font-weight="400">tutors-publish</text>
+<line x1="1029.6" y1="378.0" x2="1114.0" y2="378.0" stroke="#CB9D00" stroke-width="3"/>
+<text x="1071.8" y="396.0" font-size="15" fill="#202020" text-anchor="middle" font-weight="400">tutors</text>
+</svg>
